@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Env locali (contengono chiavi)
+.env
+.env.*
+!.env.example
