@@ -43,10 +43,10 @@ useTexture.preload(boardImg);
    ║  perspX / perspY — Inclinazione Prospettica per Elemento          ║
    ║    Inclina l'elemento per mostrarne il bordo/spessore — come      ║
    ║    la vecchia inclinazione globale, ma indipendente per oggetto.  ║
-   ║    Valori in RADIANTI, aggiunti alla rotazione base dell'elemento. ║
+   ║    Valori in RADIANTI, aggiunti alla rotazione base dell'elemento.║
    ║      perspX: 0  → inclinazione avanti/indietro (a rotation[0])    ║
    ║      perspY: 0  → inclinazione sinistra/destra (a rotation[2])    ║
-   ║    Prova ±0.1 – ±0.5 per un effetto di profondità 3D visibile.   ║
+   ║    Prova ±0.1 – ±0.5 per un effetto di profondità 3D visibile.    ║
    ╚═══════════════════════════════════════════════════════════════════╝ */
 const CONFIG_3D = {
 
@@ -229,7 +229,7 @@ const CONFIG_3D = {
      Posizione fisso in alto a sinistra, frontale alla camera.
      ───────────────────────────────────────────────── */
   activeTerrain: {
-    position: [-7.5, 0.12, -3.2],
+    position: [-6.9, 0.12, -3.2],
     rotation: [-Math.PI / 2, 0, 0],
     scale:    [1.8, 1.8, 1.8],
     perspX:   0,
@@ -249,7 +249,7 @@ const CONFIG_3D = {
     fanRot:  0.03,
     zStep:   0.003,
     hoverLiftY:      0.35,    // sollevamento Y al hover
-    hoverLiftZ:     -0.5,     // avvicinamento Z al hover (negativo = verso camera)
+    hoverLiftZ:     -0.8,     // avvicinamento Z al hover (negativo = verso camera)
     hoverScale:      1.12,    // fattore scala al hover (moltiplicato per scale)
     hoverDuration:   0.18,    // durata animazione hover in (secondi)
     hoverOutDuration: 0.22,   // durata animazione hover out (secondi)
@@ -269,7 +269,7 @@ const CONFIG_3D = {
      Modifica 'scale' per ingrandire/rimpicciolire le carte nemiche.
      ───────────────────────────────────────────────── */
   opponentHandConfig: {
-    baseY:         0.12,
+    baseY:         0.19,
     baseZ:        -4.0,
     scale:         1.8,
     gap:           0.72,
@@ -2018,18 +2018,27 @@ function Scene() {
       setPlayingCard(null);
       setDiscardingCard(null);
 
-      /* 3. Svuota gli slot arma del G1 nello store → drawWeapon ripesca 3 carte */
+      /* 3. NON svuotare gli slot arma — mantieni le carte sopravvissute.
+            Resetta solo i flag per-turno. */
       useGameStore.setState(s => ({
-        p1: { ...s.p1, weaponSlots: [null, null, null], hasDrawnWeapon: false },
+        p1: { ...s.p1, hasDrawnWeapon: false },
       }));
 
-      /* 4. Pulisci lo stato visuale della pesca del G1 */
+      /* 4. Pulisci lo stato visuale della pesca del G1 (drawData, landed) ma MANTIENI playerHand */
       setDrawData(null);
       setLandedP1(new Set());
       setLandedP2(new Set());
-      setPlayerHand([]);
       setPlayedCards(new Set());
       setAiPlayingCard(null);
+
+      /* Ricostruisci playerHand dai weaponSlots sopravvissuti di p1 */
+      {
+        const st = useGameStore.getState();
+        const surviving = st.p1.weaponSlots
+          .map((slot, i) => slot ? { ...slot, _drawIdx: i, _slotIdx: i, _landed: true } : null)
+          .filter(Boolean);
+        setPlayerHand(surviving);
+      }
 
       /* 4b. Mano avversario: MANTIENI le carte rimaste (non giocate).
              Ricostruisci oppHand dai weaponSlots sopravvissuti di p2.          */
@@ -2043,12 +2052,13 @@ function Scene() {
         setOppDrawStarted(false);
       }
 
-      /* 5. Auto-deal round 2+: pesca automatica dopo 500ms (come round 1) */
+      /* 5. Auto-deal round 2+: pesca solo gli slot vuoti dopo 500ms */
       if (roundDealTimer.current) clearTimeout(roundDealTimer.current);
       roundDealTimer.current = setTimeout(() => {
         const st = useGameStore.getState();
         if (st.turn !== 1 || st.gameOver) return;
-        if (st.p1.weaponsLeft > 0) {
+        const emptyCount = st.p1.weaponSlots.filter(s => s === null).length;
+        if (emptyCount > 0 && st.p1.weaponsLeft > 0) {
           const drawn = st.drawWeapon(1);
           if (drawn.length > 0) {
             const newCards = drawn.map(d => ({
@@ -2144,27 +2154,16 @@ function Scene() {
 
     /* Tilt: 15 gradi (π/12). Player → −15° (fendente alto-destro), AI → +15° (alto-sinistro) */
     const tiltAngle = playerNum === 1 ? -Math.PI / 12 : Math.PI / 12;
-    /* Wind-up: -12° nella direzione opposta al colpo (carica il fendente) */
-    const windUpAngle = playerNum === 1 ? (12 * Math.PI / 180) : -(12 * Math.PI / 180);
 
-    /* 1a. Sollevamento + volo al centro + wind-up rotazione (carica) */
+    /* 1. Volo al centro + rotazione di tilt diretto */
     tl.to(ag.position, {
       x: centerX, y: centerY, z: centerZ,
-      duration: ATTACK_LIFT_DUR + 0.12, ease: 'power2.out',
+      duration: ATTACK_LIFT_DUR, ease: 'power2.out',
     }, 0);
-    tl.to(ag.rotation, {
-      x: origRotX, y: origRotY, z: origRotZ + windUpAngle,
-      duration: ATTACK_LIFT_DUR + 0.12, ease: 'power2.out',
-    }, 0);
-
-    /* 1b. Pausa breve al carico (held pose) */
-    tl.to({}, { duration: 0.06 });
-
-    /* 1c. Scatto rapido del jab — snap dalla carica al colpo */
     tl.to(ag.rotation, {
       x: origRotX, y: origRotY, z: origRotZ + tiltAngle,
-      duration: 0.08, ease: 'power3.in',
-    });
+      duration: ATTACK_LIFT_DUR, ease: 'power2.out',
+    }, 0);
 
     /* 2. Flash emissivo rosso sul bersaglio */
     tl.add(() => {
@@ -2369,8 +2368,27 @@ function Scene() {
     setPlayingCard(null);
     isAnimatingRef.current = false;
     if (pendingEquipRef.current !== null) {
-      equipWeapon(1, pendingEquipRef.current);
+      const slotIdx = pendingEquipRef.current;
+      const result = equipWeapon(1, slotIdx);
       pendingEquipRef.current = null;
+
+      /* Fortuna: lo store pesca una carta extra dopo 450ms → la raccogliamo in mano */
+      if (result?.effectPayload?.extraDraw) {
+        setTimeout(() => {
+          const newCard = useGameStore.getState().p1.weaponSlots[slotIdx];
+          if (newCard) {
+            setPlayerHand(prev => {
+              const without = prev.filter(c => c._slotIdx !== slotIdx);
+              return [...without, { ...newCard, _drawIdx: slotIdx, _slotIdx: slotIdx, _landed: false }];
+            });
+            setPlayedCards(prev => { const next = new Set(prev); next.delete(slotIdx); return next; });
+            setDrawData({
+              cards: [{ ...newCard, _drawIdx: slotIdx, _slotIdx: slotIdx, _totalCount: MAX_HAND_SIZE }],
+            });
+            setLandedP1(new Set());
+          }
+        }, 550);
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -2378,6 +2396,9 @@ function Scene() {
   /* ═══════ Scarto carta dalla mano (drag nella Hotzone) ═══════ */
   const handleDiscardCard = useCallback((drawIdx, slotIdx, cardGroup) => {
     if (turn !== 1 || gameOver || isInitializing || isAnimatingRef.current) return;
+    /* Regola: massimo 1 scarto per turno — controlla hasUsedRedraw nello store */
+    const st = useGameStore.getState();
+    if (st.p1.hasUsedRedraw) return;
     const card = playerHand.find(c => c._drawIdx === drawIdx);
     if (!card || !cardGroup) return;
 
@@ -2567,13 +2588,7 @@ function Scene() {
           hoverLift={0}
         />
       )}
-      {p1KnightReady && p1.activeCard && (
-        <BuffIcons
-          position={perspPos(CONFIG_3D.playerKnightSlot)}
-          isAtkBuffed={p1Stats.isAtkBuffed}
-          isDefBuffed={p1Stats.isDefBuffed}
-        />
-      )}
+      {/* BuffIcons rimossi — il glow è ora integrato direttamente nei valori ATK/DEF su Card3D */}
       {p2KnightReady && (p2.activeCard || p2KnightDying) && (
         <Card3D
           ref={p2KnightRef}
@@ -2593,13 +2608,7 @@ function Scene() {
           hoverLift={0}
         />
       )}
-      {p2KnightReady && p2.activeCard && (
-        <BuffIcons
-          position={perspPos(CONFIG_3D.opponentKnightSlot)}
-          isAtkBuffed={p2Stats.isAtkBuffed}
-          isDefBuffed={p2Stats.isDefBuffed}
-        />
-      )}
+      {/* BuffIcons rimossi — il glow è ora integrato direttamente nei valori ATK/DEF su Card3D */}
 
       {/* ═══════ VFX Manager ═══════ */}
       <VFXManager

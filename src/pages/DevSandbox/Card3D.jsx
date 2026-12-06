@@ -483,28 +483,50 @@ export default function Card3D({
           <group position={[bottomSkew[0], bottomSkew[1], 0]}>
             {isKnight && (
               <>
-                <Text position={[-0.2, -H * 0.35, D / 2 + 0.009]} fontSize={0.072} color="#ff4444" anchorX="center" anchorY="middle" outlineWidth={0.007} outlineColor="#880000" fontWeight={700}>{`${atk ?? 0}`}</Text>
-                <Text position={[0,   -H * 0.35, D / 2 + 0.009]} fontSize={0.072} color="#66ff66" anchorX="center" anchorY="middle" outlineWidth={0.007} outlineColor="#006600" fontWeight={700}>{`${def ?? 0}`}</Text>
-                <Text position={[0.2, -H * 0.35, D / 2 + 0.009]} fontSize={0.072} color="#ffd700" anchorX="center" anchorY="middle" outlineWidth={0.005} outlineColor="#885500" fontWeight={700}>{`${pa ?? 0}`}</Text>
-                <Text position={[-0.2, -H * 0.435, D / 2 + 0.006]} fontSize={0.028} color="#aaaaaa" anchorX="center">ATK</Text>
-                <Text position={[0,   -H * 0.435, D / 2 + 0.006]} fontSize={0.028} color="#aaaaaa" anchorX="center">DEF</Text>
-                <Text position={[0.2, -H * 0.435, D / 2 + 0.006]} fontSize={0.028} color="#aaaaaa" anchorX="center">PA</Text>
+                {/* Riga valori — tutti allineati su Y = -H*0.34 */}
+                <Text position={[-0.2, -H * 0.34, D / 2 + 0.009]} fontSize={0.072}
+                      color={isAtkBuffed ? '#ff6666' : '#ff4444'} anchorX="center" anchorY="middle"
+                      outlineWidth={isAtkBuffed ? 0.009 : 0.007} outlineColor={isAtkBuffed ? '#cc0000' : '#880000'}
+                      fontWeight={700}>{`${atk ?? 0}`}</Text>
+                <Text position={[0,   -H * 0.34, D / 2 + 0.009]} fontSize={0.072}
+                      color={isDefBuffed ? '#88ff88' : '#66ff66'} anchorX="center" anchorY="middle"
+                      outlineWidth={isDefBuffed ? 0.009 : 0.007} outlineColor={isDefBuffed ? '#009900' : '#006600'}
+                      fontWeight={700}>{`${def ?? 0}`}</Text>
+                <Text position={[0.2, -H * 0.34, D / 2 + 0.009]} fontSize={0.072}
+                      color="#ffd700" anchorX="center" anchorY="middle"
+                      outlineWidth={0.005} outlineColor="#885500"
+                      fontWeight={700}>{`${pa ?? 0}`}</Text>
+                {/* Riga etichette — allineate su Y = -H*0.42 */}
+                <Text position={[-0.2, -H * 0.42, D / 2 + 0.006]} fontSize={0.028}
+                      color={isAtkBuffed ? '#ff6666' : '#aaaaaa'} anchorX="center">ATK</Text>
+                <Text position={[0,   -H * 0.42, D / 2 + 0.006]} fontSize={0.028}
+                      color={isDefBuffed ? '#88ff88' : '#aaaaaa'} anchorX="center">DEF</Text>
+                <Text position={[0.2, -H * 0.42, D / 2 + 0.006]} fontSize={0.028}
+                      color="#aaaaaa" anchorX="center">PA</Text>
               </>
             )}
 
             {isEquip && bonus != null && (
               <>
-                <Text position={[cu != null ? -0.14 : 0, -H * 0.35, D / 2 + 0.009]} fontSize={0.072}
+                {/* Riga valori equip — allineati su Y = -H*0.34 */}
+                <Text position={[cu != null ? -0.14 : 0, -H * 0.34, D / 2 + 0.009]} fontSize={0.072}
                       color={type === 'arma' ? '#ff4444' : '#66ff66'} anchorX="center" anchorY="middle"
                       outlineWidth={0.007} outlineColor={type === 'arma' ? '#880000' : '#006600'} fontWeight={700}>
                   {`+${bonus}`}
                 </Text>
                 {cu != null && (
-                  <Text position={[0.14, -H * 0.35, D / 2 + 0.009]} fontSize={0.072}
-                        color="#ffd700" anchorX="center" anchorY="middle"
-                        outlineWidth={0.005} outlineColor="#885500" fontWeight={700}>
-                    {`${cu}◆`}
-                  </Text>
+                  <>
+                    <Text position={[0.10, -H * 0.34, D / 2 + 0.009]} fontSize={0.072}
+                          color="#ffd700" anchorX="center" anchorY="middle"
+                          outlineWidth={0.005} outlineColor="#885500" fontWeight={700}>
+                      {`${cu}`}
+                    </Text>
+                    <Text position={[0.19, -H * 0.34, D / 2 + 0.009]} fontSize={0.052}
+                          color="#ffd700" anchorX="center" anchorY="middle"
+                          outlineWidth={0.004} outlineColor="#885500" fontWeight={700}>
+                      ◆
+                    </Text>
+                  </>
                 )}
               </>
             )}
@@ -520,7 +542,7 @@ export default function Card3D({
 
             {/* Costo CU — centrato, grande e in grassetto per oggetti/terreni */}
             {isItem && cu != null && (
-              <Text position={[0, -H * 0.43, D / 2 + 0.009]} fontSize={0.065}
+              <Text position={[0, -H * 0.42, D / 2 + 0.009]} fontSize={0.065}
                     color="#ffd700" anchorX="center" anchorY="middle"
                     outlineWidth={0.005} outlineColor="#885500" fontWeight={700}>
                 {`${cu}◆`}
