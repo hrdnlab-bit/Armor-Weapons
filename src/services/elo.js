@@ -104,6 +104,37 @@ export async function recordGameResult(userId, outcome, mode = 'pve') {
 }
 
 /**
+ * Partita di /fate contro l'IA: oro, ELO, vittorie e sconfitte secondo la difficoltà
+ * (tabella in fate/logic/difficulty.js). Un solo aggiornamento del profilo.
+ * @returns {{ gold:number, elo:number, profile:object|null }}
+ */
+export async function recordAiMatchResult(userId, outcome, reward) {
+  if (!supabase || !userId) return { ...reward, profile: null };
+  const { data: profile, error: fetchErr } = await supabase
+    .from('profiles')
+    .select('elo, wins, losses, gold')
+    .eq('id', userId)
+    .single();
+  if (fetchErr || !profile) {
+    console.error('recordAiMatchResult fetch error:', fetchErr);
+    return { ...reward, profile: null };
+  }
+  const updates = {
+    elo: Math.max(0, (profile.elo ?? DEFAULT_ELO) + reward.elo),
+    gold: Math.max(0, (profile.gold ?? 0) + reward.gold),
+    wins: (profile.wins ?? 0) + (reward.win ? 1 : 0),
+    losses: (profile.losses ?? 0) + (reward.loss ? 1 : 0),
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await supabase.from('profiles').update(updates).eq('id', userId).select().single();
+  if (error) {
+    console.error('recordAiMatchResult update error:', error);
+    return { ...reward, profile: null };
+  }
+  return { ...reward, profile: data };
+}
+
+/**
  * Fetch top 50 players by ELO for leaderboard.
  */
 export async function getLeaderboard(limit = 50) {

@@ -1,3 +1,4 @@
+import { EQUIP_DECK_MIX, EQUIP_DECK_BLOCKS, EQUIP_DECK_SIZE } from '../../engine/rules';
 // --- DATI E GENERAZIONE CARTE ---
 
 export const knightNames = [ "Gothmog", "Kull", "Vanguard", "Draken", "Tark", "Gorluk", "Azrael", "Morbus", "Vornik", "Zarak", "Ragnar", "Kaelen" ];
@@ -59,11 +60,11 @@ export function generateCard() {
 
 export function generateEquipmentDeck() {
     let weapons = [], shields = [];
-    for(let i=0; i<15; i++) {
+    for(let i=0; i<EQUIP_DECK_MIX.arma; i++) {
         let bonusAtk = Math.floor(Math.random() * 5) + 1;
         weapons.push({ id: 'w_' + Math.random().toString(36).substr(2, 9), type: 'arma', name: weaponNames[Math.floor(Math.random() * weaponNames.length)], bonus: bonusAtk, cu: Math.max(1, bonusAtk - Math.floor(Math.random() * 2)), art: getPixelSVG(pixelArtsWeapons[0]) });
     }
-    for(let i=0; i<15; i++) {
+    for(let i=0; i<EQUIP_DECK_MIX.scudo; i++) {
         let bonusDef = Math.floor(Math.random() * 5) + 1;
         shields.push({ id: 's_' + Math.random().toString(36).substr(2, 9), type: 'scudo', name: shieldNames[Math.floor(Math.random() * shieldNames.length)], bonus: bonusDef, cu: Math.max(1, bonusDef - Math.floor(Math.random() * 2)), art: getPixelSVG(pixelArtsShields[0]) });
     }
@@ -74,8 +75,10 @@ export function generateEquipmentDeck() {
     for (let i = terrains.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [terrains[i], terrains[j]] = [terrains[j], terrains[i]]; }
 
     let deck = [];
-    for (let chunk = 0; chunk < 5; chunk++) {
-        let miniDeck = [ weapons.pop(), weapons.pop(), weapons.pop(), shields.pop(), shields.pop(), shields.pop(), items.pop(), items.pop(), terrains.pop() ];
+    /* blocchi (vedi EQUIP_DECK_BLOCKS): 8 armi, 8 scudi, 6 oggetti, 3 terreni = 25 */
+    const from = { arma: weapons, scudo: shields, oggetto: items, terreno: terrains };
+    for (const types of EQUIP_DECK_BLOCKS) {
+        let miniDeck = types.map(t => from[t].pop()).filter(Boolean);
         for (let i = miniDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [miniDeck[i], miniDeck[j]] = [miniDeck[j], miniDeck[i]]; }
         deck.push(...miniDeck);
     }
@@ -90,7 +93,7 @@ export function getInitialState() {
     return {
         turn: 1, hasAttacked: false, gameOver: false, isInitializing: false, isPaused: false,
         activeTerrain: null,
-        p1: { deck: [], activeCard: null, cardsLeft: 5, weaponDeck: [], weaponsLeft: 45, weaponSlots: [null, null, null], hasDrawnWeapon: false, hasUsedRedraw: false, buffs: [], weaponAtkGainedThisTurn: 0, lastTurnWeaponAtk: 0 },
-        p2: { deck: [], activeCard: null, cardsLeft: 5, weaponDeck: [], weaponsLeft: 45, weaponSlots: [null, null, null], hasDrawnWeapon: false, hasUsedRedraw: false, buffs: [], weaponAtkGainedThisTurn: 0, lastTurnWeaponAtk: 0 }
+        p1: { deck: [], activeCard: null, cardsLeft: 5, weaponDeck: [], weaponsLeft: EQUIP_DECK_SIZE, weaponSlots: [null, null, null], hasDrawnWeapon: false, hasUsedRedraw: false, buffs: [], weaponAtkGainedThisTurn: 0, lastTurnWeaponAtk: 0 },
+        p2: { deck: [], activeCard: null, cardsLeft: 5, weaponDeck: [], weaponsLeft: EQUIP_DECK_SIZE, weaponSlots: [null, null, null], hasDrawnWeapon: false, hasUsedRedraw: false, buffs: [], weaponAtkGainedThisTurn: 0, lastTurnWeaponAtk: 0 }
     };
 }

@@ -3,50 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { upsertProfile } from '../services/profiles';
+import { t, getLang } from '../i18n';
 
+// prezzi scritti con la virgola italiana o il punto inglese a seconda della lingua
 const PLANS = [
-  {
-    id: 'tier-1',
-    name: 'Guerriero',
-    price: '4,99',
-    period: '/mese',
-    features: [
-      'Accesso completo al gioco',
-      '1 pacchetto carte rare / mese',
-      'Accesso alla mappa globale',
-      'Matchmaking standard',
-    ],
-    highlighted: false,
-  },
-  {
-    id: 'tier-2',
-    name: 'Campione',
-    price: '8,99',
-    period: '/mese',
-    features: [
-      'Accesso completo al gioco',
-      '2 pacchetti carte rare / mese',
-      'Accesso alla mappa globale',
-      'Matchmaking prioritario',
-      'Badge esclusivo',
-    ],
-    highlighted: true,
-  },
-  {
-    id: 'tier-3',
-    name: 'Leggenda',
-    price: '12,99',
-    period: '/mese',
-    features: [
-      'Accesso completo al gioco',
-      '2 pacchetti carte premium / mese',
-      'Accesso alla mappa globale',
-      'Matchmaking prioritario',
-      'Badge leggendario + Avatar esclusivo',
-      'Accesso anticipato nuove espansioni',
-    ],
-    highlighted: false,
-  },
+  { id: 'tier-1', price: 4.99, features: ['full', 'rare1', 'map', 'mmStd'], highlighted: false },
+  { id: 'tier-2', price: 8.99, features: ['full', 'rare2', 'map', 'mmPrio', 'badge'], highlighted: true },
+  { id: 'tier-3', price: 12.99, features: ['full', 'premium2', 'map', 'mmPrio', 'legend', 'early'], highlighted: false },
 ];
 
 const TIER_COINS_BONUS = { 'tier-1': 500, 'tier-2': 1000, 'tier-3': 2000 };
@@ -72,17 +35,18 @@ export default function Onboarding() {
     setError(null);
     try {
       // TODO: chiamare Stripe Checkout qui prima di salvare il tier
-      await upsertProfile(user.id, {
+      const saved = await upsertProfile(user.id, {
         subscription_tier: planId,
         subscription_expires_at: new Date(
           Date.now() + 30 * 24 * 60 * 60 * 1000
         ).toISOString(),
         coins: TIER_COINS_BONUS[planId] ?? 500,
       });
-      refreshProfile();
+      if (!saved) throw new Error('Piano non salvato');
+      await refreshProfile();
       navigate('/lobby', { replace: true });
     } catch (err) {
-      setError('Errore durante la selezione del piano. Riprova.');
+      setError(t('plans.error'));
       console.error(err);
     } finally {
       setSaving(false);
@@ -98,10 +62,10 @@ export default function Onboarding() {
           {/* Intestazione */}
           <div className="text-center mb-14">
             <h1 className="font-display font-bold text-3xl sm:text-4xl text-white mb-3">
-              Scegli il tuo <span className="text-gold-gradient">Piano</span>
+              {t('plans.titleA')} <span className="text-gold-gradient">{t('plans.titleB')}</span>
             </h1>
             <p className="text-fantasy-silver max-w-xl mx-auto">
-              Seleziona un abbonamento mensile per sbloccare tutto il potenziale dell'arena.
+              {t('plans.lead')}
             </p>
           </div>
 
@@ -122,25 +86,25 @@ export default function Onboarding() {
               >
                 {plan.highlighted && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker text-xs font-bold uppercase tracking-wider">
-                    Più Popolare
+                    {t('plans.popular')}
                   </div>
                 )}
 
                 <h3 className="font-display font-bold text-white text-xl mb-1">
-                  {plan.name}
+                  {t('profile.tiers')[plan.id]}
                 </h3>
                 <div className="flex items-baseline gap-1 mb-6">
                   <span className="text-gold-gradient font-display font-black text-4xl">
-                    €{plan.price}
+                    €{plan.price.toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { minimumFractionDigits: 2 })}
                   </span>
-                  <span className="text-fantasy-silver text-sm">{plan.period}</span>
+                  <span className="text-fantasy-silver text-sm">{t('plans.perMonth')}</span>
                 </div>
 
                 <ul className="space-y-3 mb-8">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-fantasy-silver">
-                      <span className="text-fantasy-gold mt-0.5">✦</span>
-                      {f}
+                      <span className="text-fantasy-gold mt-0.5" aria-hidden="true">✦</span>
+                      {t('plans.features')[f]}
                     </li>
                   ))}
                 </ul>
@@ -154,7 +118,7 @@ export default function Onboarding() {
                       : 'border border-fantasy-border text-fantasy-silver hover:text-white hover:border-fantasy-gold/50'
                   }`}
                 >
-                  {saving ? 'Attendi…' : `Scegli ${plan.name}`}
+                  {saving ? t('plans.wait') : t('plans.choose', { name: t('profile.tiers')[plan.id] })}
                 </button>
               </div>
             ))}

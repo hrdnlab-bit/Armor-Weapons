@@ -1,36 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { upsertProfile } from '../services/profiles';
+import { t } from '../i18n';
 
 const FACTIONS = [
-  {
-    id: 'cavalieri',
-    name: 'I Cavalieri',
-    color: 'fantasy-gold',
-    icon: '⚔️',
-    desc: 'Nobili difensori del regno, paladini della luce e della giustizia.',
-    bonus: '+1 DEF base alle carte Cavaliere',
-    gradient: 'from-fantasy-gold/20 to-yellow-900/10',
-    border: 'border-fantasy-gold',
-  },
-  {
-    id: 'non_morti',
-    name: 'I Non Morti',
-    color: 'fantasy-purple',
-    icon: '💀',
-    desc: 'Signori delle tenebre, negromanti e guerrieri caduti tornati dall\'oltretomba.',
-    bonus: '+1 ATK base alle carte Cavaliere',
-    gradient: 'from-fantasy-purple/20 to-purple-900/10',
-    border: 'border-fantasy-purple',
-  },
+  { id: 'cavalieri', key: 'knights', color: 'fantasy-gold', gradient: 'from-fantasy-gold/20 to-yellow-900/10', border: 'border-fantasy-gold' },
+  { id: 'non_morti', key: 'undead', color: 'fantasy-purple', gradient: 'from-fantasy-purple/20 to-purple-900/10', border: 'border-fantasy-purple' },
 ];
 
-const GENDERS = [
-  { id: 'male', label: 'Maschio', icon: '🛡️' },
-  { id: 'female', label: 'Femmina', icon: '⚜️' },
-];
+const GENDERS = ['male', 'female'];
 
 export default function CharacterCreation() {
   const { user, profile, refreshProfile } = useAuth();
@@ -43,41 +23,46 @@ export default function CharacterCreation() {
   const [error, setError] = useState(null);
 
   // Se il personaggio è già stato creato, manda avanti
-  if (profile?.onboarding_completed) {
-    navigate(profile.subscription_tier ? '/lobby' : '/onboarding', { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (profile?.onboarding_completed) {
+      navigate(profile.subscription_tier ? '/lobby' : '/onboarding', { replace: true });
+    }
+  }, [profile, navigate]);
+  if (profile?.onboarding_completed) return null;
 
   async function handleSubmit(e) {
     e.preventDefault();
     const trimmed = nickname.trim();
     if (!trimmed || trimmed.length < 2) {
-      setError('Il nickname deve avere almeno 2 caratteri.');
+      setError(t('create.errShort'));
       return;
     }
     if (trimmed.length > 20) {
-      setError('Il nickname non può superare i 20 caratteri.');
+      setError(t('create.errLong'));
       return;
     }
     if (!faction) {
-      setError('Scegli una fazione per proseguire.');
+      setError(t('create.errFaction'));
       return;
     }
 
     setSaving(true);
     setError(null);
     try {
-      await upsertProfile(user.id, {
+      const saved = await upsertProfile(user.id, {
         username: trimmed,
         gender,
         faction,
         onboarding_completed: true,
       });
-      refreshProfile();
+      if (!saved) throw new Error('Profilo non salvato');
+      // Aspetta il profilo aggiornato: altrimenti /onboarding vede ancora
+      // onboarding_completed = false e rimanda qui (ciclo infinito).
+      await refreshProfile();
       navigate('/onboarding', { replace: true });
     } catch (err) {
       console.error(err);
-      setError('Errore durante il salvataggio. Riprova.');
+      setError(t('create.errSave'));
     } finally {
       setSaving(false);
     }
@@ -92,10 +77,10 @@ export default function CharacterCreation() {
           {/* Header */}
           <div className="text-center mb-10">
             <h1 className="font-display font-bold text-3xl sm:text-4xl text-white mb-2">
-              Crea il tuo <span className="text-gold-gradient">Personaggio</span>
+              {t('create.titleA')} <span className="text-gold-gradient">{t('create.titleB')}</span>
             </h1>
             <p className="text-fantasy-silver text-sm">
-              Scegli un nome, genere e fazione per entrare nell'arena.
+              {t('create.lead')}
             </p>
           </div>
 
@@ -109,37 +94,36 @@ export default function CharacterCreation() {
             {/* ── Nickname ──────────────────────────── */}
             <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-6">
               <label className="block font-display font-semibold text-white text-lg mb-3">
-                Nickname
+                {t('create.nickname')}
               </label>
               <input
                 type="text"
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                placeholder="Il tuo nome nell'arena…"
+                placeholder={t('create.nicknamePh')}
                 maxLength={20}
                 className="w-full px-4 py-3 bg-fantasy-darker border border-fantasy-border rounded-xl text-white placeholder:text-fantasy-silver/50 focus:outline-none focus:border-fantasy-gold transition"
               />
-              <p className="text-fantasy-silver text-xs mt-2">Min 2, max 20 caratteri</p>
+              <p className="text-fantasy-silver text-xs mt-2">{t('create.nicknameHint')}</p>
             </div>
 
             {/* ── Genere ────────────────────────────── */}
             <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-6">
-              <h2 className="font-display font-semibold text-white text-lg mb-4">Genere</h2>
+              <h2 className="font-display font-semibold text-white text-lg mb-4">{t('create.gender')}</h2>
               <div className="grid grid-cols-2 gap-4">
                 {GENDERS.map((g) => (
                   <button
-                    key={g.id}
+                    key={g}
                     type="button"
-                    onClick={() => setGender(g.id)}
+                    onClick={() => setGender(g)}
                     className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-300 ${
-                      gender === g.id
+                      gender === g
                         ? 'border-fantasy-gold bg-fantasy-gold/10 shadow-[0_0_20px_rgba(201,168,76,0.15)]'
                         : 'border-fantasy-border hover:border-fantasy-gold/40'
                     }`}
                   >
-                    <span className="text-3xl">{g.icon}</span>
-                    <span className={`font-display font-semibold text-sm ${gender === g.id ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}>
-                      {g.label}
+                    <span className={`font-display font-semibold text-sm ${gender === g ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}>
+                      {t(`profile.${g}`)}
                     </span>
                   </button>
                 ))}
@@ -148,7 +132,7 @@ export default function CharacterCreation() {
 
             {/* ── Fazione ───────────────────────────── */}
             <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-6">
-              <h2 className="font-display font-semibold text-white text-lg mb-4">Fazione</h2>
+              <h2 className="font-display font-semibold text-white text-lg mb-4">{t('create.faction')}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {FACTIONS.map((f) => (
                   <button
@@ -161,14 +145,13 @@ export default function CharacterCreation() {
                         : 'border-fantasy-border hover:border-fantasy-gold/30'
                     }`}
                   >
-                    <span className="text-4xl block mb-2">{f.icon}</span>
                     <h3 className={`font-display font-bold text-lg mb-1 ${
                       faction === f.id ? `text-${f.color}` : 'text-white'
                     }`}>
-                      {f.name}
+                      {t(`home.lore.${f.key}.name`)}
                     </h3>
-                    <p className="text-fantasy-silver text-xs mb-2">{f.desc}</p>
-                    <p className="text-fantasy-gold text-xs font-semibold">✦ {f.bonus}</p>
+                    <p className="text-fantasy-silver text-xs mb-2">{t(`home.lore.${f.key}.body`)}</p>
+                    <p className="text-fantasy-gold text-xs font-semibold">{t(`home.lore.${f.key}.bonus`)}</p>
                   </button>
                 ))}
               </div>
@@ -180,7 +163,7 @@ export default function CharacterCreation() {
               disabled={saving}
               className="w-full py-4 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-lg tracking-wider hover:brightness-110 hover:shadow-[0_0_50px_rgba(201,168,76,0.3)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? 'Creazione in corso…' : 'Entra nell\'Arena ⚔️'}
+              {saving ? t('create.saving') : t('create.submit')}
             </button>
           </form>
         </div>

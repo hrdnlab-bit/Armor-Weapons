@@ -18,6 +18,7 @@ import { gsap } from 'gsap';
 import * as THREE from 'three';
 import Card3D from './Card3D';
 import useGameStore from './useGameStore';
+import { attackBlockReason, equipBlockReason } from '../../engine';
 import VFXManager from './vfx/VFXManager';
 import boardImg from '../../assets/gameboard_test.png';
 
@@ -2090,7 +2091,12 @@ function Scene() {
     const setReady  = targetPlayer === 1 ? setP1KnightReady : setP2KnightReady;
 
     setDying(true);
-    targetRef.current?.userData?._startDissolve?.(1.2, () => {
+    /* La rimozione avviene una sola volta: a fine dissoluzione o, se la carta 3D
+       non è disponibile o l'animazione si interrompe, dopo un tempo di sicurezza. */
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
       setDying(false);
       confirmKnightDeath(targetPlayer);
       /* Se ci sono cavalieri rimasti → pesca e lancia animazione KnightDrawCard */
@@ -2102,7 +2108,10 @@ function Scene() {
           setReady(false);
         }
       }, 200);
-    });
+    };
+    const dissolve = targetRef.current?.userData?._startDissolve;
+    if (dissolve) dissolve(1.2, finish);
+    setTimeout(finish, dissolve ? 2500 : 0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -2121,25 +2130,35 @@ function Scene() {
 
     const ag = attackerRef.current;
     const tg = targetRef.current;
-    if (!ag) { clearLastAttack(); return; }
+    if (!ag) {
+      clearLastAttack();
+      if (knightDied) handleKnightDeath(targetPlayer);
+      return;
+    }
 
     const origPos = perspPos(CONFIG_3D[attackerKey]);
     const targetPos = perspPos(CONFIG_3D[targetKey]);
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        if (knightDied) {
-          setTimeout(() => {
-            handleKnightDeath(targetPlayer);
-            setAttackAnim(null);
-            clearLastAttack();
-          }, 200);
-        } else {
+    /* Fine dell'attacco (una sola volta): dall'animazione o, se questa non arriva
+       in fondo (scheda in background, carta smontata), da un timer di sicurezza. */
+    let finished = false;
+    const finishAttack = () => {
+      if (finished) return;
+      finished = true;
+      if (knightDied) {
+        setTimeout(() => {
+          handleKnightDeath(targetPlayer);
           setAttackAnim(null);
           clearLastAttack();
-        }
-      },
-    });
+        }, 200);
+      } else {
+        setAttackAnim(null);
+        clearLastAttack();
+      }
+    };
+    setTimeout(finishAttack, ATTACK_ANIM_MS + 1500);
+
+    const tl = gsap.timeline({ onComplete: finishAttack });
 
     /* Centro esatto dello schermo (world space, sopra il tavolo) */
     const centerX = 0;
@@ -2345,10 +2364,8 @@ function Scene() {
     if (!card) return;
     const slotIdx = card._slotIdx ?? drawIdx;
 
-    /* Pre-validazione PA */
-    const weapon = p1.weaponSlots[slotIdx];
-    if (!weapon || !p1.activeCard) return;
-    if (p1.activeCard.pa < weapon.cu) return;
+    /* Pre-validazione con le regole del motore (PA, Difesa bloccata, bersaglio, turno…) */
+    if (equipBlockReason(useGameStore.getState(), 1, slotIdx)) return;
 
     const startPos = {
       x: cardGroup.position.x,
@@ -2371,6 +2388,12 @@ function Scene() {
       const slotIdx = pendingEquipRef.current;
       const result = equipWeapon(1, slotIdx);
       pendingEquipRef.current = null;
+
+      /* Equipaggiamento rifiutato dal motore → la carta torna visibile in mano */
+      if (!result?.success) {
+        setPlayedCards(prev => { const next = new Set(prev); next.delete(slotIdx); return next; });
+        return;
+      }
 
       /* Fortuna: lo store pesca una carta extra dopo 450ms → la raccogliamo in mano */
       if (result?.effectPayload?.extraDraw) {
@@ -2396,9 +2419,7 @@ function Scene() {
   /* ═══════ Scarto carta dalla mano (drag nella Hotzone) ═══════ */
   const handleDiscardCard = useCallback((drawIdx, slotIdx, cardGroup) => {
     if (turn !== 1 || gameOver || isInitializing || isAnimatingRef.current) return;
-    /* Regola: massimo 1 scarto per turno — controlla hasUsedRedraw nello store */
-    const st = useGameStore.getState();
-    if (st.p1.hasUsedRedraw) return;
+    /* Regola: puoi distruggere più carte; solo la PRIMA del turno viene ripescata (deciso dal motore) */
     const card = playerHand.find(c => c._drawIdx === drawIdx);
     if (!card || !cardGroup) return;
 
@@ -2469,7 +2490,17 @@ function Scene() {
     /* Nascondi la carta dalla mano visuale dell'avversario */
     setOppPlayedCards(prev => new Set(prev).add(slotIdx));
 
-    setAiPlayingCard({ card: weapon, startPos });
+    /* Ogni carta giocata è un'animazione nuova (key diversa → il componente si rimonta) */
+    setAiPlayingCard({ card: weapon, startPos, key: `${slotIdx}-${Date.now()}` });
+
+    /* Sicurezza: se l'animazione non termina, sblocca comunque il turno dell'IA */
+    const safety = setTimeout(() => {
+      if (useGameStore.getState().lastEquipResult === lastEquipResult) {
+        setAiPlayingCard(null);
+        clearLastEquip();
+      }
+    }, 4500);
+    return () => clearTimeout(safety);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastEquipResult]);
 
@@ -2524,7 +2555,7 @@ function Scene() {
       {/* Mazzo Principale Armi Giocatore — cliccabile con sollevamento al hover */}
       <DeckStack
         configKey="playerMainDeck"
-        countOverride={p1?.weaponsLeft ?? 45}
+        countOverride={p1?.weaponsLeft ?? 25}
         onClick={handleDraw}
         hoverLift={DECK_HOVER_LIFT}
       />
@@ -2532,7 +2563,7 @@ function Scene() {
       {/* Mazzo Principale Armi Avversario */}
       <DeckStack
         configKey="opponentMainDeck"
-        countOverride={p2?.weaponsLeft ?? 45}
+        countOverride={p2?.weaponsLeft ?? 25}
       />
 
       {/* Mazzo Cavalieri Giocatore — conta cavalieri rimasti nel deck */}
@@ -2730,6 +2761,7 @@ function Scene() {
       {/* ── Carta Giocata AI → stessa sequenza dal lato avversario ── */}
       {aiPlayingCard && (
         <PlayingCard
+          key={aiPlayingCard.key}
           card={aiPlayingCard.card}
           startPos={aiPlayingCard.startPos}
           startScale={OPP_HAND_SC}
@@ -2778,105 +2810,57 @@ function Scene() {
 }
 
 
-/* ─── HUD overlay — pannello azioni verticale (destra) + moneta Attacca/Pass ─── */
-const HOLD_THRESHOLD = 1500; // ms per triggerare PassTurn
+/* ─── HUD overlay — pannello azioni (destra): moneta Attacca + pulsante Fine turno ─── */
+/* Tempo dell'animazione d'attacco: "Fine turno" resta disattivo finché non termina */
+const ATTACK_ANIM_MS = (ATTACK_LIFT_DUR + ATTACK_LUNGE_DUR + ATTACK_FLASH_CNT * ATTACK_FLASH_DUR + ATTACK_RETURN_DUR + 0.3) * 1000;
 
 function GameHUD() {
   const {
-    turn, gameOver, hasAttacked, p1, p2, isInitializing,
-    playAITurn, attack, endTurn,
+    turn, gameOver, outcome, p1, isInitializing, log, attack,
+    battleTitle, onExit, exitLabel, aiPlaying,
   } = useGameStore();
-  const [aiPlaying, setAiPlaying] = useState(false);
   const [coinFlipping, setCoinFlipping] = useState(false);
-  const [holdProgress, setHoldProgress] = useState(0); // 0–1
-  const holdTimerRef  = useRef(null);
-  const holdStartRef  = useRef(0);
-  const holdRafRef    = useRef(null);
-  const didPassRef    = useRef(false);
+  const [attackAnimating, setAttackAnimating] = useState(false);
 
-  const canAct = turn === 1 && !gameOver && !isInitializing && !aiPlaying
-    && !coinFlipping && !hasAttacked && p1.activeCard && p2.activeCard
-    && !p1.buffs.some(b => b.id === 'noAttack' || b.id === 'sabbia');
+  /* Il motore decide se si può attaccare (turno, Cavalieri in campo, Accecato…) */
+  const myTurn = turn === 1 && !gameOver && !isInitializing && !aiPlaying;
+  const canAttack = myTurn && !coinFlipping && !attackAnimating
+    && attackBlockReason(useGameStore.getState(), 1) === null;
+  /* Fine turno: sempre disponibile nel proprio turno (anche accecati o senza nemico in campo) */
+  const canEndTurn = myTurn && !coinFlipping && !attackAnimating;
 
-  /* ── Pointer Down: avvia timer hold ── */
-  const handlePointerDown = useCallback(() => {
-    if (!canAct) return;
-    didPassRef.current = false;
-    holdStartRef.current = performance.now();
-
-    /* Aggiorna anello di caricamento via RAF */
-    const tick = () => {
-      const elapsed = performance.now() - holdStartRef.current;
-      const p = Math.min(elapsed / HOLD_THRESHOLD, 1);
-      setHoldProgress(p);
-      if (p < 1) {
-        holdRafRef.current = requestAnimationFrame(tick);
-      } else {
-        /* Hold completato → PassTurn */
-        didPassRef.current = true;
-        setHoldProgress(0);
-        const s = useGameStore.getState();
-        if (s.gameOver) return;
-        s.endTurn(1);
-        setAiPlaying(true);
-        s.playAITurn().then(() => setAiPlaying(false));
+  const handleAttack = useCallback(() => {
+    if (!canAttack) return;
+    setCoinFlipping(true);
+    setTimeout(() => {
+      const res = attack(1);
+      setCoinFlipping(false);
+      if (res) {
+        setAttackAnimating(true);
+        setTimeout(() => setAttackAnimating(false), ATTACK_ANIM_MS + (res.knightDied ? 1600 : 0));
       }
-    };
-    holdRafRef.current = requestAnimationFrame(tick);
+    }, 600);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canAct]);
+  }, [canAttack]);
 
-  /* ── Pointer Up: se rilascio rapido (<300ms) → Attack, altrimenti annulla hold ── */
-  const handlePointerUp = useCallback(() => {
-    if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);
-    holdRafRef.current = null;
-    setHoldProgress(0);
+  const handleEndTurn = useCallback(async () => {
+    if (!canEndTurn) return;
+    const s = useGameStore.getState();
+    if (s.gameOver || s.turn !== 1) return;
+    s.endTurn(1);   // il turno dell'IA parte dall'effetto qui sotto
+  }, [canEndTurn]);
 
-    if (didPassRef.current) return; // già passato turno
-    if (!canAct) return;
-
-    const elapsed = performance.now() - holdStartRef.current;
-    if (elapsed < 300) {
-      /* Click rapido → Attacca */
-      setCoinFlipping(true);
-      setTimeout(() => {
-        attack(1);
-        setCoinFlipping(false);
-      }, 600);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canAct]);
-
-  /* Cleanup RAF al unmount */
-  useEffect(() => () => {
-    if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);
-  }, []);
-
-  /* ── Auto Fine Turno: scatta appena hasAttacked diventa true e l'anim d'attacco è cessata ── */
-  const autoEndScheduled = useRef(false);
+  /* Turno dell'IA: dopo "Fine turno" o se la moneta iniziale fa partire l'avversario */
   useEffect(() => {
-    if (!hasAttacked || turn !== 1 || gameOver || aiPlaying || isInitializing) return;
-    if (autoEndScheduled.current) return;
-    autoEndScheduled.current = true;
-    const delay = (ATTACK_LIFT_DUR + ATTACK_LUNGE_DUR + ATTACK_FLASH_CNT * ATTACK_FLASH_DUR + ATTACK_RETURN_DUR + 0.3) * 1000;
-    const timer = setTimeout(async () => {
-      const s = useGameStore.getState();
-      if (s.gameOver) { autoEndScheduled.current = false; return; }
-      s.endTurn(1);
-      setAiPlaying(true);
-      await s.playAITurn();
-      setAiPlaying(false);
-      autoEndScheduled.current = false;
-    }, delay);
-    return () => { clearTimeout(timer); autoEndScheduled.current = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasAttacked, turn, gameOver, aiPlaying, isInitializing]);
+    if (isInitializing || gameOver || turn !== 2) return;
+    useGameStore.getState().playAITurn();   // il negozio ignora le chiamate doppie
+  }, [turn, isInitializing, gameOver]);
 
   if (isInitializing) return null;
 
-  /* Stile CSS per animazione flip moneta + pulse icone buff + anello di caricamento */
+  /* Stile CSS per animazione flip moneta + pulse icone buff */
   const COIN_SIZE = 83; // 64 * 1.3 ≈ 83
-  const ringCircumference = Math.PI * (COIN_SIZE - 6); // raggio interno svg stroke
+  const blockedLabel = turn === 1 && p1.buffs.some(b => b.id === 'sabbia') ? 'Accecato' : null;
 
   const styleTag = `
     @keyframes coin-flip {
@@ -2894,6 +2878,18 @@ function GameHUD() {
     <>
       <style>{styleTag}</style>
 
+      {/* ── Titolo della battaglia (run) ── */}
+      {battleTitle && (
+        <div style={{
+          position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 10,
+          padding: '6px 14px', borderRadius: 6, background: 'rgba(0,0,0,0.55)',
+          border: '1px solid #c9a84c66', color: '#e4c96a', fontFamily: 'monospace', fontSize: 13,
+          letterSpacing: 1, userSelect: 'none', pointerEvents: 'none',
+        }}>
+          {battleTitle}
+        </div>
+      )}
+
       {/* ── Pannello Azioni Verticale (destra) ── */}
       <div style={{
         position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)',
@@ -2909,48 +2905,63 @@ function GameHUD() {
           {gameOver ? 'FINE' : aiPlaying ? 'AI...' : `Turno G${turn}`}
         </div>
 
-        {/* Moneta "Attacca / Hold = Pass" con anello scintille */}
+        {/* Moneta "Attacca" */}
         <div
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
+          onClick={handleAttack}
+          title={blockedLabel ? 'Accecato: non puoi attaccare' : 'Attacca'}
           style={{
             position: 'relative',
             width: COIN_SIZE, height: COIN_SIZE,
-            cursor: canAct ? 'pointer' : 'default',
-            opacity: canAct ? 1 : 0.4,
+            cursor: canAttack ? 'pointer' : 'default',
+            opacity: canAttack ? 1 : 0.4,
           }}
         >
-          {/* Anello SVG di caricamento (scintille perimetrali) */}
-          <svg width={COIN_SIZE} height={COIN_SIZE}
-            style={{ position: 'absolute', top: 0, left: 0, transform: 'rotate(-90deg)', pointerEvents: 'none' }}
-          >
-            <circle
-              cx={COIN_SIZE / 2} cy={COIN_SIZE / 2} r={(COIN_SIZE - 6) / 2}
-              fill="none" stroke="#ffaa00" strokeWidth={3}
-              strokeDasharray={ringCircumference}
-              strokeDashoffset={ringCircumference * (1 - holdProgress)}
-              strokeLinecap="round"
-              style={{ transition: holdProgress === 0 ? 'stroke-dashoffset 0.05s' : 'none',
-                       filter: holdProgress > 0 ? 'drop-shadow(0 0 4px #ffaa00)' : 'none' }}
-            />
-          </svg>
-          {/* Disco moneta */}
           <div style={{
             position: 'absolute', top: 3, left: 3,
             width: COIN_SIZE - 6, height: COIN_SIZE - 6, borderRadius: '50%',
-            background: canAct ? '#8a1a1a' : '#333',
-            border: canAct ? '2px solid #ff4444' : '2px solid #555',
+            background: canAttack ? '#8a1a1a' : '#333',
+            border: canAttack ? '2px solid #ff4444' : '2px solid #555',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: '#fff', fontSize: 11, fontWeight: 'bold', fontFamily: 'monospace',
             textTransform: 'uppercase', letterSpacing: 1,
             animation: coinFlipping ? 'coin-flip 0.6s ease-in-out' : 'none',
             transition: 'background 0.2s, border 0.2s',
           }}>
-            {holdProgress > 0.05 ? 'Pass...' : 'Attacca'}
+            {blockedLabel ?? 'Attacca'}
           </div>
         </div>
+
+        {/* Pulsante "Fine turno" — separato dall'attacco, sempre disponibile nel proprio turno */}
+        <button
+          type="button"
+          onClick={handleEndTurn}
+          disabled={!canEndTurn}
+          style={{
+            padding: '8px 12px', borderRadius: 6, fontSize: 12, fontWeight: 'bold',
+            fontFamily: 'monospace', textTransform: 'uppercase', letterSpacing: 1,
+            color: '#fff', minWidth: COIN_SIZE,
+            background: canEndTurn ? '#2a2a3a' : '#1a1a1a',
+            border: canEndTurn ? '2px solid #c9a84c' : '2px solid #444',
+            opacity: canEndTurn ? 1 : 0.4,
+            cursor: canEndTurn ? 'pointer' : 'default',
+          }}
+        >
+          Fine turno
+        </button>
       </div>
+
+      {/* ── Registro azioni (basso a sinistra) ── */}
+      {log?.length > 0 && (
+        <div style={{
+          position: 'absolute', left: 12, bottom: 12, zIndex: 10, maxWidth: 320,
+          fontFamily: 'monospace', fontSize: 11, color: '#ddd', pointerEvents: 'none',
+          background: 'rgba(0,0,0,0.45)', borderRadius: 6, padding: '6px 10px', lineHeight: 1.5,
+        }}>
+          {log.slice(-6).map((line, i, arr) => (
+            <div key={`${log.length}-${i}`} style={{ opacity: 0.45 + 0.55 * ((i + 1) / arr.length) }}>{line}</div>
+          ))}
+        </div>
+      )}
 
       {/* ── Overlay Game Over ── */}
       {gameOver && (
@@ -2961,13 +2972,25 @@ function GameHUD() {
           userSelect: 'none', pointerEvents: 'auto',
         }}>
           <div style={{ fontSize: 42, fontWeight: 'bold', textShadow: '0 0 20px #ff6600' }}>
-            {(!p1.activeCard && p1.cardsLeft === 0) && (!p2.activeCard && p2.cardsLeft === 0)
-              ? 'PAREGGIO'
-              : (!p1.activeCard && p1.cardsLeft === 0) ? 'SCONFITTA' : 'VITTORIA'}
+            {outcome === 'draw' ? 'PAREGGIO' : outcome === 'loss' ? 'SCONFITTA' : 'VITTORIA'}
           </div>
-          <div style={{ fontSize: 16, marginTop: 12, opacity: 0.7 }}>
-            Ricarica la pagina per giocare ancora
-          </div>
+          {onExit ? (
+            <button
+              type="button"
+              onClick={onExit}
+              style={{
+                marginTop: 20, padding: '10px 22px', borderRadius: 6, fontSize: 15, fontWeight: 'bold',
+                fontFamily: 'monospace', textTransform: 'uppercase', letterSpacing: 1, color: '#fff',
+                background: '#2a2a3a', border: '2px solid #c9a84c', cursor: 'pointer',
+              }}
+            >
+              {exitLabel ?? 'Continua'}
+            </button>
+          ) : (
+            <div style={{ fontSize: 16, marginTop: 12, opacity: 0.7 }}>
+              Ricarica la pagina per giocare ancora
+            </div>
+          )}
         </div>
       )}
     </>

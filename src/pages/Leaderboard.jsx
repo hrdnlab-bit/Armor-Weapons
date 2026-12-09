@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react';
 import Navbar from '../components/layout/Navbar';
 import { getLeaderboard } from '../services/elo';
 import { useAuth } from '../context/AuthContext';
+import { t } from '../i18n';
+import { useSeo } from '../i18n/Seo';
 
 export default function Leaderboard() {
   const { user } = useAuth();
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
+  useSeo('leaderboard');
 
   useEffect(() => {
     let cancelled = false;
@@ -31,22 +34,22 @@ export default function Leaderboard() {
       <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="font-display font-bold text-3xl text-white mb-8">
-            Classifica <span className="text-gold-gradient">Globale</span>
+            {t('board.titleA')} <span className="text-gold-gradient">{t('board.titleB')}</span>
           </h1>
 
           {loading ? (
-            <div className="text-center text-fantasy-silver py-16 text-lg animate-pulse">Caricamento classifica...</div>
+            <div className="text-center text-fantasy-silver py-16 text-lg animate-pulse">{t('board.loading')}</div>
           ) : players.length === 0 ? (
-            <div className="text-center text-fantasy-silver py-16 text-lg">Nessun giocatore in classifica.</div>
+            <div className="text-center text-fantasy-silver py-16 text-lg">{t('board.empty')}</div>
           ) : (
             <div className="bg-fantasy-card border border-fantasy-border rounded-2xl overflow-hidden">
               {/* Intestazione */}
               <div className="grid grid-cols-6 gap-2 px-4 sm:px-6 py-3 bg-fantasy-dark text-fantasy-silver text-xs font-semibold uppercase tracking-wider">
                 <div>#</div>
-                <div className="col-span-2">Giocatore</div>
-                <div className="text-center">Elo</div>
-                <div className="text-center">Vittorie</div>
-                <div className="text-center">Livello</div>
+                <div className="col-span-2">{t('board.player')}</div>
+                <div className="text-center">{t('board.elo')}</div>
+                <div className="text-center">{t('board.wins')}</div>
+                <div className="text-center">{t('board.level')}</div>
               </div>
 
               {/* Righe */}
@@ -64,8 +67,8 @@ export default function Leaderboard() {
                       {rank <= 3 ? ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'][rank - 1] : rank}
                     </div>
                     <div className="col-span-2 text-white font-medium truncate">
-                      {player.display_name || player.username || 'Anonimo'}
-                      {isMe && <span className="ml-2 text-xs text-fantasy-gold">(Tu)</span>}
+                      {player.display_name || player.username || t('board.anon')}
+                      {isMe && <span className="ml-2 text-xs text-fantasy-gold">{t('board.you')}</span>}
                     </div>
                     <div className="text-center text-fantasy-gold font-semibold">
                       {player.elo ?? 100}
@@ -74,7 +77,7 @@ export default function Leaderboard() {
                       {player.wins ?? 0}
                     </div>
                     <div className="text-center text-fantasy-silver">
-                      Lv. {player.level ?? 1}
+                      {t('board.lv', { n: player.level ?? 1 })}
                     </div>
                   </div>
                 );

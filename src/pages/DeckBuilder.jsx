@@ -1,4 +1,4 @@
-﻿import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
@@ -8,11 +8,19 @@ import { useAuth } from '../context/AuthContext';
 import { getCollectionMap } from '../services/collection';
 import { getUserDecks, saveDeck, deleteDeck } from '../services/decks';
 import { playMedievalSound } from '../game/data/medievalAudio';
+import CardArt, { NoArtIcon } from '../components/CardArt';
+import {
+  fillDeck, removeOne, getSelectedDeck, setSelectedDeck, resolveSelectedDeck,
+} from '../services/deckTools';
+import { EQUIP_DECK_SIZE, KNIGHTS_PER_PLAYER } from '../engine/rules';
 
-const TYPE_ICONS = {
-  knight: '⚔️', weapon: '🗡️', shield: '🛡️', item: '🧪', terrain: '🌍',
-};
 
+import TypeEmblem, { typeColor } from '../components/TypeEmblem';
+import { t } from '../i18n';
+import { useSeo } from '../i18n/Seo';
+import GameIcon from '../components/GameIcon';
+
+const S = (k) => t(`stats.${k}`);
 const RARITY_BORDER = {
   leggendaria: '#c9a84c',
   epica: '#8b5fbf',
@@ -20,8 +28,8 @@ const RARITY_BORDER = {
   comune: '#5a5a7a',
 };
 
-const MIN_KNIGHTS = 5;
-const MAX_DECK = 45;
+const MIN_KNIGHTS = KNIGHTS_PER_PLAYER;
+const MAX_DECK = EQUIP_DECK_SIZE; // unico limite: src/engine/rules.js
 const MAX_COPIES = 5;
 const MAX_SAVED_DECKS = 5;
 
@@ -62,7 +70,7 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg flex items-center justify-center"
               style={{ background: `${borderColor}15`, border: `1px solid ${borderColor}33` }}>
-              <span className="text-xl">{TYPE_ICONS[card.type]}</span>
+              <TypeEmblem type={card.type} size={32} />
             </div>
             <div>
               <p className="text-white font-display font-bold text-sm">{card.name}</p>
@@ -74,7 +82,7 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
         {/* Corpo */}
         <div className="px-5 py-6">
           <p className="text-center mb-6 text-sm font-display" style={{ color: '#b8a67a' }}>
-            Quante copie vuoi schierare?
+            {t('deck.howMany')}
           </p>
 
           {/* Visualizzazione quantità grande */}
@@ -121,7 +129,7 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
               boxShadow: `0 4px 15px ${borderColor}33, 0 2px 0 ${borderColor}88`,
             }}
           >
-            Conferma — Schiera ×{qty}
+            {t('deck.confirmQty', { n: qty })}
           </button>
         </div>
       </motion.div>
@@ -170,6 +178,21 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
   );
 }
 
+/* ── "x" per togliere una carta dalla lista del mazzo ── */
+function RemoveX({ name, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      aria-label={t('deck.removeName', { name: name ?? t('deck.card') })}
+      title={t('deck.removeTitle')}
+      className="shrink-0 w-4 h-4 -mr-0.5 rounded flex items-center justify-center text-[11px] leading-none text-fantasy-silver/50 hover:text-red-300 hover:bg-red-500/20 focus:outline-none focus-visible:ring-1 focus-visible:ring-fantasy-gold transition"
+    >
+      ×
+    </button>
+  );
+}
+
 /* ═══════════ Main DeckBuilder ═══════════ */
 export default function DeckBuilder() {
   const { user } = useAuth();
@@ -187,11 +210,22 @@ export default function DeckBuilder() {
   const [equipRarities, setEquipRarities] = useState(new Set());
   const [qtyPopup, setQtyPopup] = useState(null);
   const [randomError, setRandomError] = useState('');
+  useSeo('deck');
 
   useEffect(() => {
     if (!user) return;
     getCollectionMap(user.id).then(setOwned);
-    getUserDecks(user.id).then(setSavedDecks);
+    getUserDecks(user.id).then((decks) => {
+      setSavedDecks(decks);
+      /* riapre il mazzo selezionato l'ultima volta (resta "pronto per la partita") */
+      const sel = resolveSelectedDeck(getSelectedDeck(user.id), decks);
+      if (sel && (!sel.id || decks.some((d) => d.id === sel.id))) {
+        setDeckId(sel.id ?? null);
+        setDeckName(sel.name ?? '');
+        setKnights(sel.knights ?? []);
+        setDeckCards(sel.cards ?? []);
+      }
+    });
   }, [user]);
 
   const getAvailable = useCallback((catalogId) => {
@@ -308,63 +342,20 @@ export default function DeckBuilder() {
     setRandomError('');
 
     if (!canRandomize) {
-      setRandomError('Carte insufficienti! Servono almeno 5 cavalieri e 45 equipaggiamenti.');
+      setRandomError(t('deck.errRandom', { k: MIN_KNIGHTS, c: MAX_DECK }));
       playMedievalSound('error');
       return;
     }
 
     playMedievalSound('parchment');
-    const tempKnights = [];
-    const tempDeck = [];
-    const tempUsage = {};
-
-    // Costruisci il pool di cavalieri dispiegato
-    const knightPool = [];
-    for (const k of allKnights) {
-      const avail = owned[k.catalogId] ?? 0;
-      for (let i = 0; i < Math.min(avail, MAX_COPIES); i++) {
-        knightPool.push(k.catalogId);
-      }
-    }
-    // Mescolamento Fisher-Yates
-    for (let i = knightPool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [knightPool[i], knightPool[j]] = [knightPool[j], knightPool[i]];
-    }
-    for (const cid of knightPool) {
-      if (tempKnights.length >= MIN_KNIGHTS) break;
-      const used = tempUsage[cid] ?? 0;
-      const avail = (owned[cid] ?? 0) - used;
-      if (avail > 0) {
-        tempKnights.push(cid);
-        tempUsage[cid] = used + 1;
-      }
-    }
-
-    // Costruisci il pool di equipaggiamento dispiegato
-    const equipPool = [];
-    for (const e of allEquipment) {
-      const avail = owned[e.catalogId] ?? 0;
-      for (let i = 0; i < Math.min(avail, MAX_COPIES); i++) {
-        equipPool.push(e.catalogId);
-      }
-    }
-    for (let i = equipPool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [equipPool[i], equipPool[j]] = [equipPool[j], equipPool[i]];
-    }
-    for (const cid of equipPool) {
-      if (tempDeck.length >= MAX_DECK) break;
-      const used = tempUsage[cid] ?? 0;
-      const avail = (owned[cid] ?? 0) - used;
-      if (avail > 0) {
-        tempDeck.push(cid);
-        tempUsage[cid] = used + 1;
-      }
-    }
+    /* stesso generatore di "Riempi automatico", partendo da un mazzo vuoto:
+       5 Cavalieri + 25 carte bilanciate (8 armi, 8 scudi, 6 oggetti, 3 terreni) */
+    const gen = fillDeck({ knights: [], cards: [], owned, catalog: CARD_CATALOG });
+    const tempKnights = gen.knights;
+    const tempDeck = gen.cards;
 
     if (tempKnights.length < MIN_KNIGHTS || tempDeck.length < MAX_DECK) {
-      setRandomError(`Generazione incompleta: ${tempKnights.length} cavalieri, ${tempDeck.length} carte.`);
+      setRandomError(t('deck.errPartial', { k: tempKnights.length, c: tempDeck.length }));
       playMedievalSound('error');
       return;
     }
@@ -373,13 +364,59 @@ export default function DeckBuilder() {
     setDeckCards(tempDeck);
   }
 
+  /* ── Riempimento automatico: tiene le carte scelte, completa il resto ── */
+  const autoFillRoom = useMemo(
+    () => fillDeck({ knights, cards: deckCards, owned, catalog: CARD_CATALOG }).added,
+    [knights, deckCards, owned],
+  );
+  const deckFull = knights.length >= MIN_KNIGHTS && deckCards.length >= MAX_DECK;
+
+  function autoFillDeck() {
+    setRandomError('');
+    if (deckFull) return;
+    const r = fillDeck({ knights, cards: deckCards, owned, catalog: CARD_CATALOG });
+    if (r.added === 0) {
+      setRandomError(t('deck.errNoFill'));
+      playMedievalSound('error');
+      return;
+    }
+    playMedievalSound('parchment');
+    setKnights(r.knights);
+    setDeckCards(r.cards);
+    if (!r.complete) {
+      setRandomError(t('deck.errFill', { k: r.knights.length, kn: MIN_KNIGHTS, c: r.cards.length, cn: MAX_DECK }));
+    }
+  }
+
+  /* ── "x" nella lista a destra: toglie quella copia ── */
+  function removeKnightAt(id, index) {
+    playMedievalSound('click');
+    setKnights(prev => removeOne(prev, id, index));
+  }
+  function removeCardAt(id, index) {
+    playMedievalSound('click');
+    setDeckCards(prev => removeOne(prev, id, index));
+  }
+
+  /* ── Inizia partita: memorizza il mazzo e apre /fate ── */
+  function startMatch() {
+    if (!deckReady) {
+      playMedievalSound('error');
+      return;
+    }
+    playMedievalSound('armor');
+    const deck = { id: deckId, name: deckName || t('deck.unnamed'), knights, cards: deckCards };
+    setSelectedDeck(user?.id, deck);
+    navigate('/fate', { state: { startDeck: deck, nonce: Date.now() } });
+  }
+
   async function handleSave() {
     if (!user) return;
 
     // Limite: max 5 mazzi salvati (consente aggiornamento di uno esistente)
     if (!deckId && savedDecks.length >= MAX_SAVED_DECKS) {
       playMedievalSound('error');
-      setRandomError(`Massimo ${MAX_SAVED_DECKS} mazzi salvati! Elimina un mazzo per salvarne uno nuovo.`);
+      setRandomError(t('deck.errMax', { n: MAX_SAVED_DECKS }));
       return;
     }
 
@@ -389,12 +426,13 @@ export default function DeckBuilder() {
     try {
       const result = await saveDeck(user.id, {
         id: deckId,
-        name: deckName || 'Mazzo Senza Nome',
+        name: deckName || t('deck.unnamed'),
         knights,
         cards: deckCards,
       });
       if (result) {
         setDeckId(result.id);
+        setSelectedDeck(user.id, result);
         playMedievalSound('save');
         getUserDecks(user.id).then(setSavedDecks);
       }
@@ -413,6 +451,7 @@ export default function DeckBuilder() {
     const ok = await deleteDeck(user.id, deck.id);
     if (ok) {
       setSavedDecks(prev => prev.filter(d => d.id !== deck.id));
+      if (getSelectedDeck(user.id)?.id === deck.id) setSelectedDeck(user.id, null);
       if (deckId === deck.id) {
         setDeckId(null);
         setDeckName('');
@@ -428,6 +467,7 @@ export default function DeckBuilder() {
     setDeckName(deck.name);
     setKnights(deck.knights ?? []);
     setDeckCards(deck.cards ?? []);
+    setSelectedDeck(user?.id, deck);
   }
 
   return (
@@ -448,7 +488,15 @@ export default function DeckBuilder() {
                 disabled={!canRandomize}
                 className="px-4 py-2 rounded-lg border border-fantasy-gold/40 text-fantasy-gold text-xs font-display font-semibold hover:bg-fantasy-gold/10 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                🎲 Genera Mazzo Casuale
+                <GameIcon name="dice" size={15} className="mr-1.5" />{t('deck.random')}
+              </button>
+              <button
+                onClick={autoFillDeck}
+                disabled={deckFull || autoFillRoom === 0}
+                title={deckFull ? t('deck.full') : t('deck.fillHint', { k: MIN_KNIGHTS, c: MAX_DECK })}
+                className="px-4 py-2 rounded-lg border border-fantasy-gold/40 text-fantasy-gold text-xs font-display font-semibold hover:bg-fantasy-gold/10 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <GameIcon name="sparkle" size={15} className="mr-1.5" />{t('deck.fill')}
               </button>
             </div>
           </div>
@@ -459,7 +507,7 @@ export default function DeckBuilder() {
               {/* ── Sezione 1: Cavalieri ────────── */}
               <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-5">
                 <div className="flex items-center gap-3 mb-4">
-                  <h2 className="font-display font-bold text-lg text-white">⚔️ Seleziona Cavalieri</h2>
+                  <h2 className="flex items-center gap-2 font-display font-bold text-lg text-white"><TypeEmblem type="knight" size={28} decorative />{t('deck.pickKnights')}</h2>
                   <span className={`text-xs font-bold ${knights.length >= MIN_KNIGHTS ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}>
                     {knights.length}/{MIN_KNIGHTS}
                   </span>
@@ -467,7 +515,7 @@ export default function DeckBuilder() {
                     rarityOptions={RARITIES}
                     selectedTypes={new Set()}
                     selectedRarities={knightRarities}
-                    onChange={(_t, r) => setKnightRarities(r)}
+                    onChange={(_types, r) => setKnightRarities(r)}
                   />
                 </div>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
@@ -494,14 +542,15 @@ export default function DeckBuilder() {
                           cursor: disabled ? 'not-allowed' : 'pointer',
                         }}
                       >
-                        <div className="aspect-[3/4] p-2 flex flex-col items-center justify-between">
-                          <span className="text-2xl">⚔️</span>
+                        <CardArt catalogId={card.catalogId} dim={disabled} />
+                        <div className="relative aspect-[3/4] p-2 flex flex-col items-center justify-between">
+                          <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type="knight" size={64} /></NoArtIcon>
                           <div className="text-center">
                             <p className="font-display font-semibold text-white text-[10px] leading-tight">{card.name}</p>
                             <p className="text-[8px] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
                           </div>
                           <div className="text-[9px] text-fantasy-silver">
-                            ATK:{card.baseAtk} DEF:{card.baseDef} PA:{card.basePa}
+                            {S('atk')}:{card.baseAtk} {S('def')}:{card.baseDef} {S('pa')}:{card.basePa}
                           </div>
                         </div>
                         <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold"
@@ -526,7 +575,7 @@ export default function DeckBuilder() {
               {/* ── Sezione 2: Equipaggiamento Mazzo ─────── */}
               <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-5">
                 <div className="flex items-baseline gap-3 mb-4">
-                  <h2 className="font-display font-bold text-lg text-white">🛡️ Personalizza Mazzo</h2>
+                  <h2 className="font-display font-bold text-lg text-white">{t('deck.customize')}</h2>
                   <span className={`text-xs font-bold ${deckCards.length >= MAX_DECK ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}>
                     {deckCards.length}/{MAX_DECK}
                   </span>
@@ -537,7 +586,7 @@ export default function DeckBuilder() {
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    placeholder="Cerca carta…"
+                    placeholder={t('deck.search')}
                     className="flex-1 px-3 py-2 bg-fantasy-darker border border-fantasy-border rounded-lg text-white text-sm placeholder:text-fantasy-silver/50 focus:outline-none focus:border-fantasy-gold transition"
                   />
                   <SmartFilter
@@ -545,7 +594,7 @@ export default function DeckBuilder() {
                     rarityOptions={RARITIES}
                     selectedTypes={equipTypes}
                     selectedRarities={equipRarities}
-                    onChange={(t, r) => { setEquipTypes(t); setEquipRarities(r); }}
+                    onChange={(types, r) => { setEquipTypes(types); setEquipRarities(r); }}
                   />
                 </div>
 
@@ -571,15 +620,16 @@ export default function DeckBuilder() {
                           cursor: disabled ? 'not-allowed' : 'pointer',
                         }}
                       >
-                        <div className="aspect-[3/4] p-2 flex flex-col items-center justify-between">
-                          <span className="text-2xl">{TYPE_ICONS[card.type]}</span>
+                        <CardArt catalogId={card.catalogId} dim={disabled} />
+                        <div className="relative aspect-[3/4] p-2 flex flex-col items-center justify-between">
+                          <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={64} /></NoArtIcon>
                           <div className="text-center">
                             <p className="font-display font-semibold text-white text-[10px] leading-tight">{card.name}</p>
                             <p className="text-[8px] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
                           </div>
                           <div className="text-[8px] text-fantasy-silver">
-                            {card.type === 'weapon' && `+${card.atkBonus} ATK · CU ${card.cu}`}
-                            {card.type === 'shield' && `+${card.defBonus} DEF · CU ${card.cu}`}
+                            {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
+                            {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
                             {(card.type === 'item' || card.type === 'terrain') && card.desc}
                           </div>
                         </div>
@@ -606,50 +656,59 @@ export default function DeckBuilder() {
             {/* ═══ Destra: Riepilogo Mazzo Corrente ═══ */}
             <div className="space-y-4 sticky top-24 h-fit">
               <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-5">
-                <h2 className="font-display font-semibold text-white text-lg mb-3">Il tuo Mazzo</h2>
+                <h2 className="font-display font-semibold text-white text-lg mb-3">{t('deck.yourDeck')}</h2>
 
                 <input
                   type="text"
                   value={deckName}
                   onChange={e => setDeckName(e.target.value)}
-                  placeholder="Nome del mazzo…"
+                  placeholder={t('deck.namePh')}
                   className="w-full px-3 py-2 mb-3 bg-fantasy-darker border border-fantasy-border rounded-lg text-white text-sm placeholder:text-fantasy-silver/50 focus:outline-none focus:border-fantasy-gold transition"
                 />
 
                 <div className="flex flex-wrap gap-2 mb-3 text-[10px]">
-                  <span className={`px-2 py-1 bg-fantasy-darker rounded ${knights.length === MIN_KNIGHTS ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}>
-                    ⚔️ {knights.length}/{MIN_KNIGHTS} cavalieri
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-1 bg-fantasy-darker rounded border-l-[3px] ${knights.length === MIN_KNIGHTS ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}
+                    style={{ borderLeftColor: typeColor('knight'), background: `linear-gradient(90deg, ${typeColor('knight')}33, transparent 70%)` }}
+                  >
+                    <TypeEmblem type="knight" size={18} decorative /> {t('deck.knightsCount', { n: knights.length, max: MIN_KNIGHTS })}
                   </span>
                   {Object.entries(deckByType).map(([type, count]) => (
-                    <span key={type} className="px-2 py-1 bg-fantasy-darker rounded text-fantasy-silver">
-                      {TYPE_ICONS[type]} {count}
+                    <span
+                      key={type}
+                      className="inline-flex items-center gap-1 px-2 py-1 bg-fantasy-darker rounded border-l-[3px] text-fantasy-silver"
+                      style={{ borderLeftColor: typeColor(type), background: `linear-gradient(90deg, ${typeColor(type)}33, transparent 70%)` }}
+                    >
+                      <TypeEmblem type={type} size={18} /> {count}
                     </span>
                   ))}
                 </div>
 
                 <div className="text-xs text-fantasy-silver mb-1">
-                  Equipaggiamento: <strong className={deckCards.length >= MAX_DECK ? 'text-fantasy-gold' : 'text-white'}>{deckCards.length}/{MAX_DECK}</strong>
+                  {t('deck.equipment')} <strong className={deckCards.length >= MAX_DECK ? 'text-fantasy-gold' : 'text-white'}>{deckCards.length}/{MAX_DECK}</strong>
                 </div>
                 <div className={`text-xs mb-4 font-bold ${deckReady ? 'text-green-400' : 'text-fantasy-silver/60'}`}>
-                  Totale: {deckTotal}/50 {deckReady ? '✓ Pronto!' : ''}
+                  {t('deck.total', { n: deckTotal, max: MIN_KNIGHTS + MAX_DECK })} {deckReady ? t('deck.ready') : ''}
                 </div>
 
-                <p className="text-[9px] text-fantasy-silver/40 mb-2 italic">Tasto destro su una carta per rimuoverla dal mazzo</p>
+                <p className="text-[9px] text-fantasy-silver/40 mb-2 italic">{t('deck.removeHint')}</p>
 
                 {knights.length > 0 && (
                   <div className="mb-3">
-                    <p className="text-[10px] text-fantasy-gold font-display mb-1">Cavalieri selezionati:</p>
+                    <p className="text-[10px] text-fantasy-gold font-display mb-1">{t('deck.selectedKnights')}</p>
                     <div className="space-y-1">
                       {knights.map((id, i) => {
                         const card = CARD_CATALOG.find(c => c.catalogId === id);
                         return (
                           <div
                             key={`k-${i}`}
-                            className="flex items-center gap-2 px-2 py-1 bg-fantasy-darker rounded cursor-pointer hover:bg-fantasy-darker/80 transition"
+                            className="flex items-center gap-2 px-2 py-1 bg-fantasy-darker rounded border-l-[3px] cursor-pointer hover:bg-fantasy-darker/80 transition"
+                            style={{ borderLeftColor: typeColor('knight') }}
                             onContextMenu={(e) => handleRightClickKnight(e, id)}
                           >
-                            <span className="text-xs">⚔️</span>
+                            <TypeEmblem type="knight" size={18} />
                             <span className="flex-1 text-white text-[11px] truncate">{card?.name}</span>
+                            <RemoveX name={card?.name} onClick={() => removeKnightAt(id, i)} />
                           </div>
                         );
                       })}
@@ -660,7 +719,7 @@ export default function DeckBuilder() {
                 <div className="max-h-[30vh] overflow-y-auto space-y-1 pr-1">
                   {deckCards.length === 0 && (
                     <p className="text-fantasy-silver/40 text-xs text-center py-4">
-                      Clicca sulle carte a sinistra per aggiungerle.
+                      {t('deck.emptyHint')}
                     </p>
                   )}
                   {deckCards.map((id, i) => {
@@ -669,12 +728,14 @@ export default function DeckBuilder() {
                     return (
                       <div
                         key={`e-${i}`}
-                        className="flex items-center gap-2 px-2 py-1 bg-fantasy-darker rounded cursor-pointer hover:bg-fantasy-darker/80 transition"
+                        className="flex items-center gap-2 px-2 py-1 bg-fantasy-darker rounded border-l-[3px] cursor-pointer hover:bg-fantasy-darker/80 transition"
+                        style={{ borderLeftColor: typeColor(card.type) }}
                         onContextMenu={(e) => handleRightClickEquipment(e, id)}
                       >
-                        <span className="text-xs">{TYPE_ICONS[card.type]}</span>
+                        <TypeEmblem type={card.type} size={18} />
                         <span className="flex-1 text-white text-[11px] truncate">{card.name}</span>
                         <span className="text-[9px]" style={{ color: card.rarity?.color }}>{card.rarity?.label}</span>
+                        <RemoveX name={card.name} onClick={() => removeCardAt(id, i)} />
                       </div>
                     );
                   })}
@@ -693,17 +754,10 @@ export default function DeckBuilder() {
                       color: '#0a0a0f',
                     }}
                   >
-                    {saving ? 'Salvataggio…' : `💾 SALVA DECK (${savedDecks.length}/${MAX_SAVED_DECKS})`}
+                    {saving ? t('deck.saving') : t('deck.save', { n: savedDecks.length, max: MAX_SAVED_DECKS }).toUpperCase()}
                   </button>
                   <button
-                    onClick={() => {
-                      if (!deckReady) {
-                        playMedievalSound('error');
-                        return;
-                      }
-                      playMedievalSound('armor');
-                      navigate('/play', { state: { deckId: deckId, knights, cards: deckCards, mode: 'pve' } });
-                    }}
+                    onClick={startMatch}
                     disabled={!deckReady}
                     className="w-full py-3 rounded-xl font-display font-bold text-sm tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
@@ -712,14 +766,14 @@ export default function DeckBuilder() {
                       boxShadow: deckReady ? '0 0 25px rgba(168,50,50,0.4)' : 'none',
                     }}
                   >
-                    ⚔️ INIZIA PARTITA
+                    <GameIcon name="swords" size={17} tone="silver" className="mr-2" />{t('deck.play').toUpperCase()}
                   </button>
                   {(knights.length > 0 || deckCards.length > 0) && (
                     <button
                       onClick={() => { setKnights([]); setDeckCards([]); setDeckId(null); setDeckName(''); setRandomError(''); playMedievalSound('click'); }}
                       className="w-full py-2 rounded-xl border border-fantasy-border text-fantasy-silver text-xs hover:text-fantasy-red hover:border-fantasy-red/40 transition"
                     >
-                      Svuota mazzo
+                      {t('deck.clear')}
                     </button>
                   )}
                 </div>
@@ -728,7 +782,7 @@ export default function DeckBuilder() {
               {savedDecks.length > 0 && (
                 <div className="bg-fantasy-card border border-fantasy-border rounded-2xl p-5">
                   <h3 className="font-display font-semibold text-white text-sm mb-3">
-                    Mazzi Salvati ({savedDecks.length}/{MAX_SAVED_DECKS})
+                    {t('deck.saved', { n: savedDecks.length, max: MAX_SAVED_DECKS })}
                   </h3>
                   <div className="space-y-2">
                     {savedDecks.map(d => (
@@ -744,15 +798,16 @@ export default function DeckBuilder() {
                         >
                           <p className="text-white text-xs font-display">{d.name}</p>
                           <p className="text-fantasy-silver text-[10px]">
-                            {(d.knights?.length ?? 0)} cavalieri · {(d.cards?.length ?? 0)} carte
+                            {t('deck.deckLine', { k: d.knights?.length ?? 0, c: d.cards?.length ?? 0 })}
                           </p>
                         </button>
                         <button
                           onClick={(e) => handleDeleteDeck(e, d)}
                           className="px-3 py-2 text-fantasy-silver/40 hover:text-red-400 transition"
-                          title="Elimina mazzo"
+                          title={t('deck.delete')}
+                          aria-label={t('deck.delete')}
                         >
-                          🗑️
+                          <GameIcon name="urn" size={17} tone="currentColor" />
                         </button>
                       </div>
                     ))}

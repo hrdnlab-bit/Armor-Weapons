@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 
+import TypeEmblem from './TypeEmblem';
+import { t } from '../i18n';
 /**
  * SmartFilter — Dropdown a selezione multipla per filtrare per tipo e/o rarità.
  * @param {Object} props
@@ -60,7 +62,7 @@ export default function SmartFilter({
             : 'border-fantasy-border text-fantasy-silver hover:text-white hover:bg-white/5'
           }`}
       >
-        Filtri{activeCount > 0 && ` (${activeCount})`}
+        {t('filter.title')}{activeCount > 0 && ` (${activeCount})`}
       </button>
 
       {open && (
@@ -68,7 +70,7 @@ export default function SmartFilter({
           {/* Filtri per tipo */}
           {hasTypes && (
             <div>
-              <p className="text-fantasy-silver text-xs font-bold mb-2 uppercase tracking-wider">Tipo</p>
+              <p className="text-fantasy-silver text-xs font-bold mb-2 uppercase tracking-wider">{t('filter.type')}</p>
               <div className="space-y-1">
                 {Object.entries(typeOptions).map(([key, label]) => (
                   <label key={key} className="flex items-center gap-2 cursor-pointer group">
@@ -78,6 +80,7 @@ export default function SmartFilter({
                       onChange={() => toggleType(key)}
                       className="accent-[#c9a84c] w-3.5 h-3.5"
                     />
+                    <TypeEmblem type={key} size={20} decorative />
                     <span className="text-sm text-fantasy-silver group-hover:text-white transition">
                       {label}
                     </span>
@@ -90,7 +93,7 @@ export default function SmartFilter({
           {/* Filtri per rarità */}
           {hasRarities && (
             <div>
-              <p className="text-fantasy-silver text-xs font-bold mb-2 uppercase tracking-wider">Rarità</p>
+              <p className="text-fantasy-silver text-xs font-bold mb-2 uppercase tracking-wider">{t('filter.rarity')}</p>
               <div className="space-y-1">
                 {rarityOptions.map((r) => (
                   <label key={r.id} className="flex items-center gap-2 cursor-pointer group">
@@ -115,7 +118,7 @@ export default function SmartFilter({
               onClick={clearAll}
               className="w-full text-center text-xs text-fantasy-red hover:text-red-400 transition pt-1"
             >
-              Rimuovi filtri
+              {t('filter.clear')}
             </button>
           )}
         </div>

@@ -225,8 +225,8 @@ export default function GameBoard() {
         const p2WeaponCount = el('p2-weapon-count');
         if (p1DeckCount) p1DeckCount.innerText = `${state.p1.cardsLeft}/5`;
         if (p2DeckCount) p2DeckCount.innerText = `${state.p2.cardsLeft}/5`;
-        if (p1WeaponCount) p1WeaponCount.innerText = `${state.p1.weaponsLeft}/45`;
-        if (p2WeaponCount) p2WeaponCount.innerText = `${state.p2.weaponsLeft}/45`;
+        if (p1WeaponCount) p1WeaponCount.innerText = `${state.p1.weaponsLeft}/25`;
+        if (p2WeaponCount) p2WeaponCount.innerText = `${state.p2.weaponsLeft}/25`;
 
         const p1Slot = el('p1-slot');
         const p2Slot = el('p2-slot');
@@ -696,12 +696,12 @@ export default function GameBoard() {
             state.p1.deck = createDeck(generateCard, 5);
             state.p1.weaponDeck = generateEquipmentDeck();
             state.p1.cardsLeft = 5;
-            state.p1.weaponsLeft = 45;
+            state.p1.weaponsLeft = 25;
         }
         state.p1.activeCard = null; state.p1.weaponSlots = [null, null, null]; state.p1.hasDrawnWeapon = false; state.p1.hasUsedRedraw = false; state.p1.buffs = []; state.p1.weaponAtkGainedThisTurn = 0; state.p1.lastTurnWeaponAtk = 0;
 
         // L'AI ottiene sempre un mazzo casuale
-        state.p2.deck = createDeck(generateCard, 5); state.p2.weaponDeck = generateEquipmentDeck(); state.p2.cardsLeft = 5; state.p2.weaponsLeft = 45;
+        state.p2.deck = createDeck(generateCard, 5); state.p2.weaponDeck = generateEquipmentDeck(); state.p2.cardsLeft = 5; state.p2.weaponsLeft = 25;
         state.p2.activeCard = null; state.p2.weaponSlots = [null, null, null]; state.p2.hasDrawnWeapon = false; state.p2.hasUsedRedraw = false; state.p2.buffs = []; state.p2.weaponAtkGainedThisTurn = 0; state.p2.lastTurnWeaponAtk = 0;
 
         const gameOverScreen = $('game-over-screen');
@@ -778,7 +778,7 @@ export default function GameBoard() {
                                 <div className="text-center">
                                     <div className="text-gray-500 text-5xl mb-1 md:mb-2">{'\u2694'}</div>
                                     <div className="font-bold text-gray-300 deck-label" style={{fontSize:'0.6rem'}}>RASTRELLIERA</div>
-                                    <div id="p1-weapon-count" className="deck-count text-2xl mt-1 md:mt-2 text-yellow-600">45/45</div>
+                                    <div id="p1-weapon-count" className="deck-count text-2xl mt-1 md:mt-2 text-yellow-600">25/25</div>
                                 </div>
                             </div>
                         </div>
@@ -816,7 +816,7 @@ export default function GameBoard() {
                                 <div className="text-center">
                                     <div className="text-gray-500 text-5xl mb-1 md:mb-2">{'\u2694'}</div>
                                     <div className="font-bold text-gray-300 deck-label" style={{fontSize:'0.6rem'}}>RASTRELLIERA</div>
-                                    <div id="p2-weapon-count" className="deck-count text-2xl mt-1 md:mt-2 text-yellow-600">45/45</div>
+                                    <div id="p2-weapon-count" className="deck-count text-2xl mt-1 md:mt-2 text-yellow-600">25/25</div>
                                 </div>
                             </div>
                         </div>

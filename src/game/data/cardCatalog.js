@@ -9,22 +9,24 @@ import {
   knightNames, weaponNames, shieldNames, itemDefs,
   pixelArtsKnights, pixelArtsWeapons, pixelArtsShields, pixelArtsItems, pixelArtsTerrains,
 } from './gameData';
+import { t, cardText } from '../../i18n';
 
 /* ── Nomi in Italiano ─────────────────── */
+/* (il nome è storico: contiene i nomi dei tipi nella lingua scelta) */
 export const TYPE_LABELS_IT = {
-  knight: 'Cavalieri',
-  weapon: 'Armi',
-  shield: 'Scudi',
-  item: 'Oggetti',
-  terrain: 'Terreni',
+  knight: t('types.knight.other'),
+  weapon: t('types.weapon.other'),
+  shield: t('types.shield.other'),
+  item: t('types.item.other'),
+  terrain: t('types.terrain.other'),
 };
 
 /* ── Rarities ─────────────────────────────────────── */
 export const RARITIES = [
-  { id: 'comune',      label: 'Comune',      color: '#8a8a9a', weight: 55 },
-  { id: 'rara',        label: 'Rara',        color: '#2a5da8', weight: 25 },
-  { id: 'epica',       label: 'Epica',       color: '#8b5fbf', weight: 14 },
-  { id: 'leggendaria', label: 'Leggendaria', color: '#c9a84c', weight: 6  },
+  { id: 'comune',      label: t('rarity.comune'),      color: '#8a8a9a', weight: 55 },
+  { id: 'rara',        label: t('rarity.rara'),        color: '#2a5da8', weight: 25 },
+  { id: 'epica',       label: t('rarity.epica'),       color: '#8b5fbf', weight: 14 },
+  { id: 'leggendaria', label: t('rarity.leggendaria'), color: '#c9a84c', weight: 6  },
 ];
 
 export function rollRarity() {
@@ -216,6 +218,12 @@ TERRAINS.slice(10).forEach(t => {
     terrainId: t.terrainId, desc: t.desc,
     art: getPixelSVG(pixelArtsTerrains[0]),
   });
+});
+
+/* nomi e descrizioni nella lingua scelta (en.json → cards.<ID>); in italiano restano questi */
+catalog.forEach((c) => {
+  c.name = cardText(c.catalogId, 'name', c.name);
+  if (c.desc) c.desc = cardText(c.catalogId, 'desc', c.desc);
 });
 
 export const CARD_CATALOG = catalog; // 80 cards total

@@ -289,7 +289,7 @@ export default function Card3D({
           shader.fragmentShader.replace(
             '#include <dithering_fragment>',
             `if (dissolveThreshold > -0.05) {
-              vec2 cardUV = vec2(vLocalPos.x / ${W} + 0.5, vLocalPos.y / ${H} + 0.5);
+              vec2 cardUV = vec2(vLocalPos.x / ${Number(W).toFixed(6)} + 0.5, vLocalPos.y / ${Number(H).toFixed(6)} + 0.5);
               float minD = 999.0;
               for (int i = 0; i < 8; i++) {
                 float fi = float(i);

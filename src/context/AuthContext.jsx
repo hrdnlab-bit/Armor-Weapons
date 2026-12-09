@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../services/supabase';
 import { getProfile, upsertProfile } from '../services/profiles';
+import { adoptProfileLang } from '../i18n';
 
 const AuthContext = createContext({
   user: null,
@@ -73,6 +74,7 @@ export function AuthProvider({ children }) {
         return;
       }
       setProfile(p);
+      adoptProfileLang(p.language);   // lingua salvata nel profilo, se questo dispositivo non ne ha già scelta una
       setGold(p.gold ?? 0);
       goldRef.current = p.gold ?? 0;
     } catch (err) {

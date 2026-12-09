@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<canvas id="c" width="1200" height="1000" style="width:600px;height:500px"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), alpha: true, antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(1200, 1000, false);
+r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.85;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 1.2, 0.1, 50);
+new RGBELoader().load('/fate/textures/fireplace_1k.hdr', (hdr) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr;
+  scene.environmentIntensity = 0.18; window.OPEN = true;
+  const key = new THREE.DirectionalLight('#ffd2a0', 1.5); key.position.set(-2.5, 3.5, 2); scene.add(key);
+  const rim = new THREE.DirectionalLight('#ff8a30', 3.2); rim.position.set(3, 1.2, -2.2); scene.add(rim);
+  const glow = new THREE.PointLight('#ffb84a', 6, 2.2, 1.5); glow.position.set(0, 0.25, 0.1); scene.add(glow);
+  new GLTFLoader().load('/fate/models/treasure_chest/treasure_chest.gltf', (g) => {
+    const m = g.scene; scene.add(m);
+    const box = new THREE.Box3().setFromObject(m); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3());
+    m.position.sub(c);
+    const lid = m.getObjectByName('treasure_chest_lid'); if (lid && window.OPEN) lid.rotation.x = -0.75;
+    const d = Math.max(s.x, s.y) * 2.25;
+    cam.position.set(d * 0.55, d * 0.42, d * 0.85); cam.lookAt(0, -s.y * 0.05, 0);
+    r.render(scene, cam); window.DONE = true;
+  });
+});
+</script></body></html>

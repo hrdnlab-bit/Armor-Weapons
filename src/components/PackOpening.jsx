@@ -1,18 +1,26 @@
 /*
- * PackOpening.jsx — Cinematic pack unboxing experience.
- * Framer Motion: AnimatePresence, drag-to-swipe cards, particles.
+ * PackOpening.jsx — Apertura del pacchetto.
+ * Sigillo → il pacchetto si apre → le 5 carte escono coperte e si girano una alla volta,
+ * con un bagliore del colore della rarità (più lunga e più forte per Epiche e Leggendarie).
+ * «Salta» gira tutto subito; un clic su una carta coperta la gira in anticipo.
  * Audio: Medieval Dark Fantasy (parchment, bells, metal).
  * Persistence: writes to user_collection via Supabase.
  */
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CARD_CATALOG, RARITIES } from '../game/data/cardCatalog';
+import { generatePack } from '../services/packOdds';
+import backUrl from '../assets/dorso_carta.png';
 import { playMedievalSound } from '../game/data/medievalAudio';
 import { addCardsToCollection } from '../services/collection';
 import { redeemPack } from '../services/packs';
 import { useAuth } from '../context/AuthContext';
-import TiltCard from './TiltCard';
+import CardArt, { NoArtIcon } from './CardArt';
 
+import TypeEmblem from './TypeEmblem';
+import { t } from '../i18n';
+import GameIcon from './GameIcon';
+
+const S = (k) => t(`stats.${k}`);
 /* ── Particles ────────────────────────────────────── */
 function Particles({ count = 30, color = '#c9a84c' }) {
   const particles = useRef(
@@ -66,197 +74,134 @@ const RARITY_COLORS = {
   comune:      { border: '#5a5a7a', glow: 'rgba(90,90,122,0.3)', particles: '#8a8a9a' },
 };
 
-const TYPE_ICONS = {
-  knight: '⚔️', weapon: '🗡️', shield: '🛡️', item: '🧪', terrain: '🌍',
-};
 
-/* ── Drop Rate Algorithm ──────────────────────────
- * Standard: 90% Comune, 7% Rara, 2% Epica, 1% Leggendaria (= 100%)
- * Premium:  80% Rara, 15% Epica, 5% Leggendaria (no comuni, = 100%)
- * ───────────────────────────────────────────────── */
-const STANDARD_RATES = [
-  { id: 'comune',      threshold: 90 },  // 0-89.999 → comune (90%)
-  { id: 'rara',        threshold: 97 },  // 90-96.999 → rara (7%)
-  { id: 'epica',       threshold: 99 },  // 97-98.999 → epica (2%)
-  { id: 'leggendaria', threshold: 100 }, // 99-99.999 → leggendaria (1%)
-];
+/* ── Rivelazione: carte coperte in fila, girate una alla volta ── */
+const ENTER_S = 0.55;           // uscita dal pacchetto
+const FLIP_GAP = 0.75;          // pausa tra una carta e la successiva
+const RARE_EXTRA = { comune: 0, rara: 0.15, epica: 0.45, leggendaria: 0.8 };
 
-const PREMIUM_RATES = [
-  { id: 'rara',        threshold: 80 },  // 0-79.999 → rara (80%)
-  { id: 'epica',       threshold: 95 },  // 80-94.999 → epica (15%)
-  { id: 'leggendaria', threshold: 100 }, // 95-99.999 → leggendaria (5%)
-];
-
-function rollRarityFromTable(rates) {
-  const r = Math.random() * 100;
-  for (const entry of rates) {
-    if (r < entry.threshold) return RARITIES.find(rv => rv.id === entry.id);
-  }
-  return RARITIES.find(rv => rv.id === rates[rates.length - 1].id);
+function RevealCard({ card, index, flipped, onFlip }) {
+  const rc = RARITY_COLORS[card.rarity?.id] ?? RARITY_COLORS.comune;
+  const special = card.rarity?.id === 'epica' || card.rarity?.id === 'leggendaria';
+  const legendary = card.rarity?.id === 'leggendaria';
+  return (
+    <motion.button
+      type="button"
+      onClick={() => !flipped && onFlip(index)}
+      aria-label={flipped ? `${card.name} · ${card.rarity?.label}` : t('pack.flip')}
+      className="relative shrink-0 w-[17vw] max-w-[132px] min-w-[58px] aspect-[3/4] cursor-pointer"
+      style={{ perspective: 900 }}
+      initial={{ opacity: 0, y: 60, scale: 0.5, rotate: (index - 2) * -8 }}
+      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+      transition={{ delay: index * 0.08, duration: ENTER_S, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      {/* bagliore della rarità, acceso quando la carta si gira */}
+      <motion.span
+        className="absolute -inset-[18%] rounded-[30%] pointer-events-none"
+        style={{ background: `radial-gradient(circle, ${rc.glow} 0%, transparent 68%)` }}
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={flipped ? { opacity: special ? [0, 1, 0.75] : [0, 0.8, 0.45], scale: special ? [0.6, 1.35, 1.1] : [0.6, 1.1, 1] } : { opacity: 0, scale: 0.6 }}
+        transition={{ duration: special ? 1.1 : 0.6, ease: 'easeOut' }}
+      />
+      {legendary && flipped && (
+        <motion.span
+          className="absolute -inset-[45%] pointer-events-none"
+          style={{ background: 'conic-gradient(from 0deg, transparent 0 8%, rgba(255,215,0,0.35) 10%, transparent 12% 33%, rgba(255,215,0,0.3) 35%, transparent 37% 58%, rgba(255,215,0,0.35) 60%, transparent 62% 83%, rgba(255,215,0,0.3) 85%, transparent 87%)', maskImage: 'radial-gradient(circle, #000 25%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, #000 25%, transparent 70%)' }}
+          initial={{ opacity: 0, rotate: 0 }}
+          animate={{ opacity: [0, 1, 0.7], rotate: 90 }}
+          transition={{ opacity: { duration: 1 }, rotate: { duration: 8, ease: 'linear', repeat: Infinity } }}
+        />
+      )}
+      <motion.span
+        className="absolute inset-0 block"
+        style={{ transformStyle: 'preserve-3d' }}
+        animate={{ rotateY: flipped ? 180 : 0, scale: flipped && special ? [1, 1.12, 1] : 1 }}
+        transition={{ rotateY: { duration: 0.55, ease: [0.4, 0, 0.2, 1] }, scale: { duration: 0.7 } }}
+      >
+        {/* dorso */}
+        <span className="absolute inset-0 rounded-lg overflow-hidden border border-fantasy-gold/50 shadow-[0_8px_20px_rgba(0,0,0,0.6)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
+          <img src={backUrl} alt="" draggable={false} className="w-full h-full object-cover" />
+        </span>
+        {/* fronte */}
+        <span
+          className="absolute inset-0 rounded-lg overflow-hidden border-2"
+          style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', borderColor: rc.border, background: '#12121a', boxShadow: `0 0 ${special ? 26 : 12}px ${rc.glow}` }}
+        >
+          <CardArt catalogId={card.catalogId} />
+          <span className="relative h-full p-1.5 flex flex-col items-center justify-between text-center">
+            <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={40} /></NoArtIcon>
+            <span>
+              <span className="block font-display font-semibold text-white text-[9px] sm:text-[11px] leading-tight">{card.name}</span>
+              <span className="block text-[8px] sm:text-[10px] font-bold mt-0.5" style={{ color: rc.border }}>{card.rarity?.label}</span>
+            </span>
+          </span>
+        </span>
+      </motion.span>
+    </motion.button>
+  );
 }
 
-/**
- * Generate a pack of 5 cards.
- * @param {'standard'|'premium'} tier — standard uses all rarities, premium excludes comuni
- * @param {string|null} typeFilter — 'knight','weapon','shield','item','terrain' or null for mix
- */
-function generatePack(tier, typeFilter) {
-  const rates = tier === 'premium' ? PREMIUM_RATES : STANDARD_RATES;
-  const pool = typeFilter
-    ? CARD_CATALOG.filter(c => c.type === typeFilter)
-    : CARD_CATALOG;
+function RevealSpread({ cards, onAllRevealed }) {
+  const [flipped, setFlipped] = useState(() => cards.map(() => false));
+  const timers = useRef([]);
+  const doneRef = useRef(false);
 
-  const cards = [];
-  for (let i = 0; i < 5; i++) {
-    const rarity = rollRarityFromTable(rates);
-    const eligible = pool.filter(c => c.rarity.id === rarity.id);
-    // Fallback: se non esistono carte di quella rarità per questo tipo, prendi una qualsiasi dal pool
-    const pick = eligible.length > 0
-      ? eligible[Math.floor(Math.random() * eligible.length)]
-      : pool[Math.floor(Math.random() * pool.length)];
-    cards.push({ ...pick, rarity: pick.rarity });
-  }
-  return cards;
-}
+  const up = useRef(cards.map(() => false));     // stato vero, per non ripetere il suono
+  const flip = useCallback((i) => {
+    if (up.current[i]) return;
+    up.current[i] = true;
+    const id = cards[i].rarity?.id;
+    playMedievalSound(id === 'leggendaria' || id === 'epica' ? 'bell' : 'cardReveal');
+    setFlipped([...up.current]);
+  }, [cards]);
 
-/* ── Swipeable Card Stack ─────────────────────────── */
-function SwipeCardStack({ cards, onAllRevealed }) {
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const currentCard = cards[currentIdx];
-  const nextCard = cards[currentIdx + 1];
-  const rc = RARITY_COLORS[currentCard?.rarity?.id] ?? RARITY_COLORS.comune;
+  /* sequenza automatica: dopo l'uscita, una carta alla volta; le rare tengono la scena un po' di più */
+  useEffect(() => {
+    let at = ENTER_S + 0.45 + 0.08 * cards.length;
+    cards.forEach((c, i) => {
+      timers.current.push(setTimeout(() => flip(i), at * 1000));
+      at += FLIP_GAP + (RARE_EXTRA[c.rarity?.id] ?? 0);
+    });
+    const list = timers.current;
+    return () => { list.forEach(clearTimeout); timers.current = []; };
+  }, [cards, flip]);
 
-  const onDragEnd = useCallback((_, info) => {
-    const threshold = 80;
-    if (Math.abs(info.offset.x) > threshold || Math.abs(info.offset.y) > threshold) {
-      playMedievalSound('swipe');
-      if (currentIdx < cards.length - 1) {
-        setCurrentIdx(i => i + 1);
-        setTimeout(() => playMedievalSound('cardReveal'), 200);
-      } else {
-        onAllRevealed();
-      }
-    }
-  }, [currentIdx, cards.length, onAllRevealed]);
+  useEffect(() => {
+    if (doneRef.current || !flipped.every(Boolean)) return undefined;
+    doneRef.current = true;
+    const id = setTimeout(onAllRevealed, 900);
+    return () => clearTimeout(id);
+  }, [flipped, onAllRevealed]);
 
-  if (!currentCard) return null;
+  const skip = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    playMedievalSound('cardReveal');
+    up.current = cards.map(() => true);
+    setFlipped([...up.current]);
+  };
+  const allUp = flipped.every(Boolean);
 
   return (
-    <div className="relative w-56 h-80 sm:w-64 sm:h-96 mx-auto">
-      {/* Next card underneath (preview) */}
-      {nextCard && (
-        <div
-          className="absolute inset-0 rounded-2xl border-2 flex flex-col items-center justify-center"
-          style={{
-            background: '#12121a',
-            borderColor: RARITY_COLORS[nextCard.rarity?.id]?.border ?? '#5a5a7a',
-            transform: 'scale(0.95)',
-            opacity: 0.5,
-          }}
-        >
-          <span className="text-3xl opacity-30">🃏</span>
-        </div>
-      )}
-
-      {/* Current top card — draggable */}
-      <AnimatePresence mode="popLayout">
-        <motion.div
-          key={currentIdx}
-          className="absolute inset-0 rounded-2xl border-2 cursor-grab active:cursor-grabbing flex flex-col overflow-hidden"
-          style={{
-            background: 'linear-gradient(135deg, #12121a 0%, #1a1a2e 50%, #12121a 100%)',
-            borderColor: rc.border,
-            boxShadow: `0 0 30px ${rc.glow}, inset 0 1px 0 rgba(255,255,255,0.05)`,
-          }}
-          initial={{ scale: 0.5, rotateY: 180, opacity: 0 }}
-          animate={{ scale: 1, rotateY: 0, opacity: 1 }}
-          exit={{ x: 300, rotate: 20, opacity: 0, scale: 0.8 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          drag
-          dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-          dragElastic={0.8}
-          onDragEnd={onDragEnd}
-          whileDrag={{ scale: 1.05, rotate: 5 }}
-        >
-          {/* Rarity glow overlay */}
-          <div className="absolute inset-0 pointer-events-none" style={{
-            background: `radial-gradient(ellipse at 50% 30%, ${rc.glow} 0%, transparent 60%)`,
-          }} />
-
-          {/* Card header */}
-          <div className="px-3 py-2 text-center border-b" style={{ borderColor: rc.border, background: 'rgba(0,0,0,0.4)' }}>
-            <p className="font-display text-xs sm:text-sm font-bold" style={{ color: '#e2d1a3' }}>
-              {currentCard.name}
-            </p>
-            <p className="text-[10px] font-bold mt-0.5" style={{ color: rc.border }}>
-              {currentCard.rarity.label}
-            </p>
-          </div>
-
-          {/* Card art area */}
-          <div className="flex-1 flex items-center justify-center relative">
-            <span className="text-6xl sm:text-7xl filter drop-shadow-lg">
-              {TYPE_ICONS[currentCard.type]}
-            </span>
-            {currentCard.rarity.id === 'leggendaria' && (
-              <Particles count={20} color={rc.particles} />
-            )}
-            {currentCard.rarity.id === 'epica' && (
-              <Particles count={12} color={rc.particles} />
-            )}
-          </div>
-
-          {/* Card stats */}
-          <div className="px-3 py-3 text-center border-t" style={{ borderColor: rc.border, background: 'rgba(0,0,0,0.4)' }}>
-            <div className="text-xs text-gray-300">
-              {currentCard.type === 'knight' && (
-                <div className="flex justify-center gap-4">
-                  <span style={{ color: '#ff4444' }}>ATK {currentCard.baseAtk}</span>
-                  <span style={{ color: '#44ff44' }}>DEF {currentCard.baseDef}</span>
-                  <span style={{ color: '#ffd700' }}>PA {currentCard.basePa}</span>
-                </div>
-              )}
-              {currentCard.type === 'weapon' && <><span style={{ color: '#ff4444' }}>+{currentCard.atkBonus} ATK</span>{' '}<span style={{ color: '#ffd700' }}>CU {currentCard.cu}</span></>}
-              {currentCard.type === 'shield' && <><span style={{ color: '#44ff44' }}>+{currentCard.defBonus} DEF</span>{' '}<span style={{ color: '#ffd700' }}>CU {currentCard.cu}</span></>}
-              {(currentCard.type === 'item' || currentCard.type === 'terrain') && (
-                <span style={{ color: '#ffd700' }}>{currentCard.desc}</span>
-              )}
-            </div>
-          </div>
-
-          {/* Swipe hint */}
-          <div className="absolute bottom-1 inset-x-0 text-center">
-            <motion.p
-              className="text-[10px] text-gray-500"
-              animate={{ opacity: [0.3, 0.8, 0.3] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              ← Trascina per rivelare →
-            </motion.p>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Progress indicator */}
-      <div className="absolute -bottom-8 inset-x-0 flex justify-center gap-1.5">
-        {cards.map((_, i) => (
-          <div
-            key={i}
-            className="w-2 h-2 rounded-full transition-all duration-300"
-            style={{
-              backgroundColor: i <= currentIdx ? '#c9a84c' : '#2a2a3a',
-              transform: i === currentIdx ? 'scale(1.3)' : 'scale(1)',
-              boxShadow: i <= currentIdx ? '0 0 6px rgba(201,168,76,0.5)' : 'none',
-            }}
-          />
-        ))}
+    <div className="flex flex-col items-center gap-6">
+      <div className="flex justify-center items-end gap-[1.6vw] sm:gap-4">
+        {cards.map((c, i) => <RevealCard key={i} card={c} index={i} flipped={flipped[i]} onFlip={flip} />)}
       </div>
+      <button
+        type="button"
+        onClick={skip}
+        disabled={allUp}
+        className="px-5 py-2 rounded-lg border border-fantasy-gold/40 text-fantasy-gold-light text-xs font-display tracking-widest uppercase hover:bg-fantasy-gold/10 transition disabled:opacity-0"
+      >
+        {t('pack.skip')}
+      </button>
     </div>
   );
 }
 
 /* ═══════════ Main PackOpening Component ═══════════ */
-export default function PackOpening({ packTier = 'standard', typeFilter = null, packId = null, onClose, onCardsAdded }) {
+/** `allowCancel`: false quando il pacchetto è già pagato (Negozio): niente «Annulla», solo apertura */
+export default function PackOpening({ packTier = 'standard', typeFilter = null, packId = null, onClose, onCardsAdded, allowCancel = true, title }) {
   const { user } = useAuth();
   const [phase, setPhase] = useState('sealed'); // sealed | cutting | reveal | done
   const [cards, setCards] = useState([]);
@@ -309,7 +254,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
       >
         <Particles count={40} color="#c9a84c44" />
 
-        <div className="relative z-20 w-full max-w-md px-4">
+        <div className={`relative z-20 w-full px-4 ${phase === 'reveal' ? 'max-w-4xl' : 'max-w-md'}`}>
           {/* ── PACCHETTO SIGILLATO ──────────────────── */}
           {phase === 'sealed' && (
             <motion.div className="flex flex-col items-center gap-6">
@@ -329,15 +274,19 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
                 <div className="absolute top-6 w-16 h-16 rounded-full flex items-center justify-center"
                   style={{ background: 'radial-gradient(circle, #8a0303 30%, #5a0202 100%)', boxShadow: '0 4px 12px rgba(138,3,3,0.6)' }}
                 >
-                  <span className="text-2xl">🛡️</span>
+                  <span className="font-display font-black text-sm" style={{ color: '#e8c87a', textShadow: '0 1px 0 #3a0101' }}>A&amp;W</span>
                 </div>
 
                 <div className="text-center mt-10">
-                  <span className="text-5xl block mb-3">🃏</span>
-                  <p className="font-display font-bold text-sm" style={{ color: '#c9a84c' }}>
-                    {packTier === 'premium' ? 'Pack Premium' : 'Pack Standard'}
+                  <span className="flex justify-center mb-3">
+                    {typeFilter
+                      ? <TypeEmblem type={typeFilter} size={88} />
+                      : ['knight', 'weapon', 'shield', 'item', 'terrain'].map((ty) => <TypeEmblem key={ty} type={ty} size={28} className="-mx-0.5" />)}
+                  </span>
+                  <p className="font-display font-bold text-sm px-3" style={{ color: '#c9a84c' }}>
+                    {title ?? (packTier === 'premium' ? t('pack.premium') : t('pack.standard'))}
                   </p>
-                  <p className="text-[10px] text-gray-500 mt-1">5 carte</p>
+                  <p className="text-[10px] text-gray-500 mt-1">{t('pack.five')}</p>
                 </div>
 
                 <motion.div
@@ -353,7 +302,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
                 animate={{ opacity: [0.4, 1, 0.4] }}
                 transition={{ duration: 2, repeat: Infinity }}
               >
-                Tocca per spezzare il sigillo
+                {t('pack.seal')}
               </motion.p>
             </motion.div>
           )}
@@ -384,16 +333,8 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
             </motion.div>
           )}
 
-          {/* ── RIVELAZIONE CARTE (Mazzo a Swipe) ───── */}
-          {phase === 'reveal' && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <SwipeCardStack cards={cards} onAllRevealed={onAllRevealed} />
-            </motion.div>
-          )}
+          {/* ── RIVELAZIONE: carte coperte che si girano una alla volta ── */}
+          {phase === 'reveal' && <RevealSpread cards={cards} onAllRevealed={onAllRevealed} />}
 
           {/* ── COMPLETATO ───────────────────────────── */}
           {phase === 'done' && (
@@ -403,7 +344,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
               className="text-center"
             >
               <h3 className="font-display font-bold text-xl text-white mb-6">
-                Carte Ottenute!
+                {t('pack.got')}
               </h3>
               <div className="flex justify-center gap-3 flex-wrap mb-8">
                 {cards.map((card, i) => {
@@ -415,20 +356,21 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ delay: i * 0.1, type: 'spring', stiffness: 300 }}
                     >
-                      <TiltCard
-                        className="w-20 sm:w-24 rounded-xl border-2 overflow-hidden"
+                      <div
+                        className="relative w-20 sm:w-24 rounded-xl border-2 overflow-hidden"
                         style={{
                           borderColor: rc.border,
                           background: '#12121a',
                           boxShadow: `0 0 12px ${rc.glow}`,
                         }}
                       >
-                        <div className="aspect-[3/4] p-1.5 flex flex-col items-center justify-between">
-                          <span className="text-lg">{TYPE_ICONS[card.type]}</span>
+                        <CardArt catalogId={card.catalogId} />
+                        <div className="relative aspect-[3/4] p-1.5 flex flex-col items-center justify-between">
+                          <NoArtIcon catalogId={card.catalogId} className="flex"><TypeEmblem type={card.type} size={28} /></NoArtIcon>
                           <p className="font-display font-semibold text-white text-[8px] text-center leading-tight">{card.name}</p>
                           <p className="text-[7px] font-bold" style={{ color: rc.border }}>{card.rarity.label}</p>
                         </div>
-                      </TiltCard>
+                      </div>
                     </motion.div>
                   );
                 })}
@@ -442,17 +384,17 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
                   color: '#0a0a0f',
                 }}
               >
-                {saving ? 'Salvataggio…' : '✦ Riscatta & Chiudi'}
+                {saving ? t('pack.saving') : t('pack.claim')}
               </button>
             </motion.div>
           )}
 
-          {phase === 'sealed' && (
+          {phase === 'sealed' && allowCancel && (
             <button
               onClick={onClose}
               className="mt-6 w-full py-2 text-gray-500 text-xs hover:text-white transition font-display"
             >
-              Annulla
+              {t('pack.cancel')}
             </button>
           )}
         </div>

@@ -4,6 +4,7 @@
  * Usata per future espansioni narrative e visualizzazioni della collezione.
  */
 import { CARD_CATALOG, RARITIES, getCardById, getCardsByType } from './cardCatalog';
+import { EQUIP_DECK_MIX, KNIGHTS_PER_PLAYER } from '../../engine/rules';
 
 // Ri-esporta tutto da cardCatalog per comodità
 export { RARITIES, getCardById, getCardsByType, CARD_CATALOG };
@@ -60,8 +61,8 @@ export function getRelatedCards(catalogId) {
 }
 
 /**
- * Genera un Mazzo Iniziale: esattamente 5 cavalieri + 45 equipaggiamento = 50 carte.
- * Rispecchia la composizione del motore di gioco: 15 armi, 15 scudi, 10 oggetti, 5 terreni.
+ * Genera il Forziere Iniziale: esattamente un mazzo valido, 5 cavalieri + 25 equipaggiamento = 30 carte.
+ * Stessa composizione dei mazzi casuali (EQUIP_DECK_MIX): 8 armi, 8 scudi, 6 oggetti, 3 terreni.
  * Usa le carte di rarità comune dal catalogo, distribuendo le copie uniformemente.
  * Restituisce un array di { catalogId, quantity } per addCardsToCollection.
  */
@@ -71,23 +72,23 @@ export function generateStarterDeck() {
 
   // 5 cavalieri — usa i 4 comuni (K000-K003) + 1 duplicato
   const commonKnights = CARD_CATALOG.filter(c => c.type === 'knight' && c.rarity?.id === 'comune');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < KNIGHTS_PER_PLAYER; i++) {
     add(commonKnights[i % commonKnights.length].catalogId);
   }
 
-  // 15 armi — distribuisce uniformemente tra le armi comuni
+  // armi — distribuisce uniformemente tra le armi comuni
   const commonWeapons = CARD_CATALOG.filter(c => c.type === 'weapon' && c.rarity?.id === 'comune');
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < EQUIP_DECK_MIX.arma; i++) {
     add(commonWeapons[i % commonWeapons.length].catalogId);
   }
 
-  // 15 scudi — distribuisce uniformemente tra gli scudi comuni
+  // scudi — distribuisce uniformemente tra gli scudi comuni
   const commonShields = CARD_CATALOG.filter(c => c.type === 'shield' && c.rarity?.id === 'comune');
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < EQUIP_DECK_MIX.scudo; i++) {
     add(commonShields[i % commonShields.length].catalogId);
   }
 
-  // 10 oggetti — uno per ogni oggetto base (i primi 10 con itemId univoci da gameData)
+  // oggetti — uno per ogni oggetto base (itemId univoci da gameData)
   const seenItemIds = new Set();
   const baseItems = CARD_CATALOG.filter(c => {
     if (c.type !== 'item') return false;
@@ -95,11 +96,11 @@ export function generateStarterDeck() {
     seenItemIds.add(c.itemId);
     return true;
   });
-  for (const item of baseItems.slice(0, 10)) {
+  for (const item of baseItems.slice(0, EQUIP_DECK_MIX.oggetto)) {
     add(item.catalogId);
   }
 
-  // 5 terreni — uno per ogni terreno base (primi 5 con terrainId univoci da gameData)
+  // terreni — uno per ogni terreno base (terrainId univoci da gameData)
   const seenTerrainIds = new Set();
   const baseTerrains = CARD_CATALOG.filter(c => {
     if (c.type !== 'terrain') return false;
@@ -107,7 +108,7 @@ export function generateStarterDeck() {
     seenTerrainIds.add(c.terrainId);
     return true;
   });
-  for (const terrain of baseTerrains.slice(0, 5)) {
+  for (const terrain of baseTerrains.slice(0, EQUIP_DECK_MIX.terreno)) {
     add(terrain.catalogId);
   }
 

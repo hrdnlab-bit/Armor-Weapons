@@ -1,0 +1,52 @@
+{
+  "width": 7680,
+  "height": 4320,
+  "tileSize": 256,
+  "format": "webp",
+  "levels": [
+    {
+      "z": 0,
+      "width": 240,
+      "height": 135,
+      "cols": 1,
+      "rows": 1
+    },
+    {
+      "z": 1,
+      "width": 480,
+      "height": 270,
+      "cols": 2,
+      "rows": 2
+    },
+    {
+      "z": 2,
+      "width": 960,
+      "height": 540,
+      "cols": 4,
+      "rows": 3
+    },
+    {
+      "z": 3,
+      "width": 1920,
+      "height": 1080,
+      "cols": 8,
+      "rows": 5
+    },
+    {
+      "z": 4,
+      "width": 3840,
+      "height": 2160,
+      "cols": 15,
+      "rows": 9
+    },
+    {
+      "z": 5,
+      "width": 7680,
+      "height": 4320,
+      "cols": 30,
+      "rows": 17
+    }
+  ],
+  "provisional": false,
+  "source": "notte.png"
+}

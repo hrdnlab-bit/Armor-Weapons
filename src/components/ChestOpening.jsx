@@ -1,386 +1,206 @@
 /*
- * ChestOpening.jsx — Cinematic Starter Chest opening animation.
- * Uses baule_chiuso.png / baule_aperto.png with shaking, particles,
- * light beams, metallic sounds, and flying cards.
+ * ChestOpening.jsx — Apertura del Forziere Iniziale.
+ *
+ * Un forziere 3D vero (chest/Chest3D.jsx, modello Poly Haven CC0): si tocca, trema e la
+ * serratura si sgancia, il coperchio si spalanca sulla cerniera con luce dorata, scintille
+ * e polvere; poi le carte escono dalla bocca del forziere e si dispongono una alla volta,
+ * ognuna col colore della sua rarità.
+ * Due soli suoni (mixer di fate/audio, categoria Interfaccia): apertura del forziere e
+ * apparizione del contenuto.
+ *
+ * Contenuto: esattamente un mazzo valido, 5 Cavalieri + 25 carte = 30 (services/starterChest.js).
  */
-import { useState, useCallback, useRef } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CARD_CATALOG } from '../game/data/cardCatalog';
-import { playMedievalSound } from '../game/data/medievalAudio';
+import { play } from '../fate/audio/fateAudio';
+
+const SITE = { site: true };   // suoni del sito: volume fisso, non seguono le impostazioni del gioco
 import { claimStarterChest } from '../services/starterChest';
 import { useAuth } from '../context/AuthContext';
-import bauleChiuso from '../assets/baule_chiuso.png';
-import bauleAperto from '../assets/baule_aperto.png';
+import CardArt, { NoArtIcon } from './CardArt';
+import { DECK_TOTAL, KNIGHTS_PER_PLAYER, EQUIP_DECK_SIZE } from '../engine/rules';
 
-const TYPE_ICONS = {
-  knight: '⚔️', weapon: '🗡️', shield: '🛡️', item: '🧪', terrain: '🌍',
+import TypeEmblem from './TypeEmblem';
+import { t } from '../i18n';
+/* la scena 3D (three + R3F) si carica solo quando serve */
+const Chest3D = lazy(() => import('./chest/Chest3D'));
+
+const RARITY = {
+  leggendaria: { border: '#e0b84c', glow: '#ffd700', order: 0 },
+  epica: { border: '#9b6fd0', glow: '#a855f7', order: 1 },
+  rara: { border: '#3a72c8', glow: '#3b82f6', order: 2 },
+  comune: { border: '#6a6a80', glow: '#9ca3af', order: 3 },
 };
+const TYPE_ORDER = { knight: 0, weapon: 1, shield: 2, item: 3, terrain: 4 };
+const BY_ID = new Map(CARD_CATALOG.map((c) => [c.catalogId, c]));
+const CARD_GAP = 0.14;          // secondi fra una carta e la successiva
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const RARITY_COLORS = {
-  leggendaria: { border: '#c9a84c', glow: '#ffd700', particle: '#f5d442' },
-  epica:       { border: '#8b5fbf', glow: '#a855f7', particle: '#c084fc' },
-  rara:        { border: '#2a5da8', glow: '#3b82f6', particle: '#60a5fa' },
-  comune:      { border: '#5a5a7a', glow: '#6b7280', particle: '#9ca3af' },
-};
-
-/* ── Heavy Particles ──────────────────────────────── */
-function ChestParticles({ active }) {
-  const particles = useRef(
-    Array.from({ length: 80 }, (_, i) => ({
-      id: i,
-      x: 50 + (Math.random() - 0.5) * 30,
-      y: 50 + (Math.random() - 0.5) * 20,
-      size: Math.random() * 8 + 3,
-      delay: Math.random() * 0.8,
-      dur: Math.random() * 2 + 1.5,
-      dx: (Math.random() - 0.5) * 600,
-      dy: -(Math.random() * 500 + 100),
-      color: ['#c9a84c', '#ffd700', '#ff6b35', '#e8e8e8', '#a855f7', '#ff4444'][Math.floor(Math.random() * 6)],
-    }))
-  ).current;
-
-  if (!active) return null;
-
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
-      {particles.map(p => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full"
-          style={{
-            left: `${p.x}%`, top: `${p.y}%`,
-            width: p.size, height: p.size,
-            backgroundColor: p.color,
-            boxShadow: `0 0 ${p.size * 4}px ${p.color}`,
-          }}
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{
-            x: [0, p.dx],
-            y: [0, p.dy],
-            opacity: [0, 1, 1, 0],
-            scale: [0, 2.5, 1.5, 0],
-          }}
-          transition={{
-            duration: p.dur,
-            delay: p.delay,
-            ease: 'easeOut',
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ── Light Beams ──────────────────────────────────── */
-function LightBeams({ active }) {
-  if (!active) return null;
-  const beams = Array.from({ length: 12 }, (_, i) => ({
-    id: i,
-    rotation: (i / 12) * 360,
-    delay: i * 0.05,
-  }));
-  return (
-    <div className="absolute inset-0 pointer-events-none z-15 flex items-center justify-center">
-      {beams.map(b => (
-        <motion.div
-          key={b.id}
-          className="absolute"
-          style={{
-            width: 4,
-            height: '80%',
-            background: 'linear-gradient(to top, rgba(255,215,0,0.6), transparent)',
-            transformOrigin: 'center bottom',
-            rotate: b.rotation,
-          }}
-          initial={{ opacity: 0, scaleY: 0 }}
-          animate={{ opacity: [0, 0.8, 0], scaleY: [0, 1, 0.5] }}
-          transition={{ duration: 2, delay: b.delay, ease: 'easeOut' }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ── Flying Card ──────────────────────────────────── */
-function FlyingCard({ card, index, total }) {
-  const rarityId = card.rarity?.id ?? 'comune';
-  const colors = RARITY_COLORS[rarityId];
-  const angle = ((index / total) * 360 - 90) * (Math.PI / 180);
-  const radius = 130;
-  const targetX = Math.cos(angle) * radius;
-  const targetY = Math.sin(angle) * radius - 30;
-
+/* ── Una carta che esce dal forziere e si posa nella griglia ── */
+function RevealCard({ card, qty, index }) {
+  const r = RARITY[card.rarity?.id] ?? RARITY.comune;
+  const special = r.order <= 1;
   return (
     <motion.div
-      className="absolute rounded-xl overflow-hidden"
+      initial={{ opacity: 0, y: 260, scale: 0.25, rotateY: 180 }}
+      animate={{ opacity: 1, y: 0, scale: 1, rotateY: 0 }}
+      transition={{ delay: index * CARD_GAP, type: 'spring', stiffness: 120, damping: 15, mass: 0.8 }}
       style={{
-        width: 80, height: 110,
-        background: '#12121a',
-        border: `2px solid ${colors.border}`,
-        boxShadow: `0 0 20px ${colors.glow}44`,
-        left: '50%', top: '50%',
-        marginLeft: -40, marginTop: -55,
+        position: 'relative', width: 84, height: 124, borderRadius: 8, overflow: 'hidden',
+        background: '#12101a', border: `2px solid ${r.border}`,
+        boxShadow: `0 0 ${special ? 22 : 12}px ${r.glow}${special ? '99' : '55'}, 0 8px 18px rgba(0,0,0,0.6)`,
+        transformStyle: 'preserve-3d',
       }}
-      initial={{ x: 0, y: 40, scale: 0, opacity: 0, rotateY: 180 }}
-      animate={{
-        x: targetX,
-        y: targetY,
-        scale: 1,
-        opacity: 1,
-        rotateY: 0,
-      }}
-      transition={{
-        duration: 0.8,
-        delay: index * 0.15,
-        type: 'spring',
-        stiffness: 100,
-      }}
+      title={`${card.name} · ${card.rarity?.label ?? ''}${qty > 1 ? ` · ×${qty}` : ''}`}
     >
-      <div className="h-full flex flex-col items-center justify-between p-2">
-        <span className="text-xl">{TYPE_ICONS[card.type]}</span>
-        <div className="text-center">
-          <p className="font-display font-semibold text-white text-[8px] leading-tight">{card.name}</p>
-          <p className="text-[7px] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
+      <CardArt catalogId={card.catalogId} />
+      <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center', padding: 5 }}>
+        <NoArtIcon catalogId={card.catalogId} className="flex"><TypeEmblem type={card.type} size={32} /></NoArtIcon>
+        <div style={{ textAlign: 'center', textShadow: '0 1px 3px #000' }}>
+          <p className="font-display" style={{ color: '#fff', fontSize: 8.5, lineHeight: 1.1, fontWeight: 600 }}>{card.name}</p>
+          <p style={{ color: r.border, fontSize: 7.5, marginTop: 1 }}>{card.rarity?.label}</p>
         </div>
       </div>
+      {qty > 1 && (
+        <span style={{ position: 'absolute', top: 4, right: 4, fontSize: 10, fontWeight: 700, color: '#f4e6c8', background: 'rgba(0,0,0,0.7)', borderRadius: 4, padding: '0 4px' }}>×{qty}</span>
+      )}
+      {/* riflesso che attraversa la carta appena arriva */}
+      <motion.div
+        initial={{ x: '-120%' }} animate={{ x: '140%' }}
+        transition={{ delay: index * CARD_GAP + 0.35, duration: 0.7, ease: 'easeOut' }}
+        style={{ position: 'absolute', inset: 0, background: `linear-gradient(105deg, transparent 30%, ${r.glow}66 50%, transparent 70%)`, pointerEvents: 'none' }}
+      />
     </motion.div>
   );
 }
 
 /* ══════════════════════════════════════════════════════
- * ChestOpening — Main Component
- * Props: onClose, onCardsAdded
+ * ChestOpening — Props: onClose, onCardsAdded
  * ══════════════════════════════════════════════════════ */
 export default function ChestOpening({ onClose, onCardsAdded }) {
   const { user } = useAuth();
-  const [phase, setPhase] = useState('sealed');    // sealed → shaking → opening → reveal → done
-  const [starterCards, setStarterCards] = useState([]);
-  const [displayCards, setDisplayCards] = useState([]);
-  const [claiming, setClaiming] = useState(false);
+  const [phase, setPhase] = useState('sealed');      // sealed → unlock → open → reveal → done
+  const [cards, setCards] = useState([]);            // [{ catalogId, quantity }]
+  const [busy, setBusy] = useState(false);
 
-  const handleOpenChest = useCallback(async () => {
-    if (claiming || !user) return;
-    setClaiming(true);
-
-    // Fase: tremito — tintinnio metallico
-    playMedievalSound('metal');
-    setPhase('shaking');
-    await new Promise(r => setTimeout(r, 800));
-    playMedievalSound('armor');
-    await new Promise(r => setTimeout(r, 1200));
-
-    // Fase: apertura esplosiva — rottura del sigillo pesante
-    playMedievalSound('packOpen');
-    setPhase('opening');
-    await new Promise(r => setTimeout(r, 1800));
-
-    // Riscatta il forziere da Supabase
-    const cards = await claimStarterChest(user.id);
-    setStarterCards(cards);
-
-    // Seleziona 5-6 carte rappresentative (priorità alla rarità elevata)
-    const catalogIds = cards.map(c => c.catalogId);
-    const unique = [...new Set(catalogIds)];
-    const display = unique
-      .map(id => CARD_CATALOG.find(c => c.catalogId === id))
-      .filter(Boolean)
-      .sort((a, b) => {
-        const order = { leggendaria: 0, epica: 1, rara: 2, comune: 3 };
-        return (order[a.rarity?.id] ?? 3) - (order[b.rarity?.id] ?? 3);
-      })
-      .slice(0, 6);
-    setDisplayCards(display);
-
-    playMedievalSound('armor');
-
-    // Fase: rivelazione — carte volanti dalla bocca del forziere
+  const handleOpen = useCallback(async () => {
+    if (busy || !user) return;
+    setBusy(true);
+    const claim = claimStarterChest(user.id);        // in parallelo con l'animazione
+    /* 1 — la serratura cede (fa parte del suono di apertura) */
+    setPhase('unlock');
+    play('chestUnlock', SITE);
+    play('chestUnlock', { ...SITE, delay: 0.45, volume: 0.8 });
+    await wait(1100);
+    /* 2 — il coperchio si spalanca: suono di apertura */
+    setPhase('open');
+    play('chestOpen', SITE);
+    const got = await claim;
+    setCards(got ?? []);
+    await wait(1500);
+    /* 3 — il contenuto appare: secondo suono */
     setPhase('reveal');
-    await new Promise(r => setTimeout(r, display.length * 150 + 2000));
-
-    playMedievalSound('legendary');
+    play('chestReveal', SITE);
+    const unique = new Set((got ?? []).map((c) => c.catalogId)).size;
+    await wait(unique * CARD_GAP * 1000 + 900);
     setPhase('done');
-    setClaiming(false);
-  }, [user, claiming]);
+    setBusy(false);
+  }, [busy, user]);
 
   const handleClose = useCallback(() => {
-    playMedievalSound('click');
-    if (onCardsAdded) onCardsAdded(starterCards);
-    if (onClose) onClose();
-  }, [onClose, onCardsAdded, starterCards]);
+    play('click', SITE);
+    onCardsAdded?.(cards);
+    onClose?.();
+  }, [onClose, onCardsAdded, cards]);
+
+  const shown = useMemo(() => cards
+    .map((c) => ({ card: BY_ID.get(c.catalogId), qty: c.quantity }))
+    .filter((x) => x.card)
+    .sort((a, b) => (TYPE_ORDER[a.card.type] - TYPE_ORDER[b.card.type])
+      || ((RARITY[a.card.rarity?.id]?.order ?? 3) - (RARITY[b.card.rarity?.id]?.order ?? 3))), [cards]);
+  const total = cards.reduce((s, c) => s + c.quantity, 0);
+  const revealing = phase === 'reveal' || phase === 'done';
 
   return (
     <motion.div
       className="fixed inset-0 z-[200] flex items-center justify-center"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.4 }}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
     >
-      {/* Sfondo */}
-      <div className="absolute inset-0 bg-black/90 backdrop-blur-md" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 60%, #1e140c 0%, #0a0706 55%, #030202 100%)' }} />
+      {/* bagliore che si accende con l'apertura */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(circle at 50% 62%, rgba(255,196,90,0.35) 0%, transparent 45%)' }}
+        animate={{ opacity: phase === 'sealed' ? 0.25 : phase === 'unlock' ? 0.45 : 1 }}
+        transition={{ duration: 0.8 }}
+      />
 
-      {/* Effetti particellari durante l'apertura e la rivelazione */}
-      <ChestParticles active={phase === 'opening' || phase === 'reveal'} />
-      <LightBeams active={phase === 'opening'} />
+      {/* forziere 3D: in basso nella rivelazione, per lasciare spazio alle carte */}
+      <motion.div
+        className="absolute left-1/2"
+        style={{ width: 'min(720px, 96vw)', height: 'min(520px, 70vh)', x: '-50%' }}
+        animate={revealing ? { top: '44%', scale: 0.62 } : { top: '14%', scale: 1 }}
+        transition={{ duration: 0.9, ease: 'easeInOut' }}
+        onClick={phase === 'sealed' ? handleOpen : undefined}
+        role={phase === 'sealed' ? 'button' : undefined}
+        aria-label={phase === 'sealed' ? t('chest.open') : undefined}
+      >
+        <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-fantasy-gold font-display">Il forziere arriva…</div>}>
+          <Chest3D phase={phase === 'done' ? 'reveal' : phase} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+        </Suspense>
+      </motion.div>
 
-      {/* Contenuto */}
-      <div className="relative z-30 flex flex-col items-center">
-        {/* ═══ SEALED CHEST — Real asset ═══ */}
-        {phase === 'sealed' && (
-          <motion.div
-            className="flex flex-col items-center cursor-pointer"
-            onClick={handleOpenChest}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <motion.img
-              src={bauleChiuso}
-              alt="Forziere chiuso"
-              className="w-56 h-auto drop-shadow-[0_0_40px_rgba(139,105,20,0.5)]"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.p
-              className="mt-6 text-fantasy-gold font-display font-bold text-lg"
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ duration: 2, repeat: Infinity }}
+      <div className="relative z-30 flex flex-col items-center w-full px-4 pointer-events-none" style={{ minHeight: '100%' }}>
+        <AnimatePresence>
+          {phase === 'sealed' && (
+            <motion.div key="hint" className="absolute flex flex-col items-center" style={{ bottom: '12%' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <motion.p
+                className="text-fantasy-gold font-display font-bold text-xl tracking-wider"
+                animate={{ opacity: [0.55, 1, 0.55] }} transition={{ duration: 2.2, repeat: Infinity }}
+              >
+                {t('chest.tap')}
+              </motion.p>
+              <p className="text-fantasy-silver text-sm mt-2">{t('chest.sub', { n: DECK_TOTAL })}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {revealing && (
+          <div className="absolute flex flex-col items-center w-full" style={{ top: '5%' }}>
+            <motion.h2
+              className="font-display font-bold text-2xl text-fantasy-gold mb-4 tracking-wider"
+              initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
             >
-              Tocca per Aprire il Forziere
-            </motion.p>
-            <p className="text-fantasy-silver text-xs mt-2">Forziere Starter — 50 Carte</p>
-          </motion.div>
-        )}
-
-        {/* ═══ SHAKING CHEST — Violent rattling ═══ */}
-        {phase === 'shaking' && (
-          <motion.div className="flex flex-col items-center">
-            <motion.img
-              src={bauleChiuso}
-              alt="Forziere che trema"
-              className="w-56 h-auto"
-              style={{
-                filter: 'drop-shadow(0 0 60px rgba(201,168,76,0.7))',
-              }}
-              animate={{
-                x: [0, -12, 12, -16, 16, -20, 20, -8, 8, 0],
-                rotate: [0, -3, 3, -5, 5, -7, 7, -3, 3, 0],
-                scale: [1, 1.02, 1, 1.04, 1, 1.06, 1, 1.04, 1.02, 1.08],
-              }}
-              transition={{ duration: 2, ease: 'easeInOut' }}
-            />
-          </motion.div>
-        )}
-
-        {/* ═══ OPENING — Asset transforms to open chest + burst ═══ */}
-        {phase === 'opening' && (
-          <motion.div className="flex flex-col items-center relative">
-            <motion.img
-              src={bauleAperto}
-              alt="Forziere aperto"
-              className="w-64 h-auto"
-              style={{
-                filter: 'drop-shadow(0 0 80px rgba(255,215,0,0.8))',
-              }}
-              initial={{ scale: 1.1, opacity: 0 }}
-              animate={{ scale: [1.1, 1.3, 1.15], opacity: [0, 1, 1] }}
-              transition={{ duration: 1.5, ease: 'easeOut' }}
-            />
-            {/* Bagliore radiale dorato */}
-            <motion.div
-              className="absolute inset-0 pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(255,215,0,0.4) 0%, transparent 70%)' }}
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: [0, 1, 0.5], scale: [0.5, 2, 2.5] }}
-              transition={{ duration: 1.5 }}
-            />
-          </motion.div>
-        )}
-
-        {/* ═══ REVEAL — Open chest + flying cards from its mouth ═══ */}
-        {phase === 'reveal' && (
-          <div className="relative flex flex-col items-center">
-            {/* Il forziere aperto rimane visibile */}
-            <motion.img
-              src={bauleAperto}
-              alt="Forziere aperto"
-              className="w-56 h-auto relative z-10"
-              style={{ filter: 'drop-shadow(0 0 40px rgba(201,168,76,0.5))' }}
-              initial={{ scale: 1.15 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5 }}
-            />
-            {/* Le carte volano fuori dal forziere */}
-            <div className="absolute w-80 h-80 flex items-center justify-center" style={{ top: '-80px' }}>
-              {displayCards.map((card, i) => (
-                <FlyingCard key={card.catalogId} card={card} index={i} total={displayCards.length} />
-              ))}
+              {t('chest.contents')}
+            </motion.h2>
+            <div className="flex flex-wrap justify-center gap-2" style={{ maxWidth: 960, perspective: 900 }}>
+              {shown.map(({ card, qty }, i) => <RevealCard key={card.catalogId} card={card} qty={qty} index={i} />)}
             </div>
-            <motion.p
-              className="mt-8 text-fantasy-gold font-display font-bold text-sm text-center"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: displayCards.length * 0.15 + 0.5 }}
-            >
-              +50 carte aggiunte alla collezione!
-            </motion.p>
           </div>
         )}
 
-        {/* ═══ DONE — Summary ═══ */}
-        {phase === 'done' && (
-          <motion.div
-            className="max-w-md w-full mx-4"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 200 }}
-          >
-            <div className="bg-fantasy-card border border-fantasy-gold/40 rounded-2xl p-6 text-center">
-              <img src={bauleAperto} alt="Forziere" className="w-24 h-auto mx-auto mb-4 opacity-60" />
-              <h2 className="font-display font-bold text-2xl text-fantasy-gold mb-2">
-                Forziere Aperto!
-              </h2>
-              <p className="text-fantasy-silver text-sm mb-4">
-                50 carte sono state aggiunte alla tua collezione.
+        <AnimatePresence>
+          {phase === 'done' && (
+            <motion.div
+              key="done" className="absolute flex flex-col items-center pointer-events-auto" style={{ bottom: '6%' }}
+              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 18 }}
+            >
+              <p className="text-fantasy-silver text-sm mb-3 text-center">
+                {total > 0
+                  ? t('chest.added', { total, k: KNIGHTS_PER_PLAYER, c: EQUIP_DECK_SIZE })
+                  : t('chest.already')}
               </p>
-
-              {/* Griglia anteprima delle carte mostrate */}
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-6">
-                {displayCards.map(card => {
-                  const colors = RARITY_COLORS[card.rarity?.id ?? 'comune'];
-                  return (
-                    <div
-                      key={card.catalogId}
-                      className="rounded-lg p-1.5 text-center"
-                      style={{
-                        background: '#0e0e16',
-                        border: `1px solid ${colors.border}`,
-                        boxShadow: `0 0 8px ${colors.glow}33`,
-                      }}
-                    >
-                      <span className="text-lg">{TYPE_ICONS[card.type]}</span>
-                      <p className="text-[7px] text-white font-display leading-tight truncate mt-0.5">{card.name}</p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <p className="text-fantasy-silver text-xs mb-4">
-                {starterCards.length} tipi di carte unici
-              </p>
-
               <button
                 onClick={handleClose}
-                className="w-full py-3 rounded-xl font-display font-bold text-sm tracking-wider transition"
-                style={{
-                  background: 'linear-gradient(135deg, #c9a84c, #e4c96a)',
-                  color: '#0a0a0f',
-                }}
+                className="px-10 py-3 rounded-xl font-display font-bold text-sm tracking-wider transition hover:brightness-110"
+                style={{ background: 'linear-gradient(135deg, #c9a84c, #e4c96a)', color: '#0a0a0f', boxShadow: '0 0 24px rgba(201,168,76,0.35)' }}
               >
-                Continua →
+                {t('chest.continue')}
               </button>
-            </div>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   );

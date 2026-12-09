@@ -35,7 +35,7 @@ function PlayerBlock({ label, data, color }) {
                 <span className="text-[0.5rem] text-gray-600 italic">Nessun cavaliere</span>
             )}
             <StatLine label="Carte" value={`${data.cardsLeft}/5`} />
-            <StatLine label="Rastrelliera" value={`${data.weaponsLeft}/45`} />
+            <StatLine label="Rastrelliera" value={`${data.weaponsLeft}/25`} />
             {data.buffs?.length > 0 && (
                 <StatLine label="Buff" value={data.buffs.map(b => `${b.id}(${b.turns})`).join(', ')} color="text-purple-400" />
             )}
