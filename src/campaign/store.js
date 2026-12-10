@@ -104,7 +104,7 @@ const useCampaign = create((set, get) => {
       set({ userId, loaded: true, s: saved?.s ?? null, lastResult: saved?.lastResult ?? null, payouts: saved?.payouts ?? [], production: saved?.production ?? null });
       tick(now);
       get().flush();
-      if (userId) get().sync(now);
+      if (userId) get().sync(now).then((r) => { if (import.meta.env.DEV) console.info('[campagna] sincronizzazione col server:', r); });
     },
 
     /**
