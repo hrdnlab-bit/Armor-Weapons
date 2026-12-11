@@ -388,3 +388,59 @@ input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="b
 
 .pixel-particle { position: absolute; width: 12px; height: 12px; z-index: 50; pointer-events: none; box-shadow: 2px 2px 0 rgba(0,0,0,0.5); animation: explodeParticle 0.6s steps(6) forwards; }
 @keyframes explodeParticle { 0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.2); opacity: 0; } }
+
+/* ── Barra in alto: campana delle notifiche ── */
+@keyframes aw-bell {
+  0%, 60%, 100% { transform: rotate(0); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-12deg); }
+  30% { transform: rotate(8deg); }
+  40% { transform: rotate(-5deg); }
+  50% { transform: rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="aw-bell"] { animation: none !important; }
+}
+
+/* ── Piccole entrate dei pannelli (menu, tendine) ── */
+@keyframes aw-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes aw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aw-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.aw-pop { animation: aw-pop 0.18s cubic-bezier(.2,.8,.2,1) both; transform-origin: top right; }
+.aw-fade { animation: aw-fade 0.2s ease both; }
+.aw-rise { animation: aw-rise 0.35s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .aw-pop, .aw-fade, .aw-rise { animation: none; }
+}
+
+/* ═══════════════ Shop — lamina dei pacchetti Premium ═══════════════ */
+.shop-pack-foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 230, 160, 0.16) 45%, rgba(190, 140, 255, 0.12) 52%, transparent 66%);
+  background-size: 250% 100%;
+  animation: shop-foil 4.5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes shop-foil {
+  0%, 100% { background-position: 110% 0; }
+  50% { background-position: -10% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-pack-foil::after { animation: none; }
+}
+
+/* ═══════════════ Mappa del regno ═══════════════ */
+.km-root { cursor: grab; background: radial-gradient(ellipse at center, #15110c 0%, #070605 75%); }
+.km-root:active { cursor: grabbing; }
+/* spessore costante sullo schermo: --w px divisi per la scala corrente --k */
+.km-line { stroke-width: calc(var(--w, 1) * 1px / var(--k, 1)); }
+.km-front { stroke-dasharray: calc(10px / var(--k, 1)) calc(6px / var(--k, 1)); }
+.km-selected { animation: km-pulse 1.8s ease-in-out infinite; }
+@keyframes km-pulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .km-selected { animation: none; } }
+
+/* campagna della mappa: titoletti delle schede */
+.cmp-h { font-family: Cinzel, Georgia, serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #c9a84c; }

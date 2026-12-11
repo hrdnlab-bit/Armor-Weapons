@@ -1,6 +1,6 @@
 /*
  * starterChest.js — Servizio Supabase per la concessione e il tracciamento dei forzieri iniziali.
- * Un forziere iniziale contiene 45 carte Comuni (0.07% Rare per slot).
+ * Un forziere iniziale contiene esattamente un mazzo valido: 5 Cavalieri + 25 carte = 30 (comuni, più 1 Cavaliere raro).
  */
 import { supabase } from './supabase';
 import { addCardsToCollection } from './collection';
@@ -26,7 +26,7 @@ export async function hasClaimedStarter(userId) {
 }
 
 /**
- * Concedi il forziere iniziale: genera 45 carte e aggiungile alla collezione.
+ * Concedi il forziere iniziale: genera le 30 carte del mazzo iniziale e aggiungile alla collezione.
  * Imposta starter_claimed = true sul profilo.
  * @returns {Array} carte aggiunte (array di { catalogId, quantity })
  */

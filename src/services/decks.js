@@ -3,6 +3,8 @@
  * Gestisce i mazzi salvati con persistenza completa.
  */
 import { supabase } from './supabase';
+import { trimDeck } from './deckTools';
+import { CARD_CATALOG } from '../game/data/cardCatalog';
 
 /**
  * Ottieni tutti i mazzi di un utente.
@@ -21,7 +23,19 @@ export async function getUserDecks(userId) {
     console.error('getUserDecks error:', error);
     return [];
   }
-  return data ?? [];
+  /* mazzi salvati quando il limite era più alto: si riducono e si salvano già ridotti */
+  return Promise.all((data ?? []).map(async (deck) => {
+    const t = trimDeck({ knights: deck.knights ?? [], cards: deck.cards ?? [] }, { catalog: CARD_CATALOG });
+    if (!t.trimmed) return deck;
+    const fixed = { ...deck, knights: t.knights, cards: t.cards };
+    const { error: upErr } = await supabase
+      .from('user_decks')
+      .update({ knights: t.knights, cards: t.cards })
+      .eq('id', deck.id)
+      .eq('user_id', userId);
+    if (upErr) console.error('getUserDecks trim error:', upErr);
+    return fixed;
+  }));
 }
 
 /**
@@ -33,11 +47,13 @@ export async function getUserDecks(userId) {
 export async function saveDeck(userId, deck) {
   if (!supabase || !userId) return null;
 
+  /* mai oltre i limiti del mazzo (5 Cavalieri + 25 carte) */
+  const fit = trimDeck({ knights: deck.knights ?? [], cards: deck.cards ?? [] }, { catalog: CARD_CATALOG });
   const payload = {
     user_id: userId,
     name: deck.name || 'Mazzo Senza Nome',
-    knights: deck.knights, // array di catalogId
-    cards: deck.cards,     // array di catalogId (può avere duplicati)
+    knights: fit.knights, // array di catalogId
+    cards: fit.cards,     // array di catalogId (può avere duplicati)
     updated_at: new Date().toISOString(),
   };
 

@@ -1,28 +1,29 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { t } from '../../i18n';
 
-const FOOTER_LINKS = [
+const FOOTER_LINKS = () => [
   {
-    title: 'Gioco',
+    title: t('footer.game'),
     links: [
-      { label: 'Inizia a Giocare', to: '/login' },
-      { label: 'Carte', to: '/#cards' },
-      { label: 'Classifiche', to: '/leaderboard' },
+      { label: t('footer.start'), to: '/login?mode=signup' },
+      { label: t('footer.cards'), to: '/#cards' },
+      { label: t('footer.leaderboard'), to: '/leaderboard' },
     ],
   },
   {
-    title: 'Community',
+    title: t('footer.community'),
     links: [
-      { label: 'Notizie', to: '/#news' },
+      { label: t('footer.modes'), to: '/#modes' },
       { label: 'Discord', to: '#' },
       { label: 'Forum', to: '#' },
     ],
   },
   {
-    title: 'Supporto',
+    title: t('footer.support'),
     links: [
-      { label: 'FAQ', to: '#' },
-      { label: 'Contattaci', to: '#' },
-      { label: 'Segnala Bug', to: '#' },
+      { label: t('footer.faq'), to: '#' },
+      { label: t('footer.contact'), to: '#' },
+      { label: t('footer.bug'), to: '#' },
     ],
   },
 ];
@@ -44,9 +45,7 @@ export default function Footer() {
               Armor&nbsp;&amp;&nbsp;Weapons
             </h3>
             <p className="text-fantasy-silver text-sm leading-relaxed">
-              Il gioco di carte collezionabili definitivo.
-              Costruisci il tuo mazzo, sfida i tuoi avversari,
-              conquista la classifica.
+              {t('footer.tagline')}
             </p>
             {/* Icone social */}
             <div className="flex gap-3 mt-5">
@@ -68,7 +67,7 @@ export default function Footer() {
           </div>
 
           {/* ── Colonne Link ──────────────────────────── */}
-          {FOOTER_LINKS.map((group) => (
+          {FOOTER_LINKS().map((group) => (
             <div key={group.title}>
               <h4 className="text-white font-display font-semibold text-sm uppercase tracking-wider mb-4">
                 {group.title}
@@ -92,17 +91,17 @@ export default function Footer() {
         {/* ── Barra inferiore ──────────────────────────── */}
         <div className="mt-12 pt-8 border-t border-fantasy-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-fantasy-silver text-xs">
-            &copy; {new Date().getFullYear()} Armor &amp; Weapons. Tutti i diritti riservati.
+            &copy; {new Date().getFullYear()} Armor &amp; Weapons. {t('footer.rights')}
           </p>
           <div className="flex gap-4 text-xs text-fantasy-silver">
             <Link to="#" className="hover:text-fantasy-gold transition">
-              Termini e Condizioni
+              {t('footer.terms')}
             </Link>
             <Link to="#" className="hover:text-fantasy-gold transition">
-              Privacy Policy
+              {t('footer.privacy')}
             </Link>
             <Link to="#" className="hover:text-fantasy-gold transition">
-              Cookie
+              {t('footer.cookie')}
             </Link>
           </div>
         </div>

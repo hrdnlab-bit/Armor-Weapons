@@ -32,7 +32,7 @@ export default class ErrorBoundary extends Component {
           fontFamily: 'Inter, sans-serif',
         }}>
           <p style={{ color: '#8a0303', fontSize: '1.5rem', fontWeight: 700 }}>
-            ⚔ Qualcosa è andato storto
+            Qualcosa è andato storto
           </p>
           <p style={{ color: '#8a8a9a', fontSize: '0.875rem', maxWidth: 480, textAlign: 'center' }}>
             {this.state.error?.message || 'Errore sconosciuto'}

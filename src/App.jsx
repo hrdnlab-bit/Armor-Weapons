@@ -1,28 +1,36 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import ProtectedRoute from './components/ProtectedRoute';
+import { MusicDirector } from './components/AudioSettings';
+import { LEGACY_PATH_MAP } from './campaign/config';
 
 // Pages — Pubbliche
 import Homepage from './pages/Homepage';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 
-// Pages — Protette (post-login)
-import CharacterCreation from './pages/CharacterCreation';
-import Onboarding from './pages/Onboarding';
-import Lobby from './pages/Lobby';
-import DeckBuilder from './pages/DeckBuilder';
-import Collection from './pages/Collection';
-import Shop from './pages/Shop';
-import Leaderboard from './pages/Leaderboard';
-import Profile from './pages/Profile';
-import Map from './pages/Map';
+// Pages — Protette (post-login): caricate solo quando servono, così la Home non scarica motore e pagine di gioco
+const CharacterCreation = lazy(() => import('./pages/CharacterCreation'));
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const Lobby = lazy(() => import('./pages/Lobby'));
+const DeckBuilder = lazy(() => import('./pages/DeckBuilder'));
+const Collection = lazy(() => import('./pages/Collection'));
+const Shop = lazy(() => import('./pages/Shop'));
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const Profile = lazy(() => import('./pages/Profile'));
+/* vecchia mappa a percorso: codice tenuto, fuori dal menu (LEGACY_PATH_MAP in campaign/config.js) */
+const Map = lazy(() => import('./pages/Map'));
+/* campagna della mappa (/mappa). L'anteprima della guerra fra fazioni (pages/Kingdom.jsx) resta nel
+   codice per la fase "guerra" e non ha più una rotta: /regno porta alla campagna. */
+const Mappa = lazy(() => import('./pages/Mappa'));
 
 // Game
-import GameBoard from './game/GameBoard';
+const GameBoard = lazy(() => import('./game/GameBoard'));
 
 // Dev Sandbox — lazy: la pipeline 3D (R3F + Three.js + GSAP) non si carica al boot
 const DevSandbox = lazy(() => import('./pages/DevSandbox/DevSandbox'));
+// Terza versione (roguelike al tavolo) — lazy come il dev-game
+const FatePage = lazy(() => import('./fate/FatePage'));
 
 /* Loader generico per i lazy chunk */
 function PageLoader() {
@@ -35,8 +43,19 @@ function PageLoader() {
   );
 }
 
+/* Musica di sottofondo e pulsante impostazioni audio per tutto il sito.
+   Nel gioco (/fate) l'ingranaggio sta nell'HUD; il vecchio tavolo (/play, /dev-game) ha il suo audio. */
+/** Musica di sottofondo solo nel gioco (/fate); il sito non ha musica né impostazioni audio */
+function GameMusic() {
+  const { pathname } = useLocation();
+  return pathname.startsWith('/fate') ? <MusicDirector /> : null;
+}
+
 export default function App() {
   return (
+    <>
+    <GameMusic />
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       {/* ── Rotte Pubbliche ──────────────────────── */}
       <Route path="/" element={<Homepage />} />
@@ -115,13 +134,23 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      {/* Campagna della mappa */}
+      <Route
+        path="/mappa"
+        element={
+          <ProtectedRoute>
+            <Mappa />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/regno" element={<Navigate to="/mappa" replace />} />
       <Route
         path="/map"
-        element={
+        element={LEGACY_PATH_MAP ? (
           <ProtectedRoute>
             <Map />
           </ProtectedRoute>
-        }
+        ) : <Navigate to="/mappa" replace />}
       />
 
       {/* ── Dev Sandbox (nascosto) ──────────── */}
@@ -136,8 +165,22 @@ export default function App() {
         }
       />
 
+      {/* ── Terza versione: roguelike al tavolo ──── */}
+      <Route
+        path="/fate"
+        element={
+          <ProtectedRoute>
+            <Suspense fallback={<PageLoader />}>
+              <FatePage />
+            </Suspense>
+          </ProtectedRoute>
+        }
+      />
+
       {/* ── 404 ──────────────────────────────────── */}
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
+    </>
   );
 }

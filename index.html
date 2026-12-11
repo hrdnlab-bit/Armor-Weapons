@@ -5,12 +5,23 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Armor &amp; Weapons</title>
+    <meta name="description" content="Armor &amp; Weapons: il gioco di carte strategico dark fantasy. Forgia il tuo mazzo, sfida i campioni, conquista il regno." />
+    <meta name="theme-color" content="#07060a" />
+    <!-- hero: cielo e castello partono subito, prima del JavaScript -->
+    <link rel="preload" as="image" href="/home/hero/cielo-m.webp" media="(max-width: 767px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/home/hero/castello-m.webp" media="(max-width: 767px)" />
+    <link rel="preload" as="image" href="/home/hero/cielo-1280.webp" media="(min-width: 768px) and (max-width: 1400px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/home/hero/castello-1280.webp" media="(min-width: 768px) and (max-width: 1400px)" />
+    <link rel="preload" as="image" href="/home/hero/cielo-1920.webp" media="(min-width: 1401px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/home/hero/castello-1920.webp" media="(min-width: 1401px)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- caratteri caricati senza bloccare il primo disegno -->
     <link
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Press+Start+2P&display=swap"
-      rel="stylesheet"
+      rel="stylesheet" media="print" onload="this.media='all'"
     />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" /></noscript>
   </head>
   <body style="margin:0;padding:0;background:#060609;color:#fff;">
     <div id="root" style="min-height:100vh;background:#060609;"></div>

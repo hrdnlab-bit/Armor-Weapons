@@ -1,47 +1,230 @@
+/**
+ * Navbar.jsx — Barra in alto del sito.
+ *  - Computer: logo, link, campana delle notifiche, lingua IT/EN, cerchio del profilo con menu a tendina.
+ *  - Telefono: logo, campana, cerchio del profilo e menu a tutto schermo (link + lingua).
+ *  - Non loggato: "Accedi" e "Registrati" al posto del profilo.
+ */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { countPendingPacks } from '../../services/packs';
+import { supabase } from '../../services/supabase';
+import { t, getLang, setLang, LANGS, fmt } from '../../i18n';
+import { chestStatus } from '../../campaign/chestStatus';
+import { BellIcon } from './NavIcons';
 
 const NAV_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'Notizie', to: '/#news' },
-  { label: 'Carte', to: '/#cards' },
-  { label: 'Classifica', to: '/leaderboard' },
+  { key: 'home', to: '/' },
+  { key: 'modes', to: '/#modes' },
+  { key: 'cards', to: '/#cards' },
+  { key: 'leaderboard', to: '/leaderboard' },
 ];
 
 const AUTH_LINKS = [
-  { label: 'Mappa', to: '/map' },
-  { label: 'Collezione', to: '/collection' },
-  { label: 'Deck Builder', to: '/deck-builder' },
-  { label: 'Negozio', to: '/shop' },
+  { key: 'map', to: '/mappa' },
+  { key: 'collection', to: '/collection' },
+  { key: 'deck', to: '/deck-builder' },
+  { key: 'shop', to: '/shop' },
 ];
+
+/** Salva la lingua nel profilo (se la colonna `language` esiste: vedi supabase/language.sql) */
+async function saveLangToProfile(userId, lang) {
+  const { error } = await supabase.from('profiles').update({ language: lang }).eq('id', userId);
+  if (error) throw error;
+}
+
+/** Chiude un pannello al clic fuori o con Esc */
+function useDismiss(ref, open, onClose) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (ref.current && !ref.current.contains(e.target)) onClose(); };
+    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [ref, open, onClose]);
+}
+
+export function LanguageSwitch({ userId, compact = false }) {
+  const current = getLang();
+  return (
+    <div
+      role="group"
+      aria-label={t('common.language')}
+      className={`inline-flex items-center rounded-full border border-fantasy-gold/25 bg-black/30 p-0.5 ${compact ? 'text-[10px]' : 'text-[11px]'}`}
+    >
+      {LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          aria-pressed={l === current}
+          onClick={() => setLang(l, { saveToProfile: userId ? (v) => saveLangToProfile(userId, v) : null })}
+          className={`px-2.5 py-1 rounded-full font-display font-bold tracking-widest transition-colors
+            ${l === current ? 'bg-fantasy-gold text-fantasy-darker' : 'text-fantasy-silver hover:text-white'}`}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Avatar({ user, profile, size = 36 }) {
+  const url = user?.user_metadata?.avatar_url;
+  const name = profile?.username || user?.user_metadata?.name || user?.email || '?';
+  return (
+    <span
+      className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0"
+      style={{
+        width: size, height: size,
+        background: 'radial-gradient(circle at 35% 30%, #3a2c16, #120d07)',
+        boxShadow: 'inset 0 0 0 1.5px #c9a84c, 0 0 0 3px rgba(201,168,76,0.12)',
+      }}
+    >
+      {url
+        ? <img src={url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+        : <span className="font-display font-black text-fantasy-gold" style={{ fontSize: size * 0.42 }}>{name.trim().charAt(0).toUpperCase()}</span>}
+    </span>
+  );
+}
+
+function NotificationBell({ pending, chest }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={t('nav.notifications')}
+        aria-expanded={open}
+        className="relative flex items-center justify-center w-10 h-10 rounded-full hover:bg-white/5 transition"
+      >
+        <BellIcon size={24} ringing={pending + (chest === 'ready' ? 1 : 0) > 0} />
+        {pending + (chest === 'ready' ? 1 : 0) > 0 && (
+          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#8a0303] border border-[#e4c96a]/60 text-[9px] font-bold text-white flex items-center justify-center">
+            {pending + (chest === 'ready' ? 1 : 0)}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-fantasy-gold/25 bg-[#100d0a]/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden aw-pop">
+          <p className="px-4 py-3 border-b border-white/5 font-display text-[11px] font-bold tracking-[0.2em] uppercase text-fantasy-gold">
+            {t('nav.notifications')}
+          </p>
+          {chest && (
+            <Link to="/mappa?cassa=1" onClick={close} className="block px-4 py-3 border-b border-white/5 hover:bg-white/5 transition">
+              <p className="text-sm text-white font-semibold">{t('nav.bannerChest')}</p>
+              <p className="text-xs text-fantasy-silver mt-0.5">{chest === 'full' ? t('nav.bannerChestFull') : t('nav.bannerChestBody')}</p>
+              <p className="text-xs text-fantasy-gold mt-2">{t('nav.bannerChestCta')} →</p>
+            </Link>
+          )}
+          {pending > 0 ? (
+            <Link to="/lobby" onClick={close} className="block px-4 py-3 hover:bg-white/5 transition">
+              <p className="text-sm text-white font-semibold">{t('nav.giftPacks')}</p>
+              <p className="text-xs text-fantasy-silver mt-0.5">{t('nav.giftPacksBody', { count: pending })}</p>
+              <p className="text-xs text-fantasy-gold mt-2">{t('nav.giftPacksCta')} →</p>
+            </Link>
+          ) : !chest && (
+            <p className="px-4 py-5 text-sm text-fantasy-silver">{t('nav.noNotifications')}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProfileMenu({ user, profile, gold }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
+
+  async function logout() {
+    try { await supabase.auth.signOut({ scope: 'global' }); } catch (err) { console.error('[Navbar] signOut', err); }
+    window.location.href = '/';
+  }
+
+  const items = [
+    { to: '/profile', label: t('nav.profile') },
+    { to: '/profile#settings', label: t('nav.settings') },
+    { divider: true },
+    { to: '/lobby', label: t('nav.lobby') },
+    { to: '/mappa', label: t('nav.map') },
+    { to: '/collection', label: t('nav.collection') },
+    { to: '/deck-builder', label: t('nav.deck') },
+    { to: '/shop', label: t('nav.shop') },
+    { to: '/leaderboard', label: t('nav.leaderboard') },
+  ];
+  const name = profile?.username || user?.user_metadata?.name || t('nav.guest');
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={t('nav.profileMenu')}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="rounded-full transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-fantasy-gold"
+      >
+        <Avatar user={user} profile={profile} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-fantasy-gold/25 bg-[#100d0a]/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden aw-pop">
+          <div className="flex items-center gap-3 px-4 py-4 border-b border-white/5">
+            <Avatar user={user} profile={profile} size={42} />
+            <div className="min-w-0">
+              <p className="text-white font-display font-bold text-sm truncate">{name}</p>
+              <p className="text-fantasy-gold text-xs mt-0.5">{t('nav.coins', { n: fmt(gold ?? profile?.coins ?? 0) })}</p>
+            </div>
+          </div>
+          <ul className="py-1.5">
+            {items.map((it, i) => (it.divider
+              ? <li key={`d${i}`} className="my-1.5 mx-4 h-px bg-gradient-to-r from-transparent via-fantasy-gold/25 to-transparent" />
+              : (
+                <li key={it.to}>
+                  <Link role="menuitem" to={it.to} onClick={close} className="block px-4 py-2 text-sm text-fantasy-silver hover:text-white hover:bg-white/5 transition">
+                    {it.label}
+                  </Link>
+                </li>
+              )))}
+          </ul>
+          <div className="flex items-center justify-between px-4 py-3 border-t border-white/5">
+            <span className="text-xs text-fantasy-silver">{t('common.language')}</span>
+            <LanguageSwitch userId={user?.id} compact />
+          </div>
+          <button role="menuitem" type="button" onClick={logout} className="w-full text-left px-4 py-3 border-t border-white/5 text-sm text-[#e07a6a] hover:bg-[#8a0303]/15 transition">
+            {t('nav.logout')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pendingPacks, setPendingPacks] = useState(0);
-  const [packDropdown, setPackDropdown] = useState(false);
-  const dropdownRef = useRef(null);
-  const { user } = useAuth();
+  const [chest, setChest] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const { user, profile, gold } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const links = user ? [...NAV_LINKS, ...AUTH_LINKS] : NAV_LINKS;
 
-  // Gestisci click sui link: hash con scroll fluido, Home scorre in cima
   const handleLinkClick = useCallback((e, to) => {
     const hashIndex = to.indexOf('#');
     if (hashIndex !== -1) {
       e.preventDefault();
       const hash = to.slice(hashIndex + 1);
-      if (location.pathname === '/') {
-        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        navigate('/');
-        setTimeout(() => {
-          document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      }
+      const go = () => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+      if (location.pathname === '/') go();
+      else { navigate('/'); setTimeout(go, 120); }
       return;
     }
     if (to === '/' && location.pathname === '/') {
@@ -50,186 +233,133 @@ export default function Navbar() {
     }
   }, [location.pathname, navigate]);
 
-  // Carica il conteggio dei pacchetti in sospeso
   useEffect(() => {
     if (!user) return;
     countPendingPacks(user.id).then(setPendingPacks);
   }, [user]);
 
-  // Chiudi il dropdown al click fuori dall'area
+  /* cassa di Stendardi del giorno (campagna della mappa): si ricontrolla a ogni cambio di pagina */
   useEffect(() => {
-    function handleClick(e) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setPackDropdown(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    if (!user) { setChest(null); return; }
+    setChest(chestStatus(user.id));
+  }, [user, location.pathname, location.search]);
+
+  /* la barra diventa piena quando si scorre */
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
   }, []);
 
+  /* il menu del telefono blocca lo scorrimento sotto */
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileOpen]);
+
+  const linkClass = (active) => `px-3 py-2 rounded-md text-sm font-medium transition-colors ${active
+    ? 'text-fantasy-gold'
+    : 'text-fantasy-silver hover:text-white'}`;
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-fantasy-darker/60 backdrop-blur-xl border-b border-fantasy-border/60">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
-        {/* ── Logo ─────────────────────────────────── */}
-        <Link to="/" className="flex items-center gap-2 shrink-0">
-          <span className="text-gold-gradient font-display font-bold text-xl sm:text-2xl tracking-wide">
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background,border-color,backdrop-filter] duration-300 border-b
+        ${scrolled || mobileOpen ? 'bg-[#07060a]/85 backdrop-blur-xl border-fantasy-gold/10' : 'bg-transparent border-transparent'}`}
+    >
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 h-16">
+        <Link to="/" className="flex items-center gap-2 shrink-0" onClick={(e) => handleLinkClick(e, '/')}>
+          <span className="text-gold-gradient font-display font-bold text-lg sm:text-2xl tracking-wide">
             Armor&nbsp;&amp;&nbsp;Weapons
           </span>
         </Link>
 
-        {/* ── Desktop Links ────────────────────────── */}
-        <ul className="hidden md:flex items-center gap-1">
+        {/* ── Computer: link ── */}
+        <ul className="hidden lg:flex items-center gap-0.5">
           {links.map((l) => {
             const active = location.pathname === l.to;
+            // tra 1024 e 1280 px i link del giocatore restano solo nel menu del profilo
             return (
-              <li key={l.to}>
-                <Link
-                  to={l.to}
-                  onClick={(e) => handleLinkClick(e, l.to)}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors
-                    ${active
-                      ? 'text-fantasy-gold bg-fantasy-gold/10'
-                      : 'text-fantasy-silver hover:text-white hover:bg-white/5'
-                    }`}
-                >
-                  {l.label}
+              <li key={l.to} className={AUTH_LINKS.includes(l) ? 'hidden xl:block' : undefined}>
+                <Link to={l.to} onClick={(e) => handleLinkClick(e, l.to)} aria-current={active ? 'page' : undefined} className={`${linkClass(active)} whitespace-nowrap`}>
+                  {t(`nav.${l.key}`)}
                 </Link>
               </li>
             );
           })}
-
-          {/* ── Pacchetti con badge e dropdown ──────── */}
-          {user && (
-            <li className="relative" ref={dropdownRef}>
-              <button
-                onMouseEnter={() => pendingPacks > 0 && setPackDropdown(true)}
-                onClick={() => setPackDropdown(o => !o)}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors relative
-                  ${location.pathname === '/lobby' && pendingPacks > 0
-                    ? 'text-fantasy-gold bg-fantasy-gold/10'
-                    : 'text-fantasy-silver hover:text-white hover:bg-white/5'
-                  }`}
-              >
-                {/* Icona forziere */}
-                <svg width="20" height="18" viewBox="0 0 20 18" fill="none" className="inline-block align-middle">
-                  <rect x="1" y="6" width="18" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                  <path d="M1 9h18" stroke="currentColor" strokeWidth="1" />
-                  <path d="M4 6V4a6 6 0 0 1 12 0v2" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                  <rect x="8.5" y="10" width="3" height="3" rx="0.5" fill="currentColor" />
-                </svg>
-                {/* Pallino rosso pulsante */}
-                {pendingPacks > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-600" />
-                  </span>
-                )}
-              </button>
-
-              {/* Notifica dropdown */}
-              {packDropdown && pendingPacks > 0 && (
-                <div
-                  className="absolute top-full right-0 mt-2 w-64 rounded-xl border border-fantasy-gold/30 overflow-hidden shadow-2xl"
-                  style={{ background: '#12121a' }}
-                  onMouseLeave={() => setPackDropdown(false)}
-                >
-                  <div className="px-4 py-3 border-b border-fantasy-border">
-                    <p className="text-fantasy-gold font-display font-bold text-xs">🎁 Pacchetti Regalo</p>
-                  </div>
-                  <Link
-                    to="/lobby"
-                    onClick={() => setPackDropdown(false)}
-                    className="block px-4 py-3 hover:bg-white/5 transition"
-                  >
-                    <p className="text-white text-sm">
-                      Hai <strong className="text-fantasy-gold">{pendingPacks}</strong>{' '}
-                      {pendingPacks === 1 ? 'Pacchetto' : 'Pacchetti'} Regalo da riscattare!
-                    </p>
-                    <p className="text-fantasy-silver text-[10px] mt-1">Vai alla Lobby per sbustare →</p>
-                  </Link>
-                </div>
-              )}
-            </li>
-          )}
         </ul>
 
-        {/* ── CTA Desktop ──────────────────────────── */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* ── Azioni a destra ── */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {user ? (
-            <Link
-              to="/lobby"
-              className="px-5 py-2 rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-sm tracking-wider hover:brightness-110 transition"
-            >
-              Lobby
-            </Link>
+            <>
+              <NotificationBell pending={pendingPacks} chest={chest} />
+              <div className="hidden lg:block"><LanguageSwitch userId={user.id} /></div>
+              <ProfileMenu user={user} profile={profile} gold={gold} />
+            </>
           ) : (
-            <Link
-              to="/login"
-              className="px-5 py-2 rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-sm tracking-wider hover:brightness-110 transition"
-            >
-              Gioca
-            </Link>
+            <>
+              <div className="hidden sm:block"><LanguageSwitch /></div>
+              <Link to="/login" className="hidden sm:inline-flex px-3 py-2 text-sm font-medium text-fantasy-silver hover:text-white transition">
+                {t('nav.login')}
+              </Link>
+              <Link
+                to="/login?mode=signup"
+                className="px-4 sm:px-5 py-2 rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-xs sm:text-sm tracking-wider hover:brightness-110 transition"
+              >
+                {t('nav.signup')}
+              </Link>
+            </>
           )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            className="lg:hidden w-10 h-10 flex items-center justify-center text-fantasy-silver hover:text-white"
+            aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.menu')}
+            aria-expanded={mobileOpen}
+          >
+            <span className="relative block w-5 h-3.5">
+              <span className={`absolute left-0 right-0 h-[1.5px] bg-current transition-transform duration-300 ${mobileOpen ? 'top-1.5 rotate-45' : 'top-0'}`} />
+              <span className={`absolute left-0 right-0 top-1.5 h-[1.5px] bg-current transition-opacity duration-200 ${mobileOpen ? 'opacity-0' : ''}`} />
+              <span className={`absolute left-0 right-0 h-[1.5px] bg-current transition-transform duration-300 ${mobileOpen ? 'top-1.5 -rotate-45' : 'top-3'}`} />
+            </span>
+          </button>
         </div>
-
-        {/* ── Mobile Hamburger ─────────────────────── */}
-        <button
-          onClick={() => setMobileOpen((o) => !o)}
-          className="md:hidden p-2 text-fantasy-silver hover:text-white"
-          aria-label="Toggle menu"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            {mobileOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
-        </button>
       </div>
 
-      {/* ── Mobile Menu ────────────────────────────── */}
+      {/* ── Telefono e tablet: menu a tutto schermo ── */}
       {mobileOpen && (
-        <div className="md:hidden bg-fantasy-dark border-t border-fantasy-border">
-          <ul className="flex flex-col px-4 py-3 gap-1">
-            {links.map((l) => (
-              <li key={l.to}>
+        <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-[#07060a]/97 backdrop-blur-xl overflow-y-auto aw-fade">
+          <ul className="flex flex-col px-6 pt-6 pb-4">
+            {links.map((l, i) => (
+              <li key={l.to} style={{ animationDelay: `${i * 35}ms` }} className="aw-rise">
                 <Link
                   to={l.to}
                   onClick={(e) => { handleLinkClick(e, l.to); setMobileOpen(false); }}
-                  className="block px-3 py-2 rounded-md text-sm font-medium text-fantasy-silver hover:text-white hover:bg-white/5 transition"
+                  className="flex items-center justify-between py-3.5 border-b border-white/5 font-display text-lg text-white"
                 >
-                  {l.label}
+                  {t(`nav.${l.key}`)}
+                  <span className="text-fantasy-gold/60 text-sm">→</span>
                 </Link>
               </li>
             ))}
-            {/* Link Pacchetti per mobile */}
-            {user && pendingPacks > 0 && (
-              <li>
-                <Link
-                  to="/lobby"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-fantasy-gold hover:bg-fantasy-gold/10 transition"
-                >
-                  📦 Forzieri
-                  <span className="flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-2.5 w-2.5 rounded-full bg-red-500 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600" />
-                  </span>
-                  <span className="text-[10px] text-fantasy-silver">({pendingPacks} da riscattare)</span>
-                </Link>
-              </li>
-            )}
-            <li className="mt-2">
-              <Link
-                to={user ? '/lobby' : '/login'}
-                onClick={() => setMobileOpen(false)}
-                className="block text-center px-5 py-2 rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-sm tracking-wider"
-              >
-                {user ? 'Lobby' : 'Gioca'}
-              </Link>
-            </li>
           </ul>
+          <div className="px-6 pb-10 flex flex-col gap-5">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-fantasy-silver">{t('common.language')}</span>
+              <LanguageSwitch userId={user?.id} />
+            </div>
+            {!user && (
+              <div className="grid grid-cols-2 gap-3">
+                <Link to="/login" onClick={() => setMobileOpen(false)} className="text-center py-3 rounded-lg border border-fantasy-gold/30 text-white font-display font-bold text-sm">
+                  {t('nav.login')}
+                </Link>
+                <Link to="/login?mode=signup" onClick={() => setMobileOpen(false)} className="text-center py-3 rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-sm">
+                  {t('nav.signup')}
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </nav>

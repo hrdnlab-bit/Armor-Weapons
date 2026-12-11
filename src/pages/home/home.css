@@ -1,0 +1,158 @@
+/* ═══════ Home: stili condivisi delle sezioni ═══════ */
+
+.aw-home { --gold: #c9a84c; --gold-hi: #f0d68a; --ink: #07060a; --parch: #efe3c6; }
+
+/* titoletto sopra i titoli di sezione */
+.aw-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  font-family: var(--font-display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold);
+}
+.aw-eyebrow::before, .aw-eyebrow::after {
+  content: ''; width: 2.25rem; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.aw-eyebrow::after { transform: scaleX(-1); }
+.aw-eyebrow.aw-left::before { display: none; }
+@media (max-width: 767px) {
+  .aw-eyebrow.aw-left { flex-direction: column; gap: 0.35rem; text-align: center; }
+  .aw-eyebrow.aw-left::after { display: none; }
+  .aw-eyebrow-dot { display: none; }
+}
+.aw-eyebrow-dot { margin-right: 0.75rem; }
+
+.aw-h2 {
+  font-family: var(--font-display); font-weight: 700; color: #fff;
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.aw-lead { color: #a9a3b3; font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); line-height: 1.65; text-wrap: pretty; }
+
+/* pulsante principale: oro brunito con riflesso che scorre */
+.aw-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  padding: 1rem 2.2rem; border-radius: 0.85rem; overflow: hidden; isolation: isolate;
+  font-family: var(--font-display); font-weight: 800; letter-spacing: 0.08em; color: #1a1206;
+  background: linear-gradient(180deg, #f2d98e 0%, #d4b35a 45%, #a8843a 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -2px 0 rgba(60,40,10,0.35),
+              0 10px 30px -8px rgba(201,168,76,0.55), 0 0 0 1px rgba(80,55,15,0.6);
+  transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s, filter 0.25s;
+}
+.aw-btn::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform 0.7s cubic-bezier(.2,.8,.2,1);
+}
+.aw-btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -2px 0 rgba(60,40,10,0.35), 0 16px 40px -8px rgba(201,168,76,0.7), 0 0 0 1px rgba(80,55,15,0.6); }
+.aw-btn:hover::after { transform: translateX(120%); }
+.aw-btn:active { transform: translateY(0) scale(0.98); }
+.aw-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+
+.aw-btn-ghost {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 1rem 1.6rem; border-radius: 0.85rem;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; color: #e9e2d2;
+  border: 1px solid rgba(201,168,76,0.28); background: rgba(10,8,6,0.35); backdrop-filter: blur(6px);
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.aw-btn-ghost:hover { border-color: rgba(201,168,76,0.7); color: #fff; background: rgba(201,168,76,0.08); }
+
+/* pannello in pietra scura con filo d'oro */
+.aw-panel {
+  position: relative; border-radius: 1.25rem;
+  background: linear-gradient(180deg, rgba(24,20,16,0.92), rgba(12,10,9,0.94));
+  box-shadow: inset 0 0 0 1px rgba(201,168,76,0.14), 0 30px 60px -30px rgba(0,0,0,0.9);
+}
+.aw-panel::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(201,168,76,0.18), transparent 30%);
+  mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000); mask-composite: exclude;
+  padding: 1px;
+}
+
+/* ═══════ Hero ═══════ */
+.aw-hero-layer { position: absolute; inset: -6%; will-change: transform; }
+.aw-hero-bg { background-size: cover; background-position: center; }
+.aw-fog { background: url('/home/fog.webp') center / 120% 100% no-repeat; mix-blend-mode: screen; opacity: 0.45; }
+.aw-title {
+  font-family: var(--font-display); font-weight: 900; line-height: 0.92; letter-spacing: -0.015em;
+  font-size: clamp(3.1rem, 1.6rem + 7vw, 8.25rem);
+}
+.aw-title .aw-gold {
+  background: linear-gradient(180deg, #fff3c8 0%, #e8c870 38%, #b48a3c 70%, #7a5a22 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0,0,0,0.6));
+}
+
+/* ═══════ Carte con cornice ═══════ */
+.aw-card { container-type: inline-size; perspective: 1000px; }
+.aw-card-inner {
+  border-radius: 4.5%;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s;
+  box-shadow: 0 40px 60px -30px rgba(0,0,0,0.9), 0 0 50px -18px rgba(var(--glow), 0.55);
+}
+.aw-card:hover .aw-card-inner { box-shadow: 0 50px 80px -30px rgba(0,0,0,0.95), 0 0 70px -10px rgba(var(--glow), 0.7); }
+.aw-card.aw-tracking .aw-card-inner { transition: transform 0.08s linear, box-shadow 0.35s; }
+.aw-card-name { font-size: 5.3cqw; text-shadow: 0 1px 3px #000; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aw-card-meta { font-size: 4.4cqw; letter-spacing: 0.14em; text-shadow: 0 1px 3px #000; }
+.aw-card-art { transform: scale(1.06) translate(calc(var(--px, 0) * -1.6%), calc(var(--py, 0) * -1.6%)); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+
+.aw-holo { opacity: var(--holo, 0.1); transition: opacity 0.4s; }
+.aw-holo-legend {
+  background:
+    linear-gradient(115deg, transparent 18%, rgba(255,214,120,0.0) 28%, rgba(255,110,190,0.42) 40%,
+      rgba(110,210,255,0.42) 50%, rgba(170,255,170,0.32) 58%, rgba(255,236,160,0.5) 64%, transparent 76%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 6px);
+  background-size: 260% 260%, 100% 100%;
+  background-position: var(--mx, 50%) var(--my, 50%), 0 0;
+  mix-blend-mode: color-dodge;
+}
+.aw-holo-epic {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.32), transparent 48%);
+  mix-blend-mode: soft-light;
+}
+.aw-card:hover .aw-holo, .aw-card.aw-tracking .aw-holo { opacity: 0.7; }
+
+/* fluttuazione lenta quando non si può inclinare (telefono senza giroscopio) */
+@keyframes aw-float {
+  0%, 100% { --rx: 4deg; --ry: -6deg; --mx: 30%; --my: 40%; }
+  50% { --rx: -3deg; --ry: 6deg; --mx: 70%; --my: 60%; }
+}
+@property --rx { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --ry { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+.aw-floating .aw-card { animation: aw-float 7s ease-in-out infinite; }
+.aw-floating .aw-card:nth-child(2n) { animation-delay: -2.3s; }
+.aw-floating .aw-card:nth-child(3n) { animation-delay: -4.1s; }
+.aw-floating .aw-holo { opacity: 0.45; }
+
+/* carosello del telefono */
+.aw-snap { scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.aw-snap::-webkit-scrollbar { display: none; }
+.aw-snap > * { scroll-snap-align: center; }
+
+/* emblemi dei tipi */
+.aw-emblem-btn { transition: transform 0.4s cubic-bezier(.2,.8,.2,1), filter 0.4s; }
+.aw-emblem-btn:hover, .aw-emblem-btn[aria-pressed='true'] { transform: translateY(-6px) scale(1.04); filter: drop-shadow(0 14px 24px rgba(201,168,76,0.35)); }
+.aw-emblem-btn[aria-pressed='false'] img { filter: grayscale(0.35) brightness(0.8); transition: filter 0.4s; }
+.aw-emblem-btn[aria-pressed='false']:hover img { filter: none; }
+
+/* linea dorata del percorso "Come si combatte" */
+.aw-path-h { clip-path: inset(0 calc(var(--draw, 0) * 100%) 0 0); }
+.aw-path-v { clip-path: inset(0 0 calc(var(--draw, 0) * 100%) 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-floating .aw-card { animation: none; }
+  .aw-card-inner, .aw-card-art { transition: none; }
+  .aw-btn::after { display: none; }
+}
+/* cavaliere della hero: sul computer più piccolo e ancorato in basso a destra, così si vede il castello */
+/* hero: zoom lentissimo avanti e indietro (40 s), fermo con "riduci movimento" */
+.aw-hero-drift { transform-origin: 60% 40%; animation: aw-hero-drift 40s ease-in-out infinite alternate; will-change: transform; }
+@keyframes aw-hero-drift { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .aw-hero-drift { animation: none; } }
+.aw-hero-knight { transform-origin: 86% 100%; }
+@media (min-width: 768px) { .aw-hero-knight { transform: scale(0.8); } }
+@media (min-width: 1600px) { .aw-hero-knight { transform: scale(0.74); } }

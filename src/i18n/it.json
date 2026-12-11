@@ -1,0 +1,1499 @@
+{
+  "common": {
+    "brand": "Armor & Weapons",
+    "loading": "Caricamento…",
+    "close": "Chiudi",
+    "back": "Indietro",
+    "continue": "Continua",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "coins": "monete",
+    "soon": "In arrivo",
+    "language": "Lingua",
+    "cards": "carte"
+  },
+  "seo": {
+    "home": {
+      "title": "Armor & Weapons — Gioco di carte strategico dark fantasy",
+      "description": "Schiera cinque Cavalieri, forgia un mazzo di 25 carte e conquista il campo di battaglia. Gioco di carte collezionabili dark fantasy medievale, gratis nel browser."
+    },
+    "default": {
+      "title": "Armor & Weapons",
+      "description": "Gioco di carte collezionabili dark fantasy medievale: Cavalieri, Armi, Scudi, Oggetti e Terreni."
+    },
+    "login": {
+      "title": "Accedi — Armor & Weapons"
+    },
+    "collection": {
+      "title": "Collezione — Armor & Weapons"
+    },
+    "deck": {
+      "title": "Deck Builder — Armor & Weapons"
+    },
+    "shop": {
+      "title": "Negozio — Armor & Weapons"
+    },
+    "lobby": {
+      "title": "Lobby — Armor & Weapons"
+    },
+    "leaderboard": {
+      "title": "Classifica — Armor & Weapons"
+    },
+    "profile": {
+      "title": "Profilo — Armor & Weapons"
+    },
+    "map": {
+      "title": "Mappa — Armor & Weapons"
+    },
+    "game": {
+      "title": "Battaglia — Armor & Weapons"
+    },
+    "kingdom": {
+      "title": "Mappa del regno — Armor & Weapons",
+      "description": "La guerra delle fazioni: i territori di Cavalieri e Non Morti e i premi settimanali."
+    },
+    "campaign": {
+      "title": "Mappa della campagna — Armor & Weapons",
+      "description": "Conquista il regno territorio dopo territorio: Stendardi, guarnigioni, fortezze e regole dei luoghi."
+    }
+  },
+  "types": {
+    "knight": {
+      "one": "Cavaliere",
+      "other": "Cavalieri"
+    },
+    "weapon": {
+      "one": "Arma",
+      "other": "Armi"
+    },
+    "shield": {
+      "one": "Scudo",
+      "other": "Scudi"
+    },
+    "item": {
+      "one": "Oggetto",
+      "other": "Oggetti"
+    },
+    "terrain": {
+      "one": "Terreno",
+      "other": "Terreni"
+    }
+  },
+  "rarity": {
+    "comune": "Comune",
+    "rara": "Rara",
+    "epica": "Epica",
+    "leggendaria": "Leggendaria"
+  },
+  "stats": {
+    "atk": "ATK",
+    "def": "DEF",
+    "pa": "PA",
+    "cu": "CU"
+  },
+  "nav": {
+    "home": "Home",
+    "modes": "Modalità",
+    "cards": "Carte",
+    "leaderboard": "Classifica",
+    "map": "Mappa",
+    "collection": "Collezione",
+    "deck": "Deck Builder",
+    "shop": "Negozio",
+    "lobby": "Lobby",
+    "login": "Accedi",
+    "signup": "Registrati",
+    "menu": "Apri il menu",
+    "closeMenu": "Chiudi il menu",
+    "notifications": "Notifiche",
+    "noNotifications": "Nessuna notifica. Il campo di battaglia tace… per ora.",
+    "giftPacks": "Pacchetti regalo",
+    "giftPacksBody": {
+      "one": "Hai {count} pacchetto regalo da aprire.",
+      "other": "Hai {count} pacchetti regalo da aprire."
+    },
+    "giftPacksCta": "Vai alla Lobby per aprirli",
+    "profileMenu": "Menu del profilo",
+    "profile": "Profilo e account",
+    "settings": "Impostazioni",
+    "logout": "Esci",
+    "coins": "{n} monete",
+    "guest": "Avventuriero",
+    "bannerChest": "Cassa di Stendardi",
+    "bannerChestBody": "La cassa del giorno è arrivata: dentro ci sono 3 Stendardi per la campagna.",
+    "bannerChestFull": "La cassa del giorno ti aspetta: hai già 10 Stendardi, spendine qualcuno per aprirla.",
+    "bannerChestCta": "Apri sulla mappa"
+  },
+  "footer": {
+    "tagline": "Il gioco di carte dark fantasy dove ogni battaglia si decide sul filo della lama. Forgia il tuo mazzo, sfida i campioni, scrivi il tuo nome nella classifica.",
+    "game": "Gioco",
+    "community": "Community",
+    "support": "Supporto",
+    "start": "Inizia a giocare",
+    "cards": "Carte",
+    "leaderboard": "Classifica",
+    "modes": "Modalità di gioco",
+    "faq": "FAQ",
+    "contact": "Contattaci",
+    "bug": "Segnala un bug",
+    "rights": "Tutti i diritti riservati.",
+    "terms": "Termini e condizioni",
+    "privacy": "Privacy",
+    "cookie": "Cookie"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Gioco di carte strategico · Dark fantasy",
+      "title1": "Armor",
+      "title2": "Weapons",
+      "tagline": "Cinque Cavalieri. Venticinque carte. Una sola battaglia per decidere chi resta in piedi.",
+      "cta": "Gioca ora",
+      "ctaNote": "Gratis · il primo forziere è tuo",
+      "secondary": "Scopri come si gioca",
+      "scroll": "Scorri",
+      "stats": {
+        "cards": "Carte",
+        "players": "Giocatori",
+        "strategies": "Strategie"
+      }
+    },
+    "how": {
+      "eyebrow": "Come si combatte",
+      "title": "Tre passi tra te e la gloria",
+      "lead": "Niente regolamenti infiniti: in pochi minuti sei al tavolo, con la lama in pugno.",
+      "steps": [
+        {
+          "title": "Scegli i Cavalieri",
+          "body": "Cinque campioni ti seguono in battaglia. Ognuno ha attacco, difesa e punti azione: scegli chi guida la carica e chi regge la linea."
+        },
+        {
+          "title": "Equipaggiali",
+          "body": "Armi, Scudi e Oggetti cambiano le sorti di ogni scontro. Spendi i punti azione con astuzia: un colpo ben piazzato vale più di dieci sprecati."
+        },
+        {
+          "title": "Conquista il campo",
+          "body": "Gioca un Terreno e piega il campo di battaglia al tuo volere. Abbatti i Cavalieri nemici prima che lo facciano loro."
+        }
+      ]
+    },
+    "types": {
+      "eyebrow": "L'arsenale",
+      "title": "Cinque tipi di carta, infinite strategie",
+      "lead": "Ogni mazzo è un equilibrio tra forza e astuzia. Conosci il tuo arsenale.",
+      "hint": "Tocca un emblema per scoprirlo",
+      "list": {
+        "knight": "Il cuore del tuo esercito. Cinque campioni, ognuno con attacco, difesa e punti azione propri: se cadono tutti, la battaglia è perduta.",
+        "weapon": "Lame, asce e mazze che aggiungono attacco al Cavaliere che le impugna. Le più letali costano più punti azione.",
+        "shield": "Egide e baluardi che alzano la difesa. Un buon scudo al momento giusto ribalta uno scontro già perso.",
+        "item": "Pozioni, veleni e reliquie dagli effetti imprevedibili: accecano, curano, rubano. È qui che si nasconde l'astuzia.",
+        "terrain": "Cambiano le regole dello scontro per alcuni turni: terremoti, nebbie, catene infernali. Sul campo ne regna uno solo alla volta."
+      }
+    },
+    "featured": {
+      "eyebrow": "Carte in evidenza",
+      "title": "Le carte che fanno tremare il tavolo",
+      "lead": "Solo Epiche e Leggendarie: le più rare del mazzo, quelle che i campioni custodiscono gelosamente.",
+      "tilt": "Muovi il cursore per inclinarle",
+      "tiltMobile": "Inclina il telefono per vederle brillare",
+      "enableMotion": "Attiva il movimento",
+      "all": "Vedi tutta la collezione"
+    },
+    "modes": {
+      "eyebrow": "Modalità di gioco",
+      "title": "Scegli la tua battaglia",
+      "lead": "Che tu voglia affinare la strategia o scalare la classifica, c'è sempre un avversario che ti aspetta.",
+      "ai": {
+        "title": "Sfida l'IA",
+        "body": "Tre livelli di difficoltà, dal recluta al veterano spietato. Il terreno perfetto per provare un mazzo nuovo.",
+        "tags": [
+          "Facile",
+          "Media",
+          "Difficile"
+        ]
+      },
+      "ranked": {
+        "title": "Arena classificata",
+        "body": "Ogni vittoria ti fa salire, ogni sconfitta brucia. Affronta altri giocatori e conquista il tuo posto tra i campioni.",
+        "tags": [
+          "Punteggio",
+          "Stagioni",
+          "Ricompense"
+        ]
+      },
+      "war": {
+        "title": "Guerra delle Fazioni",
+        "body": "Cavalieri contro Non Morti, territorio dopo territorio. Una mappa da conquistare insieme alla tua fazione, con premi ogni settimana.",
+        "tags": [
+          "Mappa",
+          "Territori",
+          "Premi settimanali"
+        ]
+      }
+    },
+    "lore": {
+      "eyebrow": "Il mondo",
+      "title": "Due fazioni. Un solo regno.",
+      "lead": "Il regno sanguina da secoli. Quando ti unisci alla battaglia scegli da che parte stare: la scelta ti seguirà in ogni scontro.",
+      "knights": {
+        "name": "I Cavalieri",
+        "body": "Nobili difensori del regno, paladini della luce e della giustizia. Combattono per ciò che resta delle mura e delle loro promesse.",
+        "bonus": "+1 DEF alle carte Cavaliere"
+      },
+      "undead": {
+        "name": "I Non Morti",
+        "body": "Signori delle tenebre, negromanti e guerrieri caduti tornati dall'oltretomba. Non conoscono la paura, perché hanno già conosciuto la morte.",
+        "bonus": "+1 ATK alle carte Cavaliere"
+      },
+      "vs": "contro",
+      "map": "Esplora la mappa del regno"
+    },
+    "platforms": {
+      "eyebrow": "Gioca ovunque",
+      "title": "La battaglia ti segue",
+      "lead": "Armor & Weapons gira direttamente nel browser, su computer e telefono.",
+      "list": [
+        {
+          "name": "PC e Mac",
+          "desc": "L'esperienza completa, col tavolo in 3D"
+        },
+        {
+          "name": "Telefono",
+          "desc": "iOS e Android (in arrivo)"
+        },
+        {
+          "name": "Browser",
+          "desc": "Nessun download: apri e combatti"
+        }
+      ]
+    },
+    "cta": {
+      "title": "Il tuo primo forziere ti aspetta",
+      "body": "Registrati e ricevi subito un mazzo completo di 30 carte. La prima battaglia comincia tra un minuto.",
+      "button": "Gioca ora — è gratis",
+      "logged": "Entra nella Lobby",
+      "already": "Hai già un account?",
+      "login": "Accedi"
+    }
+  },
+  "profile": {
+    "titleA": "Il tuo",
+    "titleB": "Profilo",
+    "player": "Giocatore",
+    "editName": "Modifica nome",
+    "saveName": "Salva nome",
+    "faction": "Fazione",
+    "gender": "Genere",
+    "female": "Femmina",
+    "male": "Maschio",
+    "plan": "Piano attivo",
+    "none": "Nessuno",
+    "level": "Livello",
+    "coins": "Monete",
+    "record": "Vittorie / Sconfitte",
+    "tiers": {
+      "tier-1": "Guerriero",
+      "tier-2": "Campione",
+      "tier-3": "Leggenda"
+    },
+    "factions": {
+      "cavalieri": "I Cavalieri",
+      "non_morti": "I Non Morti"
+    },
+    "settings": "Impostazioni",
+    "languageHint": "Vale per il sito e per il gioco.",
+    "logout": "Esci",
+    "delete": "Elimina account",
+    "deleteTitle": "Eliminare l'account?",
+    "deleteBodyA": "Questa azione è",
+    "deleteIrreversible": "irreversibile",
+    "deleteBodyB": ". Tutte le tue carte, i mazzi, i progressi e i dati verranno eliminati per sempre.",
+    "deleting": "Eliminazione…",
+    "deleteForever": "Elimina per sempre"
+  },
+  "login": {
+    "errCredentials": "Email o password non corretti.",
+    "errConfirm": "Devi prima confermare l’email: controlla la tua casella di posta.",
+    "errExists": "Esiste già un account con questa email: accedi.",
+    "errPassword": "La password deve avere almeno 6 caratteri.",
+    "errGoogle": "L’accesso con Google non è ancora attivo: usa email e password.",
+    "errRate": "Troppi tentativi: riprova tra qualche minuto.",
+    "errGeneric": "Errore durante il login. Riprova.",
+    "errConfig": "Supabase non configurato: controlla il file .env",
+    "signedUp": "Registrazione completata! Ti abbiamo inviato un’email: clicca il link per confermare l’account, poi accedi.",
+    "subtitle": "Accedi per iniziare la tua avventura",
+    "tabLogin": "Accedi",
+    "tabSignup": "Registrati",
+    "email": "Email",
+    "password": "Password",
+    "passwordNew": "Password (min. 6 caratteri)",
+    "wait": "Attendere…",
+    "submitLogin": "Accedi",
+    "submitSignup": "Crea account",
+    "or": "oppure",
+    "redirect": "Reindirizzamento…",
+    "google": "Accedi con Google",
+    "termsA": "Accedendo, accetti i nostri",
+    "terms": "Termini di Servizio",
+    "termsB": "e la",
+    "privacy": "Privacy Policy"
+  },
+  "create": {
+    "errShort": "Il nickname deve avere almeno 2 caratteri.",
+    "errLong": "Il nickname non può superare i 20 caratteri.",
+    "errFaction": "Scegli una fazione per proseguire.",
+    "errSave": "Errore durante il salvataggio. Riprova.",
+    "titleA": "Crea il tuo",
+    "titleB": "Personaggio",
+    "lead": "Scegli un nome, un genere e una fazione per entrare nell'arena.",
+    "nickname": "Nickname",
+    "nicknamePh": "Il tuo nome nell'arena…",
+    "nicknameHint": "Da 2 a 20 caratteri",
+    "gender": "Genere",
+    "faction": "Fazione",
+    "saving": "Creazione in corso…",
+    "submit": "Entra nell'Arena"
+  },
+  "plans": {
+    "perMonth": "/mese",
+    "features": {
+      "full": "Accesso completo al gioco",
+      "rare1": "1 pacchetto carte rare al mese",
+      "rare2": "2 pacchetti carte rare al mese",
+      "premium2": "2 pacchetti carte premium al mese",
+      "map": "Accesso alla mappa globale",
+      "mmStd": "Matchmaking standard",
+      "mmPrio": "Matchmaking prioritario",
+      "badge": "Stemma esclusivo",
+      "legend": "Stemma leggendario e avatar esclusivo",
+      "early": "Accesso anticipato alle nuove espansioni"
+    },
+    "titleA": "Scegli il tuo",
+    "titleB": "Piano",
+    "lead": "Scegli un abbonamento mensile e libera tutto il potenziale dell'arena.",
+    "popular": "Il più scelto",
+    "wait": "Attendi…",
+    "choose": "Scegli {name}",
+    "error": "Errore durante la scelta del piano. Riprova."
+  },
+  "lobby": {
+    "ranks": [
+      "Apprendista",
+      "Guerriero",
+      "Cavaliere d'Argento",
+      "Cavaliere d'Oro",
+      "Campione",
+      "Leggenda"
+    ],
+    "actions": {
+      "collection": [
+        "Collezione",
+        "Sfoglia le tue carte"
+      ],
+      "deck": [
+        "Deck Builder",
+        "Costruisci un mazzo"
+      ],
+      "shop": [
+        "Negozio",
+        "Compra pacchetti"
+      ],
+      "leaderboard": [
+        "Classifica",
+        "La classifica mondiale"
+      ],
+      "profile": [
+        "Profilo",
+        "Impostazioni"
+      ]
+    },
+    "tier": "Livello di abbonamento {n}",
+    "rankLine": "{rank} — Livello {level}",
+    "wins": "Vittorie",
+    "losses": "Sconfitte",
+    "winRate": "% vittorie",
+    "coins": "Monete",
+    "pendingTitle": "Pacchetti da riscattare",
+    "packPremium": "Pacchetto Premium",
+    "packStandard": "Pacchetto Standard",
+    "tapToOpen": "Tocca per aprirlo",
+    "playAi": "Gioca contro il Computer",
+    "playPvp": "Gioca contro altri giocatori",
+    "soon": "Presto disponibile",
+    "pvpSoon": "Il PvP online arriverà presto",
+    "firstTitle": "Il tuo mazzo è pronto",
+    "firstBody": "Hai le prime carte in mano. Mettile alla prova nella tua prima battaglia.",
+    "firstCta": "Combatti la prima battaglia"
+  },
+  "notFound": {
+    "body": "Questa zona della mappa non è ancora stata esplorata.",
+    "home": "Torna alla Home"
+  },
+  "board": {
+    "titleA": "Classifica",
+    "titleB": "Globale",
+    "loading": "Caricamento classifica…",
+    "empty": "Nessun giocatore in classifica.",
+    "player": "Giocatore",
+    "elo": "Elo",
+    "wins": "Vittorie",
+    "level": "Livello",
+    "anon": "Anonimo",
+    "you": "(Tu)",
+    "lv": "Lv. {n}"
+  },
+  "run": {
+    "nodes": {
+      "battle": "Battaglia",
+      "elite": "Élite",
+      "event": "Evento",
+      "shop": "Mercante",
+      "forge": "Forgia",
+      "camp": "Accampamento",
+      "boss": "Boss"
+    },
+    "enemies": {
+      "battle": [
+        "Predoni del Passo",
+        "Banda dei Corvi",
+        "Mercenari Rinnegati",
+        "Guardia Corrotta",
+        "Cultisti del Vuoto",
+        "Razziatori delle Ceneri"
+      ],
+      "elite": [
+        "Campioni della Fossa",
+        "Cavalieri del Teschio",
+        "L'Ordine Spezzato",
+        "Guardiani del Sigillo"
+      ],
+      "boss": [
+        "Il Signore delle Macerie",
+        "La Regina Spettrale",
+        "Il Re Nero"
+      ]
+    },
+    "log": {
+      "start": "Inizio della run",
+      "actEnemy": "Atto {act}: {name}",
+      "fallen": "Caduti: {names}",
+      "lostBoss": "Sconfitta contro il boss: la run è finita.",
+      "lostEnemy": "Sconfitta contro il nemico: la run è finita.",
+      "won": "Hai sconfitto l'ultimo boss: run vinta!",
+      "victory": "Vittoria! +{gold} oro",
+      "newCard": "Nuova carta: {name}",
+      "newAct": "Inizia l'atto {act}",
+      "event": "{title}: {msg}",
+      "bought": "Comprata: {name}",
+      "removed": "Rimossa: {name}",
+      "healed": "Cure al mercante: {name} (DEF {def})",
+      "forged": "Forgia: {name}",
+      "rest": "Riposo: i Cavalieri recuperano le forze",
+      "trained": "Addestramento: {name} ATK {atk}"
+    },
+    "events": {
+      "altare": {
+        "title": "Altare di sangue",
+        "text": "Un altare annerito pulsa di energia. Chiede un tributo di sangue in cambio di potere.",
+        "o": [
+          [
+            "Offri sangue",
+            "Il Cavaliere più in salute perde 3 DEF. Ottieni una carta rara o migliore."
+          ],
+          [
+            "Vai oltre",
+            "Non succede nulla."
+          ]
+        ],
+        "m": {
+          "gain": "{name} −3 DEF, ottieni {card}",
+          "none": "Nulla di fatto"
+        }
+      },
+      "viandante": {
+        "title": "Viandante ferito",
+        "text": "Un viandante ferito siede ai bordi della strada, stringendo una sacca.",
+        "o": [
+          [
+            "Aiutalo (25 oro)",
+            "Ti ringrazia con una carta."
+          ],
+          [
+            "Derubalo",
+            "+30 oro, ma il tuo primo Cavaliere perde 2 DEF nella colluttazione."
+          ],
+          [
+            "Ignoralo",
+            "Prosegui."
+          ]
+        ],
+        "m": {
+          "gain": "ottieni {card}",
+          "rob": "+30 oro, {name} −2 DEF",
+          "none": "Prosegui"
+        }
+      },
+      "fonte": {
+        "title": "Fonte sacra",
+        "text": "Acqua limpida sgorga da una roccia incisa di rune.",
+        "o": [
+          [
+            "Bevi",
+            "Tutti i Cavalieri recuperano 3 DEF."
+          ],
+          [
+            "Riempi una fiala",
+            "Ottieni una Ampolla di Cura."
+          ]
+        ],
+        "m": {
+          "drink": "Cavalieri +3 DEF",
+          "vial": "ottieni {card}"
+        }
+      },
+      "forziere": {
+        "title": "Forziere sigillato",
+        "text": "Un forziere di ferro, chiuso da un sigillo antico. Potrebbe essere una trappola.",
+        "o": [
+          [
+            "Forzalo",
+            "Metà delle volte: +60 oro. Altrimenti il Cavaliere più in salute perde 4 DEF."
+          ],
+          [
+            "Lascialo",
+            "Meglio non rischiare."
+          ]
+        ],
+        "m": {
+          "gold": "+60 oro",
+          "trap": "trappola! {name} −4 DEF",
+          "none": "Lasciato"
+        }
+      },
+      "armaiolo": {
+        "title": "Armaiolo errante",
+        "text": "Un vecchio armaiolo offre i suoi servigi, gratis, a chi combatte le tenebre.",
+        "o": [
+          [
+            "Accetta",
+            "Migliora una carta a caso della Rastrelliera."
+          ],
+          [
+            "Rifiuta",
+            "Prosegui."
+          ]
+        ],
+        "m": {
+          "nothing": "nessuna carta da migliorare",
+          "up": "migliorata {card}",
+          "none": "Prosegui"
+        }
+      },
+      "tomba": {
+        "title": "Tomba antica",
+        "text": "La tomba di un re dimenticato. Il suo tesoro è protetto da una maledizione.",
+        "o": [
+          [
+            "Profana",
+            "Ottieni una carta epica o migliore, ma tutti i Cavalieri perdono 2 DEF."
+          ],
+          [
+            "Rendi omaggio",
+            "Prosegui in silenzio."
+          ]
+        ],
+        "m": {
+          "gain": "ottieni {card}, Cavalieri −2 DEF",
+          "none": "Prosegui"
+        }
+      }
+    }
+  },
+  "map": {
+    "reasons": {
+      "no-gold": "Oro insufficiente.",
+      "rack-full": "Rastrelliera piena (massimo {max} carte).",
+      "rack-too-small": "La Rastrelliera non può scendere sotto {min} carte.",
+      "already-removed": "Hai già rimosso una carta in questa visita.",
+      "full-health": "Questo Cavaliere è già al massimo.",
+      "cannot-upgrade": "Questa carta non si può migliorare.",
+      "not-allowed": "Non puoi scegliere questa opzione.",
+      "unreachable": "Nodo non raggiungibile.",
+      "knights-count": "Servono esattamente {knights} Cavalieri.",
+      "cards-count": "Servono esattamente {cards} carte."
+    },
+    "notPossible": "Azione non possibile ({reason}).",
+    "fallen": "Caduto",
+    "randomDeck": "Mazzo casuale",
+    "newRun": "Nuova run",
+    "intro": "Porti con te {knights} (sono le tue vite) e {cards} del tuo mazzo. Attraversa 3 atti fino al boss finale: i danni dei Cavalieri restano tra una battaglia e l'altra, e un Cavaliere caduto è una vita persa. Gli avversari hanno sempre 5 Cavalieri.",
+    "nKnights": "{n} Cavalieri",
+    "nCards": "{n} carte",
+    "pickDeck": "1. Scegli un mazzo salvato",
+    "loadingDecks": "Caricamento mazzi…",
+    "noDecks": "Nessun mazzo con 5 Cavalieri: crealo nel Deck Builder, oppure parti con un mazzo casuale.",
+    "deckBtn": "{name} ({n} carte)",
+    "startRandom": "Parti con un mazzo casuale",
+    "knights": "Cavalieri",
+    "pickCards": "2. Scegli {n} carte — {picked}/{n}",
+    "tooFew": "Questo mazzo ha solo {have} carte: ne servono {need}.",
+    "auto": "Scelta automatica",
+    "clear": "Deseleziona tutto",
+    "start": "Inizia la run",
+    "battleBody": "L'avversario schiera 5 Cavalieri e una Rastrelliera di {enemy} carte. Tu combatti con {knights} Cavalieri e {cards} carte. Chi inizia si decide a moneta.",
+    "fight": "Combatti sul tavolo",
+    "rewardTitle": "Vittoria! Scegli una carta",
+    "rewardBody": "+{gold} oro. Scegli 1 carta da aggiungere alla Rastrelliera della run.",
+    "skip": "Salta",
+    "sold": "Venduta",
+    "gold": "{n} oro",
+    "removeCard": "Rimuovi una carta ({n} oro)",
+    "healKnight": "Cura un Cavaliere: +{amount} DEF ({n} oro)",
+    "leaveShop": "Lascia il mercante",
+    "healAction": "cura",
+    "forgeBody": "Migliora una carta: armi e scudi +1 al bonus (massimo {n} volte), oggetti −1 CU.",
+    "bonus": "bonus +{n}",
+    "leaveForge": "Lascia la forgia",
+    "rest": "Riposa: ogni Cavaliere recupera metà della DEF base",
+    "train": "Addestra: un Cavaliere +1 ATK per sempre",
+    "trainAction": "addestra",
+    "runWon": "Run vinta!",
+    "runOver": "Run finita",
+    "wonBody": "Hai sconfitto i tre boss.",
+    "lostBody": "Sei caduto nell'atto {act}.",
+    "stats": "Battaglie vinte: {battles} (élite {elites}, boss {bosses}). Carte ottenute: {cards}. Cavalieri caduti: {lost}.",
+    "toCollection": "Le carte ottenute sono state aggiunte alla tua collezione.",
+    "notToCollection": "Le carte ottenute restano nella run e non entrano nella collezione.",
+    "confirmAbandon": "Abbandonare la run? I progressi andranno persi.",
+    "act": "Atto {act} di {n}",
+    "rack": "Rastrelliera: {n} carte",
+    "lives": "Vite: {alive}/{n}",
+    "deck": "Mazzo: {name}",
+    "hideCards": "Nascondi carte",
+    "showCards": "Vedi carte",
+    "abandon": "Abbandona",
+    "log": "Diario",
+    "rackTitle": "Rastrelliera della run",
+    "mapTitle": "Mappa — atto {act}",
+    "pickNode": "Scegli il prossimo nodo (illuminato)."
+  },
+  "filter": {
+    "title": "Filtri",
+    "type": "Tipo",
+    "rarity": "Rarità",
+    "clear": "Rimuovi filtri"
+  },
+  "collection": {
+    "new": "Nuova",
+    "owned": "Possedute:",
+    "titleA": "La tua",
+    "titleB": "Collezione",
+    "lead": "Esplora tutte le carte. Clicca per ingrandirle.",
+    "progress": "Progresso",
+    "total": "Totale",
+    "search": "Cerca carta…",
+    "empty": "Nessuna carta trovata.",
+    "markAllSeen": {
+      "one": "Segna come vista (1)",
+      "other": "Segna tutte come viste ({count})"
+    }
+  },
+  "deck": {
+    "howMany": "Quante copie vuoi schierare?",
+    "confirmQty": "Conferma — Schiera ×{n}",
+    "removeName": "Rimuovi {name} dal mazzo",
+    "card": "carta",
+    "removeTitle": "Rimuovi dal mazzo",
+    "errRandom": "Carte insufficienti! Servono almeno {k} cavalieri e {c} equipaggiamenti.",
+    "errPartial": "Generazione incompleta: {k} cavalieri, {c} carte.",
+    "errNoFill": "Nessuna carta disponibile per completare il mazzo.",
+    "errFill": "Carte insufficienti: mazzo a {k}/{kn} cavalieri e {c}/{cn} carte.",
+    "unnamed": "Mazzo senza nome",
+    "errMax": "Massimo {n} mazzi salvati! Elimina un mazzo per salvarne uno nuovo.",
+    "random": "Genera mazzo casuale",
+    "full": "Il mazzo è già completo",
+    "fillHint": "Tiene le carte che hai scelto e completa il resto a caso ({k} cavalieri + {c} carte)",
+    "fill": "Riempi automatico",
+    "pickKnights": "Seleziona Cavalieri",
+    "customize": "Personalizza mazzo",
+    "search": "Cerca carta…",
+    "yourDeck": "Il tuo mazzo",
+    "namePh": "Nome del mazzo…",
+    "knightsCount": "{n}/{max} cavalieri",
+    "equipment": "Equipaggiamento:",
+    "total": "Totale: {n}/{max}",
+    "ready": "✓ Pronto!",
+    "removeHint": "Clicca × (o tasto destro su una carta) per toglierla dal mazzo",
+    "selectedKnights": "Cavalieri selezionati:",
+    "emptyHint": "Clicca sulle carte a sinistra per aggiungerle.",
+    "saving": "Salvataggio…",
+    "save": "Salva mazzo ({n}/{max})",
+    "play": "Inizia partita",
+    "clear": "Svuota mazzo",
+    "saved": "Mazzi salvati ({n}/{max})",
+    "deckLine": "{k} cavalieri · {c} carte",
+    "delete": "Elimina mazzo"
+  },
+  "shop": {
+    "std": {
+      "knight": [
+        "Pacchetto Cavalieri",
+        "5 carte Cavaliere"
+      ],
+      "item": [
+        "Pacchetto Oggetti",
+        "5 carte Oggetto"
+      ],
+      "shield": [
+        "Pacchetto Scudi",
+        "5 carte Scudo"
+      ],
+      "terrain": [
+        "Pacchetto Terreni",
+        "5 carte Terreno"
+      ],
+      "weapon": [
+        "Pacchetto Armi",
+        "5 carte Arma"
+      ]
+    },
+    "prm": {
+      "knight": [
+        "Cavalieri Premium",
+        "Signori della guerra nati nell'oscurità. Cinque cavalieri d'alto lignaggio. Nessun comune, solo predatori."
+      ],
+      "item": [
+        "Oggetti Premium",
+        "Reliquie rubate ai caduti. Cinque oggetti di potere oscuro. Solo il raro e il leggendario."
+      ],
+      "shield": [
+        "Scudi Premium",
+        "Barriere forgiate nell'acciaio maledetto. Cinque scudi implacabili. Il comune non ha accesso."
+      ],
+      "terrain": [
+        "Terreni Premium",
+        "Campi di battaglia dove gli dei sono caduti. Cinque terreni di alta rarità. Il destino qui non è casuale."
+      ],
+      "weapon": [
+        "Armi Premium",
+        "Forgiate nel fuoco oscuro. Cinque armi leggendarie o rare garantite. Nessuna banalità."
+      ],
+      "mix": [
+        "Premium Mix",
+        "Il bottino dei Re Caduti. Cinque carte assortite di altissimo rango. Solo per veri conquistatori."
+      ]
+    },
+    "coins": {
+      "coins-1": "Sacco di Monete",
+      "coins-2": "Forziere di Monete",
+      "coins-3": "Tesoro Reale",
+      "coins-4": "Tributo dell'Imperatore"
+    },
+    "bought": "✓ Acquistato!",
+    "discount": "Sconto {n}",
+    "title": "Negozio",
+    "rowStd": "Pacchetti Standard",
+    "rowPrm": "Pacchetti Premium",
+    "rowMix": "Premium Mix e monete",
+    "lead": "Pacchetti di carte in monete di gioco. Ogni pacchetto mostra contenuto e probabilità reali per rarità.",
+    "contents": "{n} carte · {type}",
+    "contentsMix": "{n} carte di tutti i tipi",
+    "dealTitle": "Offerta del giorno",
+    "dealEnds": "Cambia tra {time}",
+    "featured": "In evidenza",
+    "buy": "Acquista",
+    "confirmTitle": "Conferma l'acquisto",
+    "confirm": "Acquista e apri",
+    "odds": "Probabilità per carta",
+    "price": "Prezzo",
+    "balance": "Il tuo saldo",
+    "after": "Saldo dopo l'acquisto",
+    "missing": "Ti mancano {n} monete.",
+    "noRefund": "Il pacchetto si apre subito dopo l'acquisto. Solo monete di gioco, nessun pagamento reale.",
+    "error": "Acquisto non riuscito: le monete non sono state scalate. Riprova.",
+    "stdSub": "100 monete · tutte le rarità",
+    "prmSub": "400 monete · niente comuni",
+    "rowCoins": "Monete",
+    "coinsSub": "Gli acquisti con denaro reale non sono attivi in questa versione.",
+    "soon": "presto",
+    "realSoon": "Pagamenti reali non attivi"
+  },
+  "chest": {
+    "open": "Apri il forziere",
+    "tap": "Tocca il forziere per aprirlo",
+    "sub": "Forziere iniziale — {n} carte: un mazzo pronto da giocare",
+    "contents": "Il contenuto del forziere",
+    "added": "{total} carte aggiunte alla collezione: {k} Cavalieri + {c} carte, già un mazzo completo.",
+    "already": "Il forziere iniziale era già stato aperto.",
+    "continue": "Continua →"
+  },
+  "pack": {
+    "drag": "← Trascina per rivelare →",
+    "premium": "Pacchetto Premium",
+    "standard": "Pacchetto Standard",
+    "five": "5 carte",
+    "seal": "Tocca per spezzare il sigillo",
+    "got": "Carte ottenute!",
+    "saving": "Salvataggio…",
+    "claim": "✦ Riscatta e chiudi",
+    "cancel": "Annulla",
+    "skip": "Salta ›",
+    "flip": "Gira la carta"
+  },
+  "game": {
+    "reasons": {
+      "not-your-turn": "Non è il tuo turno.",
+      "no-pa": "Punti Azione (PA) insufficienti per questa carta.",
+      "no-def-boost": "La difesa del tuo Cavaliere è bloccata: non puoi aumentarla.",
+      "no-enemy-knight": "Non c'è un Cavaliere nemico da colpire.",
+      "no-knight": "Non hai un Cavaliere in campo.",
+      "already-attacked": "Hai già attaccato in questo turno.",
+      "blocked": "Il tuo Cavaliere è accecato o bloccato: non può attaccare.",
+      "empty-slot": "Nessuna carta in questo spazio.",
+      "game-over": "La partita è finita.",
+      "bound": "Il tuo mazzo è avvinghiato dalle catene: niente Rifornimento in questo turno.",
+      "frozen": "Il Ghiaccio Perenne congela i mazzi: nessuno può Rifornire.",
+      "no-draw": "Il Sacrificio ti impedisce di pescare.",
+      "no-shield": "Spezzaossa: in questo turno non puoi usare Scudi.",
+      "slot-locked": "Questo slot è bloccato dalla Trappola del Ragno.",
+      "no-enemy-cards": "Il nemico non ha carte negli slot da rubare."
+    },
+    "notPossible": "Mossa non possibile ({reason}).",
+    "log": {
+      "coin": "Moneta: inizia {name}",
+      "knight": "{name} schiera {card}",
+      "equip": "{name} gioca {card}",
+      "discard": "{name} distrugge una carta",
+      "terrain": "Terreno: {card}",
+      "terrainGone": "Il terreno svanisce",
+      "attack": "{name} attacca: {dmg} danni",
+      "felled": " — Cavaliere abbattuto!",
+      "turn": "Tocca a {name}",
+      "wins": "{name} vince",
+      "draw": "Pareggio",
+      "fell": "{k} cade!"
+    },
+    "you": "Tu",
+    "challenger": "Sfidante",
+    "aiNames": [
+      "Il Cavaliere Senza Volto",
+      "La Lama Grigia",
+      "Il Signore delle Ceneri",
+      "La Sentinella Muta"
+    ],
+    "diff": {
+      "facile": [
+        "Facile",
+        "Sbaglia spesso, gioca carte a caso e a volte non attacca."
+      ],
+      "medio": [
+        "Medio",
+        "Gioca in modo diretto: pesca, equipaggia e attacca."
+      ],
+      "difficile": [
+        "Difficile",
+        "Valuta ogni carta, tiene quelle utili e usa terreni e oggetti al momento giusto. Mazzo più forte."
+      ]
+    },
+    "kindAi": "IA",
+    "kindOnline": "online",
+    "kindYou": "tu",
+    "knightsTitle": "Cavalieri: in campo, in riserva, caduti",
+    "over": "Partita finita",
+    "falling": "Un Cavaliere cade…",
+    "yourTurn": "Il tuo turno",
+    "theirTurn": "Turno di {name}…",
+    "attackTitle": "Attacca il Cavaliere nemico",
+    "blocked": "BLOCCATO",
+    "done": "FATTO",
+    "attack": "ATTACCA",
+    "endTurn": "Fine turno",
+    "controls": "Clic o trascina in su: gioca · Tasto destro: distruggi · Mouse sopra: ingrandisci",
+    "thinking": "L'avversario sta pensando…",
+    "youStart": "Inizi tu",
+    "theyStart": "Inizia {name}",
+    "gold": "+{n} oro · ",
+    "win": "VITTORIA",
+    "loss": "SCONFITTA",
+    "drawBig": "PAREGGIO",
+    "versus": "{a} contro {b} · {n} mosse",
+    "aiLabel": "IA {name}:",
+    "loginToSave": "(accedi per salvare oro ed ELO)",
+    "rematch": "Rivincita",
+    "changeDeck": "Cambia mazzo",
+    "exit": "Esci",
+    "ifLose": "se perdi {n} ELO",
+    "sitDown": "Siediti al tavolo",
+    "intro": "Una partita contro un avversario: mazzi da {total} carte ({k} Cavalieri + {c}) per parte. Chi inizia lo decide la moneta. Vince chi abbatte tutti i Cavalieri dell'altro.",
+    "difficulty": "Difficoltà dell'avversario",
+    "rewardIfWin": "· ricompensa se vinci",
+    "loadingDecks": "Caricamento dei mazzi…",
+    "playWith": "Gioca con «{name}»",
+    "selected": " · selezionato",
+    "playRandom": "Gioca con un mazzo casuale",
+    "noDecks": "Nessun mazzo completo ({k} Cavalieri + {c} carte = {total}) salvato nel Deck Builder.",
+    "abandonAi": "Abbandonare la partita? Conta come sconfitta ({n} ELO).",
+    "abandonQ": "Abbandonare la partita?",
+    "abandon": "Abbandona",
+    "busyDeck": "Partita in corso: finiscila o abbandonala per usare il nuovo mazzo",
+    "loadAssets": "Si caricano carte e suoni…",
+    "loadCandles": "Si accendono le candele…",
+    "loadShuffle": "Si mescolano le carte…",
+    "loadTable": "Si prepara il tavolo…",
+    "tips": [
+      "I Punti Azione del Cavaliere non si ricaricano: spendili con giudizio.",
+      "Un Terreno pescato si attiva subito, e lo slot si riempie di nuovo.",
+      "Vince chi abbatte tutti e 5 i Cavalieri dell'avversario.",
+      "Le armi alzano l'ATK, gli scudi la DEF: equipaggiarle costa PA.",
+      "Una sola pescata per turno: riempi i 3 slot della Rastrelliera.",
+      "Scegli la difficoltà: l'IA Difficile gioca meglio, ma paga il doppio.",
+      "Chi inizia lo decide la moneta.",
+      "Un mazzo ha 30 carte: 5 Cavalieri e 25 di equipaggiamento."
+    ],
+    "pileKnights": "Cavalieri",
+    "pileRack": "Rastrelliera",
+    "buffs": {
+      "sabbia": "Accecato",
+      "noAttack": "Niente attacco",
+      "veleno": "Veleno",
+      "lacrima": "Lacrima",
+      "noDefBoost": "DEF bloccata",
+      "noDraw": "Niente pesca",
+      "riflesso": "Riflesso",
+      "tetano": "Tetano",
+      "tossina": "Tossina",
+      "balsamo": "Balsamo",
+      "terrore": "Terrore",
+      "polvere": "Polvere",
+      "cenere": "Cenere",
+      "noShield": "Niente scudi",
+      "avvinghia": "Avvinghiato",
+      "fumo": "Fumo",
+      "chiodi": "Chiodi",
+      "berserk": "Berserk",
+      "sete": "Sete",
+      "esecuzione": "Esecuzione",
+      "mietitura": "Mietitura",
+      "furia": "Furia ×2",
+      "saldo": "Saldo",
+      "assorbe": "Assorbe",
+      "smorza": "Smorza",
+      "spine": "Spine",
+      "scaglie": "Scaglie",
+      "fiala": "Nebbia",
+      "essenza": "Essenza",
+      "sottraiLock": "Niente attacco"
+    },
+    "logYou": {
+      "coin": "Moneta: inizi tu",
+      "knight": "Schieri {card}",
+      "equip": "Giochi {card}",
+      "discard": "Distruggi una carta",
+      "attack": "Attacchi: {dmg} danni",
+      "turn": "Tocca a te",
+      "wins": "Hai vinto"
+    },
+    "coinEgg": {
+      "title": "Il tesoriere si è svegliato",
+      "body": "Cento tintinnii hanno svegliato il tesoriere del re. Ti lancia una moneta perché tu la smetta."
+    },
+    "hud": {
+      "turn": "Di turno",
+      "noKnight": "Nessun Cavaliere in campo"
+    },
+    "fx": {
+      "firstDef": "{k} entra con +{n} DEF",
+      "pact": "Patto: {k} paga 1 PA con {n} DEF",
+      "smoked": "Fumo Tossico: {k} rifornisce un solo slot",
+      "scourge": "Flagello: {k} perde {n} PA",
+      "bonebreak": "Spezzaossa: {k} non può usare Scudi nel prossimo turno",
+      "rage": "Furia: {k} sopravvive e guadagna +{n} ATK",
+      "drink": "Sete: {k} si cura di {n} DEF",
+      "mirror": "{card}: {k} subisce {n} danni di ritorno",
+      "prick": "Spine: {k} subisce {n} danni",
+      "harvest": "Mietitura: {k} ottiene +{n} PA",
+      "devastate": "Devastazione: {tc} va in pezzi",
+      "miss": "Mancato! Il colpo di {card} fende il vuoto",
+      "sink": "Sabbie Mobili: {k} perde {n} DEF",
+      "shadow": "Ombra: {k} si ricompone a 1 DEF",
+      "revive": "Essenza della Tomba: {k} si rialza con {n} DEF",
+      "legacy": "Eredità: il prossimo Cavaliere entrerà con +{n} DEF",
+      "martyr": "Martirio: {k} perde {n} DEF",
+      "end_terrore": "Il Terrore svanisce: {k} recupera {n} ATK",
+      "end_polvere": "La Polvere Oscura si dirada: {k} recupera {n} ATK",
+      "end_cenere": "La Cenere si posa: {k} recupera {n} ATK",
+      "end_berserk": "La furia del Veleno svanisce: {k} perde {n} ATK",
+      "tick_tetano": "Tetano: {k} perde {n} DEF ({turns} turni rimasti)",
+      "tick_tossina": "Tossina del Drago: {k} perde {n} DEF ({turns} turni rimasti)",
+      "tick_balsamo": "Balsamo Infernale: {k} recupera {n} DEF ({turns} turni rimasti)",
+      "plague": "Piaga: {k} perde {n} DEF",
+      "discipline": "Disciplina: {k} recupera {n} PA",
+      "bruma": "Bruma Guaritrice: {k} recupera {n} PA",
+      "avalanche": "{card}: {k} subisce {n} danni",
+      "spring": "{card}: {k} recupera {n} DEF",
+      "terror": "Terrore: {k} ha −{n} ATK per {turns} turni",
+      "ancient": "Sangue antico: +{n} ATK per i Cavalieri caduti",
+      "crown": "Corona: {k} guadagna +{n} ATK in più",
+      "briars": "Prigione di Spine: {k} perde {n} DEF",
+      "tetanus": "{card}: {k} perderà {n} DEF nei prossimi {turns} turni",
+      "spikes": "{card}: il prossimo Scudo di {k} darà {n} DEF in meno",
+      "execution": "{card}: +{n} danni contro un nemico con 4 DEF o meno",
+      "thirst": "{card}: il prossimo colpo a segno cura {n} DEF",
+      "weight": "{card}: {k} si piega e perde {n} DEF",
+      "bind": "{card}: {k} non potrà Rifornire nel prossimo turno",
+      "reap": "{card}: se {k} uccide in questo turno, +{n} PA",
+      "smash": "{card}: {k} perde {n} DEF data dagli Scudi",
+      "void": "{card}: il terreno {terrain} è annullato",
+      "stun": "{card}: {k} è stordito e perde {n} PA",
+      "purify": "{card}: {n} maledizioni bruciate",
+      "nailed": "Chiodi: lo Scudo di {k} dà {n} DEF in meno",
+      "trench": "{card}: +{n} DEF in trincea",
+      "steady": "{card}: il prossimo colpo a {k} sarà ridotto di {n}",
+      "scales": "{card}: le scaglie respingeranno il prossimo Oggetto nemico",
+      "dampen": "{card}: per {turns} turni nessun colpo toglie più di {n} DEF",
+      "thorns": "{card}: per {turns} turni chi attacca {k} subisce {n} danni",
+      "absorb": "{card}: il prossimo colpo a {k} sarà dimezzato",
+      "cursed": "{card}: {k} perde {n} ATK",
+      "heir": "{card}: se {k} cade, il prossimo entra con +{n} DEF",
+      "warded": "Scaglie: {card} è respinto",
+      "immune": "Silente: {k} ignora {card}",
+      "heal": "{card}: {k} recupera {n} DEF",
+      "pa": "{card}: {k} ottiene +{n} PA",
+      "blind": "{card}: {k} non potrà attaccare nel prossimo turno",
+      "disarm": "{card}: {k} perde {n} ATK delle Armi",
+      "berserk": "{card}: {k} +{n} ATK e −{m} DEF per {turns} turni",
+      "bleed": "{card}: {k} perde {n} DEF e non può curarsi per {turns} turni",
+      "draw": "{card}: peschi {n} carta",
+      "sacrifice": "{card}: {k} brucia di fuoco nero (15/15, PA 0)",
+      "wipe": "{card}: {n} carte nemiche spazzate via",
+      "mist": "{card}: il prossimo attacco contro {k} può mancare",
+      "weaken": "{card}: {k} ha −{n} ATK per {turns} turni",
+      "grave": "{card}: se {k} cade nel prossimo turno, torna con {n} DEF",
+      "balm": "{card}: {k} +{n} DEF e +1 DEF per {turns} turni",
+      "nectar": "{card}: {k} +{n} PA e +{m} DEF",
+      "ash": "{card}: {k} perde {n} ATK per {turns} turni",
+      "hook": "{card}: strappati {n} ATK a {k}",
+      "toxin": "{card}: {k} perderà {n} DEF per {turns} turni",
+      "swap": "{card}: {k} ora ha ATK {n} e DEF {m}",
+      "fury": "{card}: {k} può attaccare due volte",
+      "dice1": "Dado del Destino: {roll}! {k} perde {n} DEF",
+      "dice2": "Dado del Destino: {roll}! Peschi {n} carta",
+      "dice4": "Dado del Destino: {roll}! {k} +{n} ATK",
+      "dice6": "Dado del Destino: {roll}! {k} +{n} PA",
+      "rite": "{card}: {k} versa {m} DEF e ottiene +{n} PA",
+      "steal": "{card}: rubata {tc}",
+      "drain": "{card}: {k} perde {n} PA",
+      "smoke": "{card}: il prossimo Rifornimento di {k} riempirà 1 solo slot"
+    }
+  },
+  "audio": {
+    "title": "IMPOSTAZIONI AUDIO",
+    "aria": "Impostazioni audio",
+    "master": "Generale",
+    "music": "Musica",
+    "sfx": "Effetti",
+    "detail": "Dettaglio effetti",
+    "cats": {
+      "cards": "Carte",
+      "combat": "Combattimento",
+      "ui": "Interfaccia"
+    },
+    "musicOn": "Musica di sottofondo",
+    "mute": "Silenzia tutto",
+    "settings": "Impostazioni",
+    "fastFx": "Animazioni rapide"
+  },
+  "kingdom": {
+    "title": "Mappa del regno",
+    "lead": "Cavalieri e Non Morti si contendono il regno, territorio dopo territorio. Ogni territorio dà un premio settimanale alla fazione che lo tiene.",
+    "mock": "Dati di prova",
+    "mockHint": "I territori sono generati in locale: con il multiplayer arriveranno dal server.",
+    "provisional": "Immagine provvisoria",
+    "loading": "Carico la mappa…",
+    "error": "Non riesco a caricare la mappa. Riprova tra poco.",
+    "select": "Seleziona un territorio sulla mappa o dall'elenco.",
+    "contested": "Terra contesa",
+    "contestedHint": "Di nessuno: la prima fazione che la conquista prende il premio.",
+    "owner": "Fazione",
+    "reward": "Premio settimanale",
+    "gold": "{n} monete",
+    "cards": {
+      "one": "{count} carta",
+      "other": "{count} carte"
+    },
+    "hex": "Esagono {q}, {r}",
+    "cells": "{n} esagoni",
+    "center": "Centra sulla mappa",
+    "balance": "Equilibrio delle fazioni",
+    "territories": {
+      "one": "{count} territorio",
+      "other": "{count} territori"
+    },
+    "perWeek": "{n} monete a settimana",
+    "week": "Settimana dal {date}",
+    "list": "Tutti i territori",
+    "zoomIn": "Avvicina",
+    "zoomOut": "Allontana",
+    "reset": "Vista intera",
+    "grid": "Griglia",
+    "coords": "Coordinate",
+    "help": "Trascina per spostarti · rotellina o due dita per lo zoom · clic per selezionare · frecce e + / − da tastiera",
+    "aria": "Mappa del regno con i territori delle fazioni",
+    "roledescription": "mappa interattiva"
+  },
+  "campaign": {
+    "title": "Campagna",
+    "loading": "Si srotola la mappa…",
+    "aria": "Mappa della campagna",
+    "close": "Chiudi",
+    "mapShort": "Mappa",
+    "backToMap": "Torna alla mappa",
+    "afterWinHint": "Sulla mappa vedrai cosa hai guadagnato.",
+    "afterLossHint": "Sulla mappa vedrai cosa resta della guarnigione.",
+    "inBattle": "Battaglia per {place}",
+    "bossShort": "Il primo Cavaliere nemico è un campione: +3 DEF e +2 ATK.",
+    "peek": "Torre di guardia: la prossima carta nemica è {card}",
+    "defender": {
+      "cavalieri": "Presidio di {place}",
+      "non_morti": "Orda di {place}"
+    },
+    "progress": "Territori: {n} su {total}",
+    "legendaryBadge": "Leggendaria {n}",
+    "selectHint": "Tocca un territorio sulla mappa per vederne guarnigione, regola e ricompensa.",
+    "recommended": "Consigliato: {place}",
+    "production": {
+      "one": "Un giorno di produzione: +{ferro} Ferro e +{oro} oro dai tuoi territori.",
+      "other": "{count} giorni di produzione: +{ferro} Ferro e +{oro} oro dai tuoi territori."
+    },
+    "fortBuilt": "{fort} costruita a {place}.",
+    "garrisonAria": "Guarnigione: {left} su {total}",
+    "tab": {
+      "info": "Territorio",
+      "diary": "Diario"
+    },
+    "legend": {
+      "yours": "I tuoi territori",
+      "attackable": "Attaccabili ora (confinano con i tuoi)",
+      "far": "Ancora lontani: prima conquista quelli vicini",
+      "garrison": "Guarnigione: una vittoria toglie un pallino"
+    },
+    "tip": {
+      "owned": "Tuo",
+      "attackable": {
+        "one": "Attaccabile · ancora {count} vittoria",
+        "other": "Attaccabile · ancora {count} vittorie"
+      },
+      "far": "Troppo lontano: non confina con i tuoi territori"
+    },
+    "res": {
+      "stendardi": "Stendardi",
+      "ferro": "Ferro",
+      "reliquie": "Reliquie",
+      "oro": "Oro",
+      "stendardiHint": "Servono per attaccare. Cassa giornaliera da 3 nelle notifiche, +1 per ogni vittoria nelle partite normali, massimo 10.",
+      "ferroHint": "Ogni giorno i tuoi territori producono Ferro: serve per le fortificazioni.",
+      "reliquieHint": "Solo da fortezze e capitali. In Collezione creano una carta a scelta.",
+      "oroHint": "Lo stesso oro del Negozio: arriva dalle conquiste e dalle fortezze."
+    },
+    "type": {
+      "village": "Villaggio",
+      "contested": "Terra contesa",
+      "fortress": "Fortezza",
+      "capital": "Capitale"
+    },
+    "rule": {
+      "none": "Nessuna regola speciale: si combatte come al solito.",
+      "palude": {
+        "name": "Palude",
+        "desc": "Nebbia dei Morti sempre attiva: ogni volta che scade torna. Ogni attacco ha il 25% di probabilità di mancare.",
+        "short": "Palude: Nebbia dei Morti sempre attiva"
+      },
+      "passo": {
+        "name": "Passo",
+        "desc": "Frattura Tellurica dal primo turno: ogni attacco infligge +2 danni, per 3 turni.",
+        "short": "Passo: Frattura Tellurica dal primo turno"
+      },
+      "fortezza": {
+        "name": "Mura fortificate",
+        "desc": "Il nemico difende le mura: +2 DEF a tutti i suoi Cavalieri.",
+        "short": "Mura: +2 DEF ai Cavalieri nemici"
+      },
+      "necropoli": {
+        "name": "Necropoli",
+        "desc": "Il mazzo nemico è pieno di trappole: oggetti che accecano, strappano armi e maledicono, terreni che incatenano.",
+        "short": "Necropoli: il mazzo nemico è pieno di trappole"
+      },
+      "cattedrale": {
+        "name": "Cattedrale",
+        "desc": "La difende un campione leggendario: scende in campo per primo con +3 DEF e +2 ATK.",
+        "short": "Cattedrale: un campione leggendario difende"
+      }
+    },
+    "fort": {
+      "torre": {
+        "name": "Torre di guardia",
+        "effect": "in battaglia vedi la prossima carta del mazzo nemico"
+      },
+      "forgia": {
+        "name": "Forgia",
+        "effect": "il primo equipaggiamento costa 1 PA in meno"
+      },
+      "cappella": {
+        "name": "Cappella",
+        "effect": "il tuo primo Cavaliere ha +2 DEF"
+      },
+      "mercato": {
+        "name": "Mercato",
+        "effect": "+10 oro al giorno"
+      }
+    },
+    "reward": {
+      "oro": "{n} oro",
+      "ferro": "{n} Ferro",
+      "stendardi": "{n} Stendardo",
+      "reliquie": "{n} Reliquie",
+      "pack": {
+        "standard": "1 pacchetto Standard",
+        "premium": "1 pacchetto Premium"
+      },
+      "card": {
+        "leggendaria": "1 carta Leggendaria",
+        "named": "Carta: {name}"
+      }
+    },
+    "rarity": {
+      "comune": "Comune",
+      "rara": "Rara",
+      "epica": "Epica",
+      "leggendaria": "Leggendaria"
+    },
+    "block": {
+      "owned": "Questo territorio è già tuo.",
+      "busy": "Hai già una battaglia in corso: finiscila prima.",
+      "not-adjacent": "Puoi attaccare solo i territori che confinano con i tuoi.",
+      "banners": "Non hai abbastanza Stendardi. Apri la cassa del giorno o vinci una partita normale (+1).",
+      "unknown": "Territorio sconosciuto."
+    },
+    "card": {
+      "yours": "Territorio dei {faction}: è tuo.",
+      "produces": "Produce",
+      "perDay": "al giorno",
+      "fortification": "Fortificazione",
+      "fortHint": "Una per territorio. Valgono solo nelle battaglie della Mappa; ne porti al massimo {max}, scelte nel briefing.",
+      "garrison": "Guarnigione {left} su {total}",
+      "cost": "Costo dell'attacco:",
+      "reward": "Se lo conquisti:",
+      "prepare": "Prepara l'attacco",
+      "center": "Centra sulla mappa"
+    },
+    "briefing": {
+      "kicker": "Briefing",
+      "garrison": "Guarnigione",
+      "winsNeeded": {
+        "one": "ancora {count} vittoria per conquistarlo",
+        "other": "ancora {count} vittorie per conquistarlo"
+      },
+      "garrisonHint": "Ogni vittoria toglie un punto; se perdi la guarnigione resta indebolita com'è.",
+      "enemy": "Nemico",
+      "enemyDeck": "Mazzo a tema dei {faction}",
+      "ai": "IA {level}",
+      "rule": "Regola del luogo",
+      "boss": "Boss: {name} scende in campo per primo, con +3 DEF e +2 ATK.",
+      "cost": "Costo",
+      "free": "Gratis",
+      "youHave": "(ne hai {n})",
+      "costHint": "Gli Stendardi si spendono entrando in battaglia: se perdi non tornano.",
+      "reward": "Ricompensa della conquista",
+      "hitReward": "Ogni vittoria che non lo conquista ancora vale {n} oro.",
+      "bonus": "Bonus delle fortificazioni (massimo {max})",
+      "noForts": "Nessuna fortificazione ancora: costruiscile con il Ferro nei territori conquistati.",
+      "deck": "Giochi con il mazzo «{name}» (quello scelto nel Deck Builder).",
+      "deckRandom": "Nessun mazzo scelto nel Deck Builder: giochi con un mazzo casuale.",
+      "deckLoading": "Carico il tuo mazzo…",
+      "back": "Torna alla mappa",
+      "go": "In battaglia"
+    },
+    "battle": {
+      "pending": "Battaglia in corso per {place}.",
+      "resume": "Riprendi la battaglia",
+      "retreat": "Ritirati",
+      "retreatQ": "Ritirarsi conta come una sconfitta: gli Stendardi spesi sono persi. Vuoi ritirarti?"
+    },
+    "after": {
+      "winTitle": "Vittoria!",
+      "conquerTitle": "{place} è tuo!",
+      "lossTitle": "Sconfitta",
+      "winBody": {
+        "one": "La guarnigione di {place} cede: manca ancora {count} vittoria.",
+        "other": "La guarnigione di {place} cede: mancano ancora {count} vittorie."
+      },
+      "conquerBody": "La bandiera della tua fazione sventola sul territorio. Ecco il bottino:",
+      "lossBody": {
+        "one": "Hai perso {count} Stendardo. La guarnigione di {place} resta a {left}: il danno fatto prima non si perde.",
+        "other": "Hai perso {count} Stendardi. La guarnigione di {place} resta a {left}: il danno fatto prima non si perde."
+      },
+      "packHint": "I pacchetti ti aspettano nella Lobby, fra i regali da aprire.",
+      "fortHint": "Ora puoi fortificare questo territorio con il Ferro.",
+      "tipTitle": "Consiglio",
+      "complete": "Hai conquistato tutto il regno! Ora puoi iniziare la Campagna leggendaria.",
+      "continue": "Continua",
+      "retry": "Ritenta",
+      "lossFree": "Il primo attacco era un dono: non hai perso Stendardi e il prossimo tentativo è ancora gratis."
+    },
+    "tips": [
+      "Porta le fortificazioni: la Cappella dà +2 DEF al primo Cavaliere, spesso basta a ribaltare l'inizio.",
+      "Se un territorio è duro, conquistane prima altri vicini: villaggi e terre contese danno Ferro per le fortificazioni.",
+      "Nel Deck Builder scegli il mazzo con cui combatti: la campagna usa quello selezionato.",
+      "Tieni un'arma forte per il Cavaliere nemico più alto: il primo colpo decide spesso lo scontro."
+    ],
+    "chest": {
+      "title": "Cassa di Stendardi",
+      "tap": "Tocca la cassa per aprirla.",
+      "opening": "La serratura cede…",
+      "loading": "La cassa arriva…",
+      "got": {
+        "one": "+{count} Stendardo per la campagna!",
+        "other": "+{count} Stendardi per la campagna!"
+      },
+      "total": "Ora hai {n} Stendardi su {max}.",
+      "close": "Alla mappa",
+      "cta": "Apri la cassa del giorno (+{n})",
+      "full": "Cassa pronta: hai già 10 Stendardi"
+    },
+    "noBanners": {
+      "title": "Niente Stendardi",
+      "body": "Per attaccare servono Stendardi. Ogni giorno arriva una cassa da 3 (nelle notifiche) e ogni vittoria in una partita normale ne vale 1."
+    },
+    "complete": {
+      "title": "Regno conquistato!",
+      "body": "La Campagna leggendaria ricomincia dalla tua capitale con un'IA più forte e ricompense +50%. Risorse e statistiche restano.",
+      "cta": "Inizia la Campagna leggendaria",
+      "confirm": "La mappa torna nemica tranne la tua capitale. Iniziare la Campagna leggendaria?"
+    },
+    "faction": {
+      "cavalieri": {
+        "name": "Cavalieri",
+        "where": "Partono da ovest · capitale {capital}",
+        "pitch": "Campi dorati, castelli e una cattedrale da difendere. Riprendi le terre bruciate e porta lo stendardo fino alla Necropoli."
+      },
+      "non_morti": {
+        "name": "Non Morti",
+        "where": "Partono da est · capitale {capital}",
+        "pitch": "Paludi, cripte e boschi morti obbediscono alla tua voce. Avanza nella nebbia fino alle mura della Rocca d'Aurora."
+      }
+    },
+    "pick": {
+      "kicker": "Nuova campagna",
+      "title": "Da che parte combatti?",
+      "lead": "Si parte dalla capitale della tua fazione e si conquista il regno territorio dopo territorio. La scelta vale per tutta la campagna.",
+      "cta": "Scegli"
+    },
+    "narrator": {
+      "cavalieri": "Ser Aldric, Maresciallo dell'Aurora",
+      "non_morti": "Velmora, Voce della Cripta"
+    },
+    "tutorial": {
+      "step": "Passo {n} di {total}",
+      "next": "Avanti",
+      "skip": "Salta il tutorial",
+      "attack": "Attacca {place}",
+      "cavalieri": {
+        "0": {
+          "title": "Il regno è caduto, Comandante",
+          "body": "Ci resta solo {capital}. Ogni villaggio, ogni passo, ogni fortezza è in mano ai Non Morti. Riprendiamo tutto, fino alla loro capitale: {enemy}."
+        },
+        "1": {
+          "title": "Gli Stendardi guidano gli uomini",
+          "body": "Ogni attacco costa Stendardi: 1 per un villaggio, 2 per una terra contesa, 3 per fortezze e capitali. Ogni giorno ne arriva una cassa da {daily} nelle notifiche, e ogni vittoria nelle partite normali ne vale 1. Al massimo {max}."
+        },
+        "2": {
+          "title": "Si avanza passo dopo passo",
+          "body": "Possiamo attaccare solo le terre che confinano con le nostre: brillano d'oro sulla mappa. La freccia indica dove ti consiglio di colpire."
+        },
+        "3": {
+          "title": "Guarnigioni e luoghi",
+          "body": "I pallini rossi sono la guarnigione: ogni vittoria ne toglie uno, a zero la terra è nostra. Paludi, passi, mura, necropoli e cattedrale cambiano le regole della battaglia. Le fortezze danno Reliquie; il Ferro costruisce fortificazioni."
+        },
+        "4": {
+          "title": "Il primo assalto è mio",
+          "body": "Per cominciare ti presto io gli uomini: il primo attacco è gratis e il nemico è debole. Prendiamo {place}."
+        }
+      },
+      "non_morti": {
+        "0": {
+          "title": "Svegliati, Signore dei Morti",
+          "body": "I vivi hanno strappato il regno alla notte. Ci resta {capital}. Li ricacceremo indietro terra dopo terra, fino alle mura di {enemy}."
+        },
+        "1": {
+          "title": "Gli Stendardi chiamano l'orda",
+          "body": "Ogni attacco costa Stendardi: 1 per un villaggio, 2 per una terra contesa, 3 per fortezze e capitali. Ogni giorno ne arriva una cassa da {daily} nelle notifiche, e ogni vittoria nelle partite normali ne vale 1. Al massimo {max}."
+        },
+        "2": {
+          "title": "La nebbia avanza piano",
+          "body": "Possiamo colpire solo le terre che toccano le nostre: brillano d'oro sulla mappa. La freccia indica la preda più facile."
+        },
+        "3": {
+          "title": "Guarnigioni e luoghi",
+          "body": "I pallini rossi sono i difensori: ogni vittoria ne spegne uno, a zero la terra è nostra. Paludi, passi, mura, necropoli e cattedrale cambiano le regole. Le fortezze custodiscono Reliquie; il Ferro alza fortificazioni."
+        },
+        "4": {
+          "title": "Il primo morso è un dono",
+          "body": "Per cominciare l'orda marcia per te: il primo attacco è gratis e i vivi sono deboli. Prendiamo {place}."
+        }
+      }
+    },
+    "diary": {
+      "empty": "Il diario è ancora bianco.",
+      "start": "La campagna comincia da {place}.",
+      "legendary": "Comincia la Campagna leggendaria da {place}: nemici più forti, premi più ricchi.",
+      "attack": {
+        "one": "Attacco a {place}: {count} Stendardo speso.",
+        "other": "Attacco a {place}: {count} Stendardi spesi."
+      },
+      "hit": {
+        "one": "Vittoria a {place}: la guarnigione scende a {count}.",
+        "other": "Vittoria a {place}: la guarnigione scende a {count}."
+      },
+      "conquer": "{place} è conquistato!",
+      "loss": {
+        "one": "Sconfitta a {place}: perso {count} Stendardo, la guarnigione resta a {left}.",
+        "other": "Sconfitta a {place}: persi {count} Stendardi, la guarnigione resta a {left}."
+      },
+      "production": "Produzione di {days} giorni: +{ferro} Ferro, +{oro} oro.",
+      "chest": {
+        "one": "Cassa del giorno: +{count} Stendardo.",
+        "other": "Cassa del giorno: +{count} Stendardi."
+      },
+      "normalWin": "Vittoria in partita normale: +1 Stendardo.",
+      "fortify": "{fort} costruita a {place}.",
+      "craft": "Reliquie spese per una carta {rarity}.",
+      "complete": "Tutto il regno è tuo!"
+    },
+    "forge": {
+      "button": "Reliquie: crea una carta ({n})",
+      "title": "Forgia delle Reliquie",
+      "lead": "Le Reliquie arrivano dalle fortezze e dalle capitali della campagna. Scegli una carta e creala: Comune 1, Rara 3, Epica 8, Leggendaria 20.",
+      "choose": "Scegli una carta",
+      "create": "Crea {name} ({n})",
+      "done": "{name} è nella tua collezione.",
+      "notEnough": "Ti mancano {n} Reliquie."
+    },
+    "tipsRule": {
+      "palude": "In palude un colpo su quattro va a vuoto: porta Cavalieri con tanta DEF e carte che durano nel tempo (Tossina, Tetano, Piaga), che non mancano mai.",
+      "passo": "Nel passo ogni colpo fa +2 danni: gli scontri durano poco, conviene colpire per primi e tenere pronti Scudi e cure.",
+      "fortezza": "Contro le mura servono armi forti: i Cavalieri nemici hanno +2 DEF. La Forgia aiuta a equipaggiarle prima.",
+      "necropoli": "In necropoli il nemico gioca trappole: non accumulare potenziamenti che le Catene annullano, colpisci subito.",
+      "cattedrale": "Il campione scende per primo: tieni scudi e cure per reggere i suoi colpi, poi gli altri Cavalieri sono normali."
+    }
+  },
+  "cine": {
+    "tetanus": "Tetano",
+    "tetanusSub": "−1 DEF per 2 turni",
+    "toxin": "Tossina del Drago",
+    "toxinSub": "−2 DEF per 3 turni",
+    "terror": "Terrore",
+    "terrorSub": "−2 ATK per 2 turni",
+    "devastate": "Devastazione",
+    "legendary": "Leggendaria",
+    "skip": "Clic per saltare"
+  }
+}

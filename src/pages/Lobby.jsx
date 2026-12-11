@@ -8,26 +8,24 @@ import { useAuth } from '../context/AuthContext';
 import { getPendingPacks } from '../services/packs';
 import { hasClaimedStarter } from '../services/starterChest';
 import { playMedievalSound } from '../game/data/medievalAudio';
+import { t } from '../i18n';
+import { useSeo } from '../i18n/Seo';
+import GameIcon from '../components/GameIcon';
 
-const LEVEL_RANKS = [
-  { min: 1,  max: 9,  label: 'Apprendista' },
-  { min: 10, max: 19, label: 'Guerriero' },
-  { min: 20, max: 29, label: "Cavaliere d'Argento" },
-  { min: 30, max: 49, label: "Cavaliere d'Oro" },
-  { min: 50, max: 99, label: 'Campione' },
-  { min: 100,max: Infinity, label: 'Leggenda' },
-];
+const LEVEL_RANKS = [1, 10, 20, 30, 50, 100];   // livello minimo di ogni grado (nomi in i18n: lobby.ranks)
 
 function getRank(level = 1) {
-  return LEVEL_RANKS.find((r) => level >= r.min && level <= r.max)?.label ?? 'Apprendista';
+  let i = 0;
+  LEVEL_RANKS.forEach((min, k) => { if (level >= min) i = k; });
+  return t('lobby.ranks')[i];
 }
 
 const QUICK_ACTIONS = [
-  { label: 'Collezione', to: '/collection', icon: '🃏', desc: 'Sfoglia le tue carte' },
-  { label: 'Deck Builder', to: '/deck-builder', icon: '📦', desc: 'Costruisci un mazzo' },
-  { label: 'Negozio', to: '/shop', icon: '🛒', desc: 'Acquista pacchetti' },
-  { label: 'Classifica', to: '/leaderboard', icon: '🏆', desc: 'Ranking globale' },
-  { label: 'Profilo', to: '/profile', icon: '⚙️', desc: 'Impostazioni' },
+  { key: 'collection', to: '/collection', icon: 'cards' },
+  { key: 'deck', to: '/deck-builder', icon: 'chest' },
+  { key: 'shop', to: '/shop', icon: 'pouch' },
+  { key: 'leaderboard', to: '/leaderboard', icon: 'trophy' },
+  { key: 'profile', to: '/profile', icon: 'helm' },
 ];
 
 /* ── Stemma Araldico (Heraldic Badge) ──────────────── */
@@ -56,7 +54,7 @@ function HeraldicBadge({ tier }) {
   if (!b) return null;
 
   return (
-    <div className="absolute -top-1 -right-1 z-10" title={`Tier ${b.label}`}>
+    <div className="absolute -top-1 -right-1 z-10" title={t('lobby.tier', { n: b.label })}>
       <svg width="28" height="32" viewBox="0 0 28 32">
         {/* Forma dello scudo */}
         <path
@@ -99,6 +97,8 @@ export default function Lobby() {
   const [pendingPacks, setPendingPacks] = useState([]);
   const [openingPack, setOpeningPack] = useState(null);
   const [showStarterChest, setShowStarterChest] = useState(false);
+  const [firstBattle, setFirstBattle] = useState(false);   // dopo il forziere iniziale: invito alla prima partita
+  useSeo('lobby');
 
   const level   = profile?.level  ?? 1;
   const wins    = profile?.wins   ?? 0;
@@ -108,7 +108,7 @@ export default function Lobby() {
   const avatarUrl = user?.user_metadata?.avatar_url;
   const displayName = profile?.username
     ?? user?.user_metadata?.full_name
-    ?? 'Giocatore';
+    ?? t('profile.player');
   const tier = profile?.subscription_tier;
   const winRate = wins + losses > 0 ? Math.round((wins / (wins + losses)) * 100) : 0;
 
@@ -128,6 +128,7 @@ export default function Lobby() {
 
   const handleStarterChestClosed = useCallback(() => {
     setShowStarterChest(false);
+    setFirstBattle(true);
     if (refreshProfile) refreshProfile();
   }, [refreshProfile]);
 
@@ -160,7 +161,7 @@ export default function Lobby() {
                 }`}>
                   {avatarUrl
                     ? <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                    : '🛡️'
+                    : <GameIcon name="shield" size={44} />
                   }
                 </div>
                 <HeraldicBadge tier={tier} />
@@ -169,25 +170,25 @@ export default function Lobby() {
               <div className="flex-1 text-center sm:text-left">
                 <h1 className="font-display font-bold text-2xl text-white mb-1">{displayName}</h1>
                 <p className="text-fantasy-gold text-sm font-semibold mb-1">
-                  {rank} — Livello {level}
+                  {t('lobby.rankLine', { rank, level })}
                 </p>
                 {profile?.faction && (
                   <p className="text-fantasy-silver text-xs mb-3">
-                    {profile.faction === 'cavalieri' ? '⚔️ I Cavalieri' : '💀 I Non Morti'}
+                    {t('profile.factions')[profile.faction]}
                   </p>
                 )}
                 {/* Riga statistiche */}
                 <div className="flex flex-wrap justify-center sm:justify-start gap-5 text-sm">
                   <div>
-                    <span className="text-fantasy-silver text-xs">Vittorie</span>
+                    <span className="text-fantasy-silver text-xs">{t('lobby.wins')}</span>
                     <p className="text-fantasy-green font-bold text-lg">{wins}</p>
                   </div>
                   <div>
-                    <span className="text-fantasy-silver text-xs">Sconfitte</span>
+                    <span className="text-fantasy-silver text-xs">{t('lobby.losses')}</span>
                     <p className="text-fantasy-red font-bold text-lg">{losses}</p>
                   </div>
                   <div>
-                    <span className="text-fantasy-silver text-xs">Win Rate</span>
+                    <span className="text-fantasy-silver text-xs">{t('lobby.winRate')}</span>
                     <p className="text-white font-bold text-lg">{winRate}%</p>
                   </div>
                   <div>
@@ -195,21 +196,34 @@ export default function Lobby() {
                     <p className="text-fantasy-purple-light font-bold text-lg">{elo}</p>
                   </div>
                   <div>
-                    <span className="text-fantasy-silver text-xs">Monete</span>
-                    <p className="text-fantasy-gold font-bold text-lg">🪙 {gold}</p>
+                    <span className="text-fantasy-silver text-xs">{t('lobby.coins')}</span>
+                    <p className="text-fantasy-gold font-bold text-lg"><GameIcon name="coin" size={18} className="mr-1" />{gold}</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
+          {/* ── Dopo il forziere iniziale: la prima battaglia ── */}
+          {firstBattle && (
+            <div className="mb-8 rounded-2xl border border-fantasy-gold/50 bg-gradient-to-r from-fantasy-gold/10 to-transparent p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+              <div className="flex-1">
+                <h2 className="font-display font-bold text-white text-xl">{t('lobby.firstTitle')}</h2>
+                <p className="text-fantasy-silver text-sm mt-1">{t('lobby.firstBody')}</p>
+              </div>
+              <Link to="/fate" className="shrink-0 px-7 py-3 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold tracking-wider hover:brightness-110 transition">
+                {t('lobby.firstCta')}
+              </Link>
+            </div>
+          )}
+
           {/* ── Pacchetti in Sospeso (se presenti) ──────── */}
           {pendingPacks.length > 0 && (
             <div className="bg-gradient-to-r from-fantasy-gold/5 to-fantasy-purple/5 border border-fantasy-gold/30 rounded-2xl p-5 mb-8">
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-2xl">🎁</span>
+                <GameIcon name="chest" size={28} />
                 <h2 className="font-display font-bold text-white text-lg">
-                  Pacchetti da Riscattare
+                  {t('lobby.pendingTitle')}
                 </h2>
                 <span className="flex h-3 w-3">
                   <span className="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-red-500 opacity-75" />
@@ -223,12 +237,12 @@ export default function Lobby() {
                     onClick={() => handleOpenPack(pack)}
                     className="group bg-fantasy-card border border-fantasy-gold/40 rounded-xl p-4 text-center hover:border-fantasy-gold hover:-translate-y-1 transition-all duration-300 w-36"
                   >
-                    <span className="text-4xl block mb-2">🃏</span>
+                    <GameIcon name="cards" size={40} className="block mx-auto mb-2" />
                     <p className="font-display font-semibold text-fantasy-gold text-xs">
-                      {pack.pack_type === 'premium' ? 'Pack Premium' : 'Pack Standard'}
+                      {pack.pack_type === 'premium' ? t('lobby.packPremium') : t('lobby.packStandard')}
                     </p>
                     <p className="text-fantasy-silver text-[10px] mt-1 group-hover:text-white transition">
-                      Tocca per sbustare
+                      {t('lobby.tapToOpen')}
                     </p>
                   </button>
                 ))}
@@ -244,11 +258,11 @@ export default function Lobby() {
                 to={action.to}
                 className="group bg-fantasy-card border border-fantasy-border rounded-2xl p-5 text-center hover:border-fantasy-gold/40 hover:-translate-y-1 transition-all duration-300"
               >
-                <span className="text-4xl block mb-3">{action.icon}</span>
+                <GameIcon name={action.icon} size={40} className="block mx-auto mb-3 transition-transform duration-300 group-hover:scale-110" />
                 <h3 className="font-display font-semibold text-white text-sm group-hover:text-fantasy-gold transition">
-                  {action.label}
+                  {t('lobby.actions')[action.key][0]}
                 </h3>
-                <p className="text-fantasy-silver text-xs mt-1">{action.desc}</p>
+                <p className="text-fantasy-silver text-xs mt-1">{t('lobby.actions')[action.key][1]}</p>
               </Link>
             ))}
           </div>
@@ -256,20 +270,19 @@ export default function Lobby() {
           {/* ── Pulsanti Gioca ──────────────────────────── */}
           <div className="mt-10 flex flex-col items-center gap-4">
             <Link
-              to="/play"
-              state={{ mode: 'pve' }}
+              to="/fate"
               className="inline-block px-14 py-4 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-xl tracking-wider hover:brightness-110 hover:shadow-[0_0_50px_rgba(201,168,76,0.3)] transition-all duration-300"
             >
-              ⚔️ Gioca contro il Computer
+              <GameIcon name="swords" size={22} tone="#1a1206" className="mr-2" />{t('lobby.playAi')}
             </Link>
             <button
               disabled
               className="inline-block px-14 py-4 rounded-xl border border-fantasy-border text-fantasy-silver font-display font-bold text-lg tracking-wider opacity-50 cursor-not-allowed"
-              title="Presto disponibile"
+              title={t('lobby.soon')}
             >
-              🛡️ Gioca contro Giocatori
+              <GameIcon name="shield" size={20} tone="silver" className="mr-2" />{t('lobby.playPvp')}
             </button>
-            <p className="text-fantasy-silver text-xs">Il PvP online sarà disponibile prossimamente</p>
+            <p className="text-fantasy-silver text-xs">{t('lobby.pvpSoon')}</p>
           </div>
         </div>
       </div>

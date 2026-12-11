@@ -5,6 +5,8 @@
  * NESSUN suono 8-bit.
  */
 
+import { play } from '../../fate/audio/fateAudio';
+
 let audioCtx = null;
 
 function getCtx() {
@@ -287,7 +289,23 @@ const SOUNDS = {
   error:        playError,
 };
 
+/**
+ * Suoni del sito (menu, collezione, negozio, deck builder): campioni registrati veri, gli
+ * stessi del tavolo (fateAudio, CC0 Kenney), a volume fisso. I suoni sintetizzati qui sopra
+ * restano solo per l'apertura dei pacchetti, finché non viene rifatta.
+ */
+const SAMPLED = {
+  click: ['click'],
+  error: ['deny'],
+  parchment: ['parchment'],
+  armor: ['shield', { volume: 0.8 }],
+  save: ['place'],
+  coins: ['coins', { volume: 0.7 }],
+};
+
 export function playMedievalSound(type) {
+  const s = SAMPLED[type];
+  if (s) { try { play(s[0], { site: true, ...(s[1] ?? {}) }); } catch { /* audio non disponibile */ } return; }
   try {
     const ctx = getCtx();
     const fn = SOUNDS[type];

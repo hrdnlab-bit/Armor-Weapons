@@ -27,3 +27,9 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Server dev locale
+dev-server.pid
+
+# Impostazioni locali di Claude Code
+.claude/settings.local.json

@@ -1,14 +1,61 @@
 import { useNavigate } from 'react-router-dom';
-import { signInWithGoogle } from '../services/auth';
+import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '../services/auth';
 import { useAuth } from '../context/AuthContext';
 import { useEffect, useState } from 'react';
 import { supabase } from '../services/supabase';
+import { t } from '../i18n';
+import { useSeo } from '../i18n/Seo';
 
 export default function Login() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [info, setInfo] = useState(null);
+  const [mode, setMode] = useState(() => (new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login')); // 'login' | 'signup'
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  useSeo('login');
+
+  // Messaggi di errore Supabase più comuni, tradotti
+  function traduciErrore(err) {
+    const msg = err?.message ?? '';
+    if (/invalid login credentials/i.test(msg)) return t('login.errCredentials');
+    if (/email not confirmed/i.test(msg)) return t('login.errConfirm');
+    if (/already registered|already exists/i.test(msg)) return t('login.errExists');
+    if (/password should be at least/i.test(msg)) return t('login.errPassword');
+    if (/provider is not enabled/i.test(msg)) return t('login.errGoogle');
+    if (/rate limit/i.test(msg)) return t('login.errRate');
+    return msg || t('login.errGeneric');
+  }
+
+  async function handleEmailSubmit(e) {
+    e.preventDefault();
+    if (!supabase) {
+      setError(t('login.errConfig'));
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setInfo(null);
+    try {
+      if (mode === 'login') {
+        await signInWithEmail(email.trim(), password);
+        // Il redirect avviene nell'useEffect quando `user` diventa disponibile
+      } else {
+        const data = await signUpWithEmail(email.trim(), password);
+        if (!data.session) {
+          setInfo(t('login.signedUp'));
+          setMode('login');
+        }
+      }
+    } catch (err) {
+      console.error('Auth error:', err);
+      setError(traduciErrore(err));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   // Se già loggato, redirect
   useEffect(() => {
@@ -17,7 +64,7 @@ export default function Login() {
 
   async function handleGoogleLogin() {
     if (!supabase) {
-      setError('Supabase non configurato: controlla il file .env');
+      setError(t('login.errConfig'));
       return;
     }
     setLoading(true);
@@ -27,7 +74,7 @@ export default function Login() {
       // La pagina viene reindirizzata da Supabase — il codice sotto non verrà eseguito
     } catch (err) {
       console.error('Login error:', err);
-      setError(err.message ?? 'Errore durante il login. Riprova.');
+      setError(traduciErrore(err));
       setLoading(false);
     }
   }
@@ -45,7 +92,7 @@ export default function Login() {
               Armor&nbsp;&amp;&nbsp;Weapons
             </h1>
             <p className="text-fantasy-silver text-sm">
-              Accedi per iniziare la tua avventura
+              {t('login.subtitle')}
             </p>
           </div>
 
@@ -55,6 +102,69 @@ export default function Login() {
               {error}
             </div>
           )}
+          {info && (
+            <div className="mb-4 px-4 py-3 rounded-lg bg-emerald-900/30 border border-emerald-700/50 text-emerald-300 text-sm text-center">
+              {info}
+            </div>
+          )}
+
+          {/* Selettore Accedi / Registrati */}
+          <div className="flex mb-5 rounded-xl bg-fantasy-darker p-1 border border-fantasy-border">
+            {[
+              ['login', t('login.tabLogin')],
+              ['signup', t('login.tabSignup')],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => { setMode(key); setError(null); setInfo(null); }}
+                className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  mode === key
+                    ? 'bg-fantasy-gold text-fantasy-darker'
+                    : 'text-fantasy-silver hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Form email + password */}
+          <form onSubmit={handleEmailSubmit} className="space-y-3">
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              placeholder={t('login.email')}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-fantasy-darker border border-fantasy-border text-white text-sm placeholder:text-fantasy-silver/60 focus:outline-none focus:border-fantasy-gold"
+            />
+            <input
+              type="password"
+              required
+              minLength={6}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              placeholder={mode === 'login' ? t('login.password') : t('login.passwordNew')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-fantasy-darker border border-fantasy-border text-white text-sm placeholder:text-fantasy-silver/60 focus:outline-none focus:border-fantasy-gold"
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full px-6 py-3.5 rounded-xl bg-fantasy-gold text-fantasy-darker font-semibold text-sm hover:brightness-110 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {loading ? t('login.wait') : mode === 'login' ? t('login.submitLogin') : t('login.submitSignup')}
+            </button>
+          </form>
+
+          {/* Separatore */}
+          <div className="flex items-center gap-3 my-5">
+            <div className="flex-1 h-px bg-fantasy-border" />
+            <span className="text-fantasy-silver text-xs">{t('login.or')}</span>
+            <div className="flex-1 h-px bg-fantasy-border" />
+          </div>
 
           {/* Pulsante Login con Google */}
           <button
@@ -68,7 +178,7 @@ export default function Login() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                 </svg>
-                Reindirizzamento…
+                {t('login.redirect')}
               </>
             ) : (
               <>
@@ -78,20 +188,20 @@ export default function Login() {
                   <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                   <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                 </svg>
-                Accedi con Google
+                {t('login.google')}
               </>
             )}
           </button>
 
           {/* Disclaimer */}
           <p className="text-fantasy-silver text-xs text-center mt-6 leading-relaxed">
-            Accedendo, accetti i nostri{' '}
+            {t('login.termsA')}{' '}
             <a href="#" className="text-fantasy-gold hover:underline">
-              Termini di Servizio
+              {t('login.terms')}
             </a>{' '}
-            e la{' '}
+            {t('login.termsB')}{' '}
             <a href="#" className="text-fantasy-gold hover:underline">
-              Privacy Policy
+              {t('login.privacy')}
             </a>
             .
           </p>

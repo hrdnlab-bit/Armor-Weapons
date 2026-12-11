@@ -1,0 +1,1821 @@
+{
+  "common": {
+    "brand": "Armor & Weapons",
+    "loading": "Loading…",
+    "close": "Close",
+    "back": "Back",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "coins": "coins",
+    "soon": "Coming soon",
+    "language": "Language",
+    "cards": "cards"
+  },
+  "seo": {
+    "home": {
+      "title": "Armor & Weapons — Dark fantasy strategy card game",
+      "description": "Field five Knights, forge a 25-card deck and conquer the battlefield. A dark medieval fantasy collectible card game, free in your browser."
+    },
+    "default": {
+      "title": "Armor & Weapons",
+      "description": "A dark medieval fantasy collectible card game: Knights, Weapons, Shields, Items and Terrains."
+    },
+    "login": {
+      "title": "Sign in — Armor & Weapons"
+    },
+    "collection": {
+      "title": "Collection — Armor & Weapons"
+    },
+    "deck": {
+      "title": "Deck Builder — Armor & Weapons"
+    },
+    "shop": {
+      "title": "Shop — Armor & Weapons"
+    },
+    "lobby": {
+      "title": "Lobby — Armor & Weapons"
+    },
+    "leaderboard": {
+      "title": "Leaderboard — Armor & Weapons"
+    },
+    "profile": {
+      "title": "Profile — Armor & Weapons"
+    },
+    "map": {
+      "title": "Map — Armor & Weapons"
+    },
+    "game": {
+      "title": "Battle — Armor & Weapons"
+    },
+    "kingdom": {
+      "title": "Kingdom map — Armor & Weapons",
+      "description": "The war of the factions: Knights' and Undead territories and their weekly rewards."
+    },
+    "campaign": {
+      "title": "Campaign map — Armor & Weapons",
+      "description": "Conquer the realm one territory at a time: Banners, garrisons, fortresses and place rules."
+    }
+  },
+  "types": {
+    "knight": {
+      "one": "Knight",
+      "other": "Knights"
+    },
+    "weapon": {
+      "one": "Weapon",
+      "other": "Weapons"
+    },
+    "shield": {
+      "one": "Shield",
+      "other": "Shields"
+    },
+    "item": {
+      "one": "Item",
+      "other": "Items"
+    },
+    "terrain": {
+      "one": "Terrain",
+      "other": "Terrains"
+    }
+  },
+  "rarity": {
+    "comune": "Common",
+    "rara": "Rare",
+    "epica": "Epic",
+    "leggendaria": "Legendary"
+  },
+  "stats": {
+    "atk": "ATK",
+    "def": "DEF",
+    "pa": "AP",
+    "cu": "UC"
+  },
+  "nav": {
+    "home": "Home",
+    "modes": "Modes",
+    "cards": "Cards",
+    "leaderboard": "Leaderboard",
+    "map": "Map",
+    "collection": "Collection",
+    "deck": "Deck Builder",
+    "shop": "Shop",
+    "lobby": "Lobby",
+    "login": "Sign in",
+    "signup": "Sign up",
+    "menu": "Open menu",
+    "closeMenu": "Close menu",
+    "notifications": "Notifications",
+    "noNotifications": "No notifications. The battlefield is quiet… for now.",
+    "giftPacks": "Gift packs",
+    "giftPacksBody": {
+      "one": "You have {count} gift pack to open.",
+      "other": "You have {count} gift packs to open."
+    },
+    "giftPacksCta": "Go to the Lobby to open them",
+    "profileMenu": "Profile menu",
+    "profile": "Profile & account",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "coins": "{n} coins",
+    "guest": "Adventurer",
+    "bannerChest": "Banner chest",
+    "bannerChestBody": "Today's chest has arrived: 3 Banners for the campaign inside.",
+    "bannerChestFull": "Today's chest is waiting: you already hold 10 Banners, spend some to open it.",
+    "bannerChestCta": "Open on the map"
+  },
+  "footer": {
+    "tagline": "The dark fantasy card game where every battle is decided on the edge of a blade. Forge your deck, challenge the champions, carve your name into the leaderboard.",
+    "game": "Game",
+    "community": "Community",
+    "support": "Support",
+    "start": "Start playing",
+    "cards": "Cards",
+    "leaderboard": "Leaderboard",
+    "modes": "Game modes",
+    "faq": "FAQ",
+    "contact": "Contact us",
+    "bug": "Report a bug",
+    "rights": "All rights reserved.",
+    "terms": "Terms & conditions",
+    "privacy": "Privacy",
+    "cookie": "Cookies"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Strategy card game · Dark fantasy",
+      "title1": "Armor",
+      "title2": "Weapons",
+      "tagline": "Five Knights. Twenty-five cards. One battle to decide who is left standing.",
+      "cta": "Play now",
+      "ctaNote": "Free · your first chest is waiting",
+      "secondary": "See how to play",
+      "scroll": "Scroll",
+      "stats": {
+        "cards": "Cards",
+        "players": "Players",
+        "strategies": "Strategies"
+      }
+    },
+    "how": {
+      "eyebrow": "How to fight",
+      "title": "Three steps between you and glory",
+      "lead": "No endless rulebooks: within minutes you're at the table, blade in hand.",
+      "steps": [
+        {
+          "title": "Choose your Knights",
+          "body": "Five champions follow you into battle. Each has attack, defence and action points: decide who leads the charge and who holds the line."
+        },
+        {
+          "title": "Arm them",
+          "body": "Weapons, Shields and Items turn the tide of every clash. Spend your action points wisely: one well-placed blow is worth ten wasted ones."
+        },
+        {
+          "title": "Conquer the field",
+          "body": "Play a Terrain and bend the battlefield to your will. Cut down the enemy Knights before they cut down yours."
+        }
+      ]
+    },
+    "types": {
+      "eyebrow": "The arsenal",
+      "title": "Five card types, endless strategies",
+      "lead": "Every deck is a balance of strength and cunning. Know your arsenal.",
+      "hint": "Tap an emblem to learn more",
+      "list": {
+        "knight": "The heart of your army. Five champions, each with their own attack, defence and action points: if they all fall, the battle is lost.",
+        "weapon": "Blades, axes and maces that add attack to the Knight who wields them. The deadliest cost more action points.",
+        "shield": "Aegises and bulwarks that raise defence. The right shield at the right moment can turn a lost fight around.",
+        "item": "Potions, poisons and relics with unpredictable effects: they blind, heal and steal. This is where cunning hides.",
+        "terrain": "They rewrite the rules of battle for a few turns: earthquakes, mists, infernal chains. Only one rules the field at a time."
+      }
+    },
+    "featured": {
+      "eyebrow": "Featured cards",
+      "title": "The cards that make the table tremble",
+      "lead": "Epic and Legendary only: the rarest cards in the game, the ones champions guard jealously.",
+      "tilt": "Move your cursor to tilt them",
+      "tiltMobile": "Tilt your phone to watch them shine",
+      "enableMotion": "Enable motion",
+      "all": "See the whole collection"
+    },
+    "modes": {
+      "eyebrow": "Game modes",
+      "title": "Choose your battle",
+      "lead": "Whether you want to sharpen your strategy or climb the ranks, there's always an opponent waiting.",
+      "ai": {
+        "title": "Challenge the AI",
+        "body": "Three difficulty levels, from raw recruit to ruthless veteran. The perfect proving ground for a new deck.",
+        "tags": [
+          "Easy",
+          "Medium",
+          "Hard"
+        ]
+      },
+      "ranked": {
+        "title": "Ranked arena",
+        "body": "Every victory lifts you higher, every defeat stings. Face other players and claim your place among the champions.",
+        "tags": [
+          "Rating",
+          "Seasons",
+          "Rewards"
+        ]
+      },
+      "war": {
+        "title": "War of the Factions",
+        "body": "Knights against the Undead, territory by territory. A map to conquer alongside your faction, with rewards every week.",
+        "tags": [
+          "Map",
+          "Territories",
+          "Weekly rewards"
+        ]
+      }
+    },
+    "lore": {
+      "eyebrow": "The world",
+      "title": "Two factions. One kingdom.",
+      "lead": "The kingdom has bled for centuries. When you join the battle you choose a side, and that choice follows you into every clash.",
+      "knights": {
+        "name": "The Knights",
+        "body": "Noble defenders of the realm, paladins of light and justice. They fight for what remains of their walls and their vows.",
+        "bonus": "+1 DEF to Knight cards"
+      },
+      "undead": {
+        "name": "The Undead",
+        "body": "Lords of darkness, necromancers and fallen warriors returned from beyond the grave. They know no fear, for they have already known death.",
+        "bonus": "+1 ATK to Knight cards"
+      },
+      "vs": "versus",
+      "map": "Explore the map of the realm"
+    },
+    "platforms": {
+      "eyebrow": "Play anywhere",
+      "title": "The battle follows you",
+      "lead": "Armor & Weapons runs right in your browser, on desktop and mobile.",
+      "list": [
+        {
+          "name": "PC & Mac",
+          "desc": "The full experience, with the 3D table"
+        },
+        {
+          "name": "Mobile",
+          "desc": "iOS & Android (coming soon)"
+        },
+        {
+          "name": "Browser",
+          "desc": "No download: open it and fight"
+        }
+      ]
+    },
+    "cta": {
+      "title": "Your first chest awaits",
+      "body": "Sign up and get a complete 30-card deck right away. Your first battle starts in a minute.",
+      "button": "Play now — it's free",
+      "logged": "Enter the Lobby",
+      "already": "Already have an account?",
+      "login": "Sign in"
+    }
+  },
+  "cards": {
+    "K000": {
+      "name": "Gothmog the Scourge",
+      "desc": "Scourge: every hit also takes 2 AP from the enemy"
+    },
+    "K001": {
+      "name": "Kull the Martyr",
+      "desc": "Martyrdom: when it falls, the enemy loses 2 DEF"
+    },
+    "K002": {
+      "name": "Dark Vanguard",
+      "desc": "Discipline: +1 AP at the start of each of your turns"
+    },
+    "K003": {
+      "name": "Draken the Red",
+      "desc": "Fury: +2 ATK each time it survives a hit (max +4)"
+    },
+    "K004": {
+      "name": "Tark the Defender",
+      "desc": "Wall: the first Shield each turn costs 1 AP less"
+    },
+    "K005": {
+      "name": "Gorluk Bonebreaker",
+      "desc": "Bonebreaker: whoever it hits cannot use Shields next turn"
+    },
+    "K006": {
+      "name": "Azrael the Silent",
+      "desc": "Silent: immune to blinding and ATK loss from enemy Items"
+    },
+    "K007": {
+      "name": "Morbus Plaguebringer",
+      "desc": "Plague: the enemy loses 1 DEF at the start of each of its turns"
+    },
+    "K008": {
+      "name": "Vornik the Brutal",
+      "desc": "Coup de grâce: +2 damage if the enemy has less DEF than its ATK"
+    },
+    "K009": {
+      "name": "Zarak Blackgloom",
+      "desc": "Shadow: the first time it would fall, it stays at 1 DEF but skips its next attack"
+    },
+    "K010": {
+      "name": "Ragnar the Grim",
+      "desc": "Terror: on entering, the enemy has −2 ATK for 2 turns"
+    },
+    "K011": {
+      "name": "Kaelen the Damned",
+      "desc": "Pact: if 1 AP is missing, it pays it with 2 DEF"
+    },
+    "K012": {
+      "name": "Sardeth the Black King",
+      "desc": "Crown: every Weapon gives it +1 extra ATK"
+    },
+    "K013": {
+      "name": "Velkan the Destroyer",
+      "desc": "Devastation: its first attack destroys an enemy card"
+    },
+    "K014": {
+      "name": "Mortharion the Spectral",
+      "desc": "Incorporeal: the first hit it takes on the field deals 2 less"
+    },
+    "W015": {
+      "name": "Rusted Dagger",
+      "desc": "Tetanus: the enemy loses 1 DEF over its next 2 turns"
+    },
+    "W016": {
+      "name": "Blackiron Sword",
+      "desc": "First blade: costs 0 AP if it is the first Weapon"
+    },
+    "W017": {
+      "name": "Spiked Mace",
+      "desc": "Spikes: the enemy's next Shield gives 2 less DEF"
+    },
+    "W018": {
+      "name": "Headsman's Axe",
+      "desc": "Execution: +3 damage this turn against 4 DEF or less"
+    },
+    "W019": {
+      "name": "Bloodthirsty Blade",
+      "desc": "Thirst: your next hit heals you 2 DEF"
+    },
+    "W020": {
+      "name": "Greatsword of Torment",
+      "desc": "Weight: your Knight loses 1 DEF"
+    },
+    "W021": {
+      "name": "Chain Flail",
+      "desc": "Bind: the enemy cannot Refill next turn"
+    },
+    "W022": {
+      "name": "Soulreaper Scythe",
+      "desc": "Reaping: if you kill this turn, +2 AP"
+    },
+    "W023": {
+      "name": "Twilight Hammer",
+      "desc": "Shatter: removes up to 3 DEF given by enemy Shields"
+    },
+    "W024": {
+      "name": "Voidshadow Blade",
+      "desc": "Void: cancels the active terrain"
+    },
+    "W025": {
+      "name": "Royal Ruinmace",
+      "desc": "Stun: the enemy loses 2 AP"
+    },
+    "W026": {
+      "name": "Greatsword of Elder Blood",
+      "desc": "Ancient blood: +1 ATK for each of your fallen Knights (max +3)"
+    },
+    "S027": {
+      "name": "Rotwood Shield",
+      "desc": "Makeshift: costs 0 AP"
+    },
+    "S028": {
+      "name": "Iron Shield",
+      "desc": "Steady: the next hit you take deals 1 less"
+    },
+    "S029": {
+      "name": "Stone Bulwark",
+      "desc": "Trench: +1 DEF if you have not attacked this turn"
+    },
+    "S030": {
+      "name": "Dragon Shield",
+      "desc": "Scales: cancels the next enemy Item played against you"
+    },
+    "S031": {
+      "name": "Dark Aegis",
+      "desc": "Dampen: for 2 turns no hit takes more than 6 DEF"
+    },
+    "S032": {
+      "name": "Thorned Shield",
+      "desc": "Thorns: for 2 turns attackers take 2 damage"
+    },
+    "S033": {
+      "name": "Abyssal Barrier",
+      "desc": "Absorb: the next hit you take is halved"
+    },
+    "S034": {
+      "name": "Shield of the Damned",
+      "desc": "Cursed: your Knight loses 1 ATK"
+    },
+    "S035": {
+      "name": "Aegis of the Dead King",
+      "desc": "Legacy: if it falls, the next Knight enters with +3 DEF"
+    },
+    "S036": {
+      "name": "Everlasting Shield",
+      "desc": "Purity: removes every curse from your Knight"
+    },
+    "I037": {
+      "name": "Healing Flask",
+      "desc": "+4 DEF"
+    },
+    "I038": {
+      "name": "Warrior's Cider",
+      "desc": "+2 AP"
+    },
+    "I039": {
+      "name": "Sand in the Eyes",
+      "desc": "The enemy cannot attack on its next turn"
+    },
+    "I040": {
+      "name": "Disarm",
+      "desc": "Remove the ATK the enemy gained from Weapons last turn"
+    },
+    "I041": {
+      "name": "Berserker Venom",
+      "desc": "+3 ATK and −2 DEF; the extra ATK fades after 2 turns"
+    },
+    "I042": {
+      "name": "Angel's Tear",
+      "desc": "Restore your Knight's DEF to its base value"
+    },
+    "I043": {
+      "name": "Bloodletting",
+      "desc": "−4 DEF to the enemy; it cannot raise DEF for 2 turns"
+    },
+    "I044": {
+      "name": "Liquid Luck",
+      "desc": "Draw 1 card"
+    },
+    "I045": {
+      "name": "Sacrifice",
+      "desc": "ATK and DEF 11, AP 0, no draw for 3 turns, destroy your other slots"
+    },
+    "I046": {
+      "name": "Pilfer",
+      "desc": "Destroy every card in the enemy slots; you cannot attack"
+    },
+    "I047": {
+      "name": "Vial of Mist",
+      "desc": "The next enemy attack has a 50% chance to miss"
+    },
+    "I048": {
+      "name": "Dark Dust",
+      "desc": "The enemy has −3 ATK for 2 turns"
+    },
+    "I049": {
+      "name": "Essence of the Grave",
+      "desc": "If you fall on the next enemy turn, you return with 3 DEF"
+    },
+    "T050": {
+      "name": "Earthquake",
+      "desc": "ATK and DEF halved, damage doubled"
+    },
+    "T051": {
+      "name": "Divine Rain",
+      "desc": "+2 DEF to both Knights every turn"
+    },
+    "T052": {
+      "name": "Infernal Chains",
+      "desc": "ATK, DEF and AP cannot exceed base values"
+    },
+    "T053": {
+      "name": "Deep Slumber",
+      "desc": "−4 ATK to both Knights"
+    },
+    "T054": {
+      "name": "Dark Reflection",
+      "desc": "For 2 turns the enemy Knight becomes a clone of yours (but keeps its own DEF and AP if lower)"
+    },
+    "T055": {
+      "name": "Mist of the Dead",
+      "desc": "Every attack has a 25% chance to miss"
+    },
+    "T056": {
+      "name": "Tectonic Rift",
+      "desc": "Every attack deals +2 damage"
+    },
+    "T057": {
+      "name": "Everfrost",
+      "desc": "Nobody can Refill"
+    },
+    "T058": {
+      "name": "Pit of Oblivion",
+      "desc": "Items cost 1 more AP for both"
+    },
+    "T059": {
+      "name": "Mirror of the Soul",
+      "desc": "Whoever is hit sends back half the damage"
+    },
+    "I060": {
+      "name": "Infernal Balm",
+      "desc": "+2 DEF now and +1 DEF on your next 2 turns"
+    },
+    "I061": {
+      "name": "Nectar of the Gods",
+      "desc": "+2 AP and +1 DEF"
+    },
+    "I062": {
+      "name": "Blinding Ash",
+      "desc": "Halve the enemy's ATK for 2 turns"
+    },
+    "I063": {
+      "name": "Predator's Hook",
+      "desc": "Steal 2 ATK from the enemy"
+    },
+    "I064": {
+      "name": "Dragon Toxin",
+      "desc": "The enemy loses 2 DEF on each of its next 3 turns"
+    },
+    "I065": {
+      "name": "Tears of Twilight",
+      "desc": "Swap your Knight's ATK and DEF"
+    },
+    "I066": {
+      "name": "Bloodfury",
+      "desc": "You can attack twice this turn"
+    },
+    "I067": {
+      "name": "Die of Fate",
+      "desc": "Die: 1 −2 DEF · 2–3 draw 1 · 4–5 +2 ATK · 6 +2 AP"
+    },
+    "I068": {
+      "name": "Martyr's Rite",
+      "desc": "Lose 4 DEF (minimum 1) and gain +3 AP"
+    },
+    "I069": {
+      "name": "Phantom Hand",
+      "desc": "Steal a random card from the enemy slots"
+    },
+    "I070": {
+      "name": "Storm Elixir",
+      "desc": "+3 DEF and the enemy loses 1 AP"
+    },
+    "I071": {
+      "name": "Toxic Smoke",
+      "desc": "The enemy's next Refill fills only 1 slot"
+    },
+    "T072": {
+      "name": "Dark Avalanche",
+      "desc": "On arrival, 4 damage to both Knights"
+    },
+    "T073": {
+      "name": "Sacred Spring",
+      "desc": "Your Knight recovers 2 DEF on each of your turns"
+    },
+    "T074": {
+      "name": "Prison of Thorns",
+      "desc": "Whoever equips a Weapon loses 1 DEF"
+    },
+    "T075": {
+      "name": "Glacial Torpor",
+      "desc": "Your opponent's equipment costs 1 more AP"
+    },
+    "T076": {
+      "name": "Twin Shadow",
+      "desc": "The two Knights swap ATK"
+    },
+    "T077": {
+      "name": "Quicksand",
+      "desc": "Whoever ends the turn without attacking loses 2 DEF"
+    },
+    "T078": {
+      "name": "Healing Mist",
+      "desc": "+1 AP to both Knights every turn"
+    },
+    "T079": {
+      "name": "Spider's Snare",
+      "desc": "Your opponent can use only 2 slots"
+    }
+  },
+  "profile": {
+    "titleA": "Your",
+    "titleB": "Profile",
+    "player": "Player",
+    "editName": "Edit name",
+    "saveName": "Save name",
+    "faction": "Faction",
+    "gender": "Gender",
+    "female": "Female",
+    "male": "Male",
+    "plan": "Active plan",
+    "none": "None",
+    "level": "Level",
+    "coins": "Coins",
+    "record": "Wins / Losses",
+    "tiers": {
+      "tier-1": "Warrior",
+      "tier-2": "Champion",
+      "tier-3": "Legend"
+    },
+    "factions": {
+      "cavalieri": "The Knights",
+      "non_morti": "The Undead"
+    },
+    "settings": "Settings",
+    "languageHint": "Applies to the site and the game.",
+    "logout": "Log out",
+    "delete": "Delete account",
+    "deleteTitle": "Delete your account?",
+    "deleteBodyA": "This action is",
+    "deleteIrreversible": "irreversible",
+    "deleteBodyB": ". All your cards, decks, progress and data will be gone forever.",
+    "deleting": "Deleting…",
+    "deleteForever": "Delete forever"
+  },
+  "login": {
+    "errCredentials": "Wrong email or password.",
+    "errConfirm": "Please confirm your email first: check your inbox.",
+    "errExists": "An account with this email already exists: log in.",
+    "errPassword": "Your password must be at least 6 characters.",
+    "errGoogle": "Google sign-in isn't available yet: use email and password.",
+    "errRate": "Too many attempts: try again in a few minutes.",
+    "errGeneric": "Something went wrong while logging in. Please try again.",
+    "errConfig": "Supabase is not configured: check the .env file",
+    "signedUp": "You're signed up! We've sent you an email: click the link to confirm your account, then log in.",
+    "subtitle": "Log in to begin your adventure",
+    "tabLogin": "Log in",
+    "tabSignup": "Sign up",
+    "email": "Email",
+    "password": "Password",
+    "passwordNew": "Password (min. 6 characters)",
+    "wait": "Please wait…",
+    "submitLogin": "Log in",
+    "submitSignup": "Create account",
+    "or": "or",
+    "redirect": "Redirecting…",
+    "google": "Continue with Google",
+    "termsA": "By logging in, you accept our",
+    "terms": "Terms of Service",
+    "termsB": "and",
+    "privacy": "Privacy Policy"
+  },
+  "create": {
+    "errShort": "Your nickname must be at least 2 characters.",
+    "errLong": "Your nickname can't be longer than 20 characters.",
+    "errFaction": "Choose a faction to continue.",
+    "errSave": "Couldn't save your character. Please try again.",
+    "titleA": "Create your",
+    "titleB": "Character",
+    "lead": "Choose a name, a gender and a faction to enter the arena.",
+    "nickname": "Nickname",
+    "nicknamePh": "Your name in the arena…",
+    "nicknameHint": "2 to 20 characters",
+    "gender": "Gender",
+    "faction": "Faction",
+    "saving": "Forging your character…",
+    "submit": "Enter the Arena"
+  },
+  "plans": {
+    "perMonth": "/month",
+    "features": {
+      "full": "Full access to the game",
+      "rare1": "1 rare card pack per month",
+      "rare2": "2 rare card packs per month",
+      "premium2": "2 premium card packs per month",
+      "map": "Access to the world map",
+      "mmStd": "Standard matchmaking",
+      "mmPrio": "Priority matchmaking",
+      "badge": "Exclusive badge",
+      "legend": "Legendary badge and exclusive avatar",
+      "early": "Early access to new expansions"
+    },
+    "titleA": "Choose your",
+    "titleB": "Plan",
+    "lead": "Pick a monthly plan and unleash the arena's full potential.",
+    "popular": "Most popular",
+    "wait": "Please wait…",
+    "choose": "Choose {name}",
+    "error": "Couldn't select the plan. Please try again."
+  },
+  "lobby": {
+    "ranks": [
+      "Apprentice",
+      "Warrior",
+      "Silver Knight",
+      "Golden Knight",
+      "Champion",
+      "Legend"
+    ],
+    "actions": {
+      "collection": [
+        "Collection",
+        "Browse your cards"
+      ],
+      "deck": [
+        "Deck Builder",
+        "Build a deck"
+      ],
+      "shop": [
+        "Shop",
+        "Buy packs"
+      ],
+      "leaderboard": [
+        "Leaderboard",
+        "The global ranking"
+      ],
+      "profile": [
+        "Profile",
+        "Settings"
+      ]
+    },
+    "tier": "Plan tier {n}",
+    "rankLine": "{rank} — Level {level}",
+    "wins": "Wins",
+    "losses": "Losses",
+    "winRate": "Win rate",
+    "coins": "Coins",
+    "pendingTitle": "Packs to claim",
+    "packPremium": "Premium Pack",
+    "packStandard": "Standard Pack",
+    "tapToOpen": "Tap to open",
+    "playAi": "Play against the Computer",
+    "playPvp": "Play against other players",
+    "soon": "Coming soon",
+    "pvpSoon": "Online PvP is coming soon",
+    "firstTitle": "Your deck is ready",
+    "firstBody": "Your first cards are in hand. Put them to the test in your first battle.",
+    "firstCta": "Fight your first battle"
+  },
+  "notFound": {
+    "body": "This corner of the map has yet to be explored.",
+    "home": "Back to Home"
+  },
+  "board": {
+    "titleA": "Global",
+    "titleB": "Leaderboard",
+    "loading": "Loading leaderboard…",
+    "empty": "No players on the leaderboard yet.",
+    "player": "Player",
+    "elo": "Elo",
+    "wins": "Wins",
+    "level": "Level",
+    "anon": "Anonymous",
+    "you": "(You)",
+    "lv": "Lv. {n}"
+  },
+  "run": {
+    "nodes": {
+      "battle": "Battle",
+      "elite": "Elite",
+      "event": "Event",
+      "shop": "Merchant",
+      "forge": "Forge",
+      "camp": "Camp",
+      "boss": "Boss"
+    },
+    "enemies": {
+      "battle": [
+        "Raiders of the Pass",
+        "The Crow Band",
+        "Renegade Sellswords",
+        "The Corrupt Guard",
+        "Void Cultists",
+        "Ash Reavers"
+      ],
+      "elite": [
+        "Champions of the Pit",
+        "Knights of the Skull",
+        "The Broken Order",
+        "Wardens of the Seal"
+      ],
+      "boss": [
+        "The Lord of Ruin",
+        "The Spectral Queen",
+        "The Black King"
+      ]
+    },
+    "log": {
+      "start": "The run begins",
+      "actEnemy": "Act {act}: {name}",
+      "fallen": "Fallen: {names}",
+      "lostBoss": "Defeated by the boss: the run is over.",
+      "lostEnemy": "Defeated by the enemy: the run is over.",
+      "won": "You slew the final boss: run won!",
+      "victory": "Victory! +{gold} gold",
+      "newCard": "New card: {name}",
+      "newAct": "Act {act} begins",
+      "event": "{title}: {msg}",
+      "bought": "Bought: {name}",
+      "removed": "Removed: {name}",
+      "healed": "Healed at the merchant: {name} (DEF {def})",
+      "forged": "Forged: {name}",
+      "rest": "Rest: the Knights regain their strength",
+      "trained": "Training: {name} ATK {atk}"
+    },
+    "events": {
+      "altare": {
+        "title": "Altar of Blood",
+        "text": "A blackened altar throbs with power. It demands a tribute of blood in exchange for strength.",
+        "o": [
+          [
+            "Offer blood",
+            "Your healthiest Knight loses 3 DEF. Gain a Rare card or better."
+          ],
+          [
+            "Walk on",
+            "Nothing happens."
+          ]
+        ],
+        "m": {
+          "gain": "{name} −3 DEF, gained {card}",
+          "none": "Nothing happened"
+        }
+      },
+      "viandante": {
+        "title": "Wounded Wanderer",
+        "text": "A wounded wanderer sits by the roadside, clutching a satchel.",
+        "o": [
+          [
+            "Help him (25 gold)",
+            "He thanks you with a card."
+          ],
+          [
+            "Rob him",
+            "+30 gold, but your first Knight loses 2 DEF in the scuffle."
+          ],
+          [
+            "Ignore him",
+            "Move on."
+          ]
+        ],
+        "m": {
+          "gain": "gained {card}",
+          "rob": "+30 gold, {name} −2 DEF",
+          "none": "Moved on"
+        }
+      },
+      "fonte": {
+        "title": "Holy Spring",
+        "text": "Clear water wells up from a rock carved with runes.",
+        "o": [
+          [
+            "Drink",
+            "All Knights regain 3 DEF."
+          ],
+          [
+            "Fill a vial",
+            "Gain a Healing Flask."
+          ]
+        ],
+        "m": {
+          "drink": "Knights +3 DEF",
+          "vial": "gained {card}"
+        }
+      },
+      "forziere": {
+        "title": "Sealed Chest",
+        "text": "An iron chest, bound by an ancient seal. It could be a trap.",
+        "o": [
+          [
+            "Force it open",
+            "Half the time: +60 gold. Otherwise your healthiest Knight loses 4 DEF."
+          ],
+          [
+            "Leave it",
+            "Better not to risk it."
+          ]
+        ],
+        "m": {
+          "gold": "+60 gold",
+          "trap": "a trap! {name} −4 DEF",
+          "none": "Left alone"
+        }
+      },
+      "armaiolo": {
+        "title": "Wandering Armourer",
+        "text": "An old armourer offers his services, free of charge, to those who fight the darkness.",
+        "o": [
+          [
+            "Accept",
+            "Upgrade a random card in your Rack."
+          ],
+          [
+            "Refuse",
+            "Move on."
+          ]
+        ],
+        "m": {
+          "nothing": "no card to upgrade",
+          "up": "upgraded {card}",
+          "none": "Moved on"
+        }
+      },
+      "tomba": {
+        "title": "Ancient Tomb",
+        "text": "The tomb of a forgotten king. Its treasure is guarded by a curse.",
+        "o": [
+          [
+            "Desecrate",
+            "Gain an Epic card or better, but all Knights lose 2 DEF."
+          ],
+          [
+            "Pay your respects",
+            "Move on in silence."
+          ]
+        ],
+        "m": {
+          "gain": "gained {card}, Knights −2 DEF",
+          "none": "Moved on"
+        }
+      }
+    }
+  },
+  "map": {
+    "reasons": {
+      "no-gold": "Not enough gold.",
+      "rack-full": "Your Rack is full (up to {max} cards).",
+      "rack-too-small": "Your Rack can't drop below {min} cards.",
+      "already-removed": "You've already removed a card on this visit.",
+      "full-health": "This Knight is already at full strength.",
+      "cannot-upgrade": "This card can't be upgraded.",
+      "not-allowed": "You can't pick this option.",
+      "unreachable": "You can't reach that node.",
+      "knights-count": "You need exactly {knights} Knights.",
+      "cards-count": "You need exactly {cards} cards."
+    },
+    "notPossible": "Action not possible ({reason}).",
+    "fallen": "Fallen",
+    "randomDeck": "Random deck",
+    "newRun": "New run",
+    "intro": "You bring {knights} (they are your lives) and {cards} from your deck. Cross 3 acts to reach the final boss: damage to your Knights carries over between battles, and a fallen Knight is a life lost. Opponents always field 5 Knights.",
+    "nKnights": "{n} Knights",
+    "nCards": "{n} cards",
+    "pickDeck": "1. Choose a saved deck",
+    "loadingDecks": "Loading decks…",
+    "noDecks": "No deck with 5 Knights: build one in the Deck Builder, or start with a random deck.",
+    "deckBtn": "{name} ({n} cards)",
+    "startRandom": "Start with a random deck",
+    "knights": "Knights",
+    "pickCards": "2. Choose {n} cards — {picked}/{n}",
+    "tooFew": "This deck has only {have} cards: you need {need}.",
+    "auto": "Auto-pick",
+    "clear": "Clear selection",
+    "start": "Start the run",
+    "battleBody": "The enemy fields 5 Knights and a Rack of {enemy} cards. You fight with {knights} Knights and {cards} cards. A coin toss decides who goes first.",
+    "fight": "Fight at the table",
+    "rewardTitle": "Victory! Choose a card",
+    "rewardBody": "+{gold} gold. Choose 1 card to add to your run's Rack.",
+    "skip": "Skip",
+    "sold": "Sold",
+    "gold": "{n} gold",
+    "removeCard": "Remove a card ({n} gold)",
+    "healKnight": "Heal a Knight: +{amount} DEF ({n} gold)",
+    "leaveShop": "Leave the merchant",
+    "healAction": "heal",
+    "forgeBody": "Upgrade a card: weapons and shields +1 bonus (up to {n} times), items −1 UC.",
+    "bonus": "bonus +{n}",
+    "leaveForge": "Leave the forge",
+    "rest": "Rest: every Knight recovers half of their base DEF",
+    "train": "Train: one Knight gains +1 ATK permanently",
+    "trainAction": "train",
+    "runWon": "Run won!",
+    "runOver": "Run over",
+    "wonBody": "You defeated all three bosses.",
+    "lostBody": "You fell in act {act}.",
+    "stats": "Battles won: {battles} (elite {elites}, boss {bosses}). Cards earned: {cards}. Knights fallen: {lost}.",
+    "toCollection": "The cards you earned have been added to your collection.",
+    "notToCollection": "The cards you earned stay in the run and don't join your collection.",
+    "confirmAbandon": "Abandon the run? Your progress will be lost.",
+    "act": "Act {act} of {n}",
+    "rack": "Rack: {n} cards",
+    "lives": "Lives: {alive}/{n}",
+    "deck": "Deck: {name}",
+    "hideCards": "Hide cards",
+    "showCards": "Show cards",
+    "abandon": "Abandon",
+    "log": "Journal",
+    "rackTitle": "Run Rack",
+    "mapTitle": "Map — act {act}",
+    "pickNode": "Choose your next node (the glowing ones)."
+  },
+  "filter": {
+    "title": "Filters",
+    "type": "Type",
+    "rarity": "Rarity",
+    "clear": "Clear filters"
+  },
+  "collection": {
+    "new": "New",
+    "owned": "Owned:",
+    "titleA": "Your",
+    "titleB": "Collection",
+    "lead": "Browse every card. Click one to take a closer look.",
+    "progress": "Progress",
+    "total": "Total",
+    "search": "Search cards…",
+    "empty": "No cards found.",
+    "markAllSeen": {
+      "one": "Mark as seen (1)",
+      "other": "Mark all as seen ({count})"
+    }
+  },
+  "deck": {
+    "howMany": "How many copies do you want to field?",
+    "confirmQty": "Confirm — Field ×{n}",
+    "removeName": "Remove {name} from the deck",
+    "card": "card",
+    "removeTitle": "Remove from deck",
+    "errRandom": "Not enough cards! You need at least {k} knights and {c} equipment cards.",
+    "errPartial": "Incomplete deck: {k} knights, {c} cards.",
+    "errNoFill": "No cards available to complete the deck.",
+    "errFill": "Not enough cards: deck at {k}/{kn} knights and {c}/{cn} cards.",
+    "unnamed": "Unnamed deck",
+    "errMax": "Up to {n} saved decks! Delete one to save a new deck.",
+    "random": "Random deck",
+    "full": "The deck is already complete",
+    "fillHint": "Keeps the cards you picked and fills the rest at random ({k} knights + {c} cards)",
+    "fill": "Auto-fill",
+    "pickKnights": "Choose Knights",
+    "customize": "Customise deck",
+    "search": "Search cards…",
+    "yourDeck": "Your deck",
+    "namePh": "Deck name…",
+    "knightsCount": "{n}/{max} knights",
+    "equipment": "Equipment:",
+    "total": "Total: {n}/{max}",
+    "ready": "✓ Ready!",
+    "removeHint": "Click × (or right-click a card) to remove it from the deck",
+    "selectedKnights": "Selected Knights:",
+    "emptyHint": "Click the cards on the left to add them.",
+    "saving": "Saving…",
+    "save": "Save deck ({n}/{max})",
+    "play": "Start match",
+    "clear": "Clear deck",
+    "saved": "Saved decks ({n}/{max})",
+    "deckLine": "{k} knights · {c} cards",
+    "delete": "Delete deck"
+  },
+  "shop": {
+    "std": {
+      "knight": [
+        "Knight Pack",
+        "5 Knight cards"
+      ],
+      "item": [
+        "Item Pack",
+        "5 Item cards"
+      ],
+      "shield": [
+        "Shield Pack",
+        "5 Shield cards"
+      ],
+      "terrain": [
+        "Terrain Pack",
+        "5 Terrain cards"
+      ],
+      "weapon": [
+        "Weapon Pack",
+        "5 Weapon cards"
+      ]
+    },
+    "prm": {
+      "knight": [
+        "Premium Knights",
+        "Warlords born of the dark. Five knights of high lineage. No commons, only predators."
+      ],
+      "item": [
+        "Premium Items",
+        "Relics stolen from the fallen. Five items of dark power. Only the rare and the legendary."
+      ],
+      "shield": [
+        "Premium Shields",
+        "Bulwarks forged in cursed steel. Five relentless shields. Commons need not apply."
+      ],
+      "terrain": [
+        "Premium Terrains",
+        "Battlefields where gods have fallen. Five high-rarity terrains. Here, fate is no accident."
+      ],
+      "weapon": [
+        "Premium Weapons",
+        "Forged in dark fire. Five weapons, Rare or Legendary guaranteed. Nothing ordinary."
+      ],
+      "mix": [
+        "Premium Mix",
+        "The plunder of Fallen Kings. Five assorted cards of the highest rank. For true conquerors only."
+      ]
+    },
+    "coins": {
+      "coins-1": "Pouch of Coins",
+      "coins-2": "Chest of Coins",
+      "coins-3": "Royal Treasure",
+      "coins-4": "The Emperor's Tribute"
+    },
+    "bought": "✓ Purchased!",
+    "discount": "{n} bonus",
+    "title": "Shop",
+    "rowStd": "Standard Packs",
+    "rowPrm": "Premium Packs",
+    "rowMix": "Premium Mix & Coins",
+    "lead": "Card packs for in-game coins. Every pack shows its contents and real odds per rarity.",
+    "contents": "{n} cards · {type}",
+    "contentsMix": "{n} cards of every type",
+    "dealTitle": "Deal of the day",
+    "dealEnds": "Changes in {time}",
+    "featured": "Featured",
+    "buy": "Buy",
+    "confirmTitle": "Confirm purchase",
+    "confirm": "Buy and open",
+    "odds": "Odds per card",
+    "price": "Price",
+    "balance": "Your balance",
+    "after": "Balance after purchase",
+    "missing": "You need {n} more coins.",
+    "noRefund": "The pack opens right after purchase. In-game coins only, no real payment.",
+    "error": "Purchase failed: no coins were taken. Please try again.",
+    "stdSub": "100 coins · every rarity",
+    "prmSub": "400 coins · no commons",
+    "rowCoins": "Coins",
+    "coinsSub": "Real-money purchases are not active in this version.",
+    "soon": "soon",
+    "realSoon": "Real payments not active"
+  },
+  "chest": {
+    "open": "Open the chest",
+    "tap": "Tap the chest to open it",
+    "sub": "Starter chest — {n} cards: a deck ready to play",
+    "contents": "Inside the chest",
+    "added": "{total} cards added to your collection: {k} Knights + {c} cards, a complete deck already.",
+    "already": "The starter chest has already been opened.",
+    "continue": "Continue →"
+  },
+  "pack": {
+    "drag": "← Drag to reveal →",
+    "premium": "Premium Pack",
+    "standard": "Standard Pack",
+    "five": "5 cards",
+    "seal": "Tap to break the seal",
+    "got": "Cards obtained!",
+    "saving": "Saving…",
+    "claim": "✦ Claim & close",
+    "cancel": "Cancel",
+    "skip": "Skip ›",
+    "flip": "Flip the card"
+  },
+  "game": {
+    "reasons": {
+      "not-your-turn": "It's not your turn.",
+      "no-pa": "Not enough Action Points (AP) for this card.",
+      "no-def-boost": "Your Knight's defence is locked: you can't raise it.",
+      "no-enemy-knight": "There's no enemy Knight to strike.",
+      "no-knight": "You have no Knight on the field.",
+      "already-attacked": "You've already attacked this turn.",
+      "blocked": "Your Knight is blinded or bound: it can't attack.",
+      "empty-slot": "There's no card in this slot.",
+      "game-over": "The match is over.",
+      "bound": "Your deck is bound in chains: no Refill this turn.",
+      "frozen": "Everlasting Ice freezes the decks: nobody can Refill.",
+      "no-draw": "The Sacrifice prevents you from drawing.",
+      "no-shield": "Bonebreaker: you cannot use Shields this turn.",
+      "slot-locked": "This slot is locked by the Spider Trap.",
+      "no-enemy-cards": "The enemy has no cards in its slots to steal."
+    },
+    "notPossible": "Move not possible ({reason}).",
+    "log": {
+      "coin": "Coin toss: {name} goes first",
+      "knight": "{name} fields {card}",
+      "equip": "{name} plays {card}",
+      "discard": "{name} destroys a card",
+      "terrain": "Terrain: {card}",
+      "terrainGone": "The terrain fades",
+      "attack": "{name} attacks: {dmg} damage",
+      "felled": " — Knight slain!",
+      "turn": "{name}'s turn",
+      "wins": "{name} wins",
+      "draw": "Draw",
+      "fell": "{k} falls!"
+    },
+    "you": "You",
+    "challenger": "Challenger",
+    "aiNames": [
+      "The Faceless Knight",
+      "The Grey Blade",
+      "The Lord of Ashes",
+      "The Silent Sentinel"
+    ],
+    "diff": {
+      "facile": [
+        "Easy",
+        "Makes plenty of mistakes, plays cards at random and sometimes forgets to attack."
+      ],
+      "medio": [
+        "Medium",
+        "Plays it straight: draws, equips and attacks."
+      ],
+      "difficile": [
+        "Hard",
+        "Weighs every card, keeps the useful ones and plays terrains and items at the right moment. Stronger deck."
+      ]
+    },
+    "kindAi": "AI",
+    "kindOnline": "online",
+    "kindYou": "you",
+    "knightsTitle": "Knights: on the field, in reserve, fallen",
+    "over": "Match over",
+    "falling": "A Knight falls…",
+    "yourTurn": "Your turn",
+    "theirTurn": "{name}'s turn…",
+    "attackTitle": "Attack the enemy Knight",
+    "blocked": "BOUND",
+    "done": "DONE",
+    "attack": "ATTACK",
+    "endTurn": "End turn",
+    "controls": "Click or drag up: play · Right-click: destroy · Hover: enlarge",
+    "thinking": "Your opponent is thinking…",
+    "youStart": "You go first",
+    "theyStart": "{name} goes first",
+    "gold": "+{n} gold · ",
+    "win": "VICTORY",
+    "loss": "DEFEAT",
+    "drawBig": "DRAW",
+    "versus": "{a} versus {b} · {n} moves",
+    "aiLabel": "{name} AI:",
+    "loginToSave": "(log in to keep your gold and ELO)",
+    "rematch": "Rematch",
+    "changeDeck": "Change deck",
+    "exit": "Exit",
+    "ifLose": "if you lose {n} ELO",
+    "sitDown": "Take your seat",
+    "intro": "One match against one opponent: {total}-card decks ({k} Knights + {c}) each. A coin toss decides who goes first. Whoever slays all of the other's Knights wins.",
+    "difficulty": "Opponent difficulty",
+    "rewardIfWin": "· reward if you win",
+    "loadingDecks": "Loading decks…",
+    "playWith": "Play with “{name}”",
+    "selected": " · selected",
+    "playRandom": "Play with a random deck",
+    "noDecks": "No complete deck ({k} Knights + {c} cards = {total}) saved in the Deck Builder.",
+    "abandonAi": "Abandon the match? It counts as a defeat ({n} ELO).",
+    "abandonQ": "Abandon the match?",
+    "abandon": "Abandon",
+    "busyDeck": "A match is in progress: finish or abandon it to use the new deck",
+    "loadAssets": "Gathering cards and sounds…",
+    "loadCandles": "Lighting the candles…",
+    "loadShuffle": "Shuffling the cards…",
+    "loadTable": "Setting the table…",
+    "tips": [
+      "A Knight's Action Points never refill: spend them wisely.",
+      "A Terrain you draw takes effect at once, and its slot fills up again.",
+      "Whoever slays all 5 of the opponent's Knights wins.",
+      "Weapons raise ATK, shields raise DEF: equipping them costs AP.",
+      "One draw per turn: fill the 3 slots of your Rack.",
+      "Pick your difficulty: the Hard AI plays better, but pays double.",
+      "A coin toss decides who goes first.",
+      "A deck has 30 cards: 5 Knights and 25 equipment cards."
+    ],
+    "pileKnights": "Knights",
+    "pileRack": "Rack",
+    "buffs": {
+      "sabbia": "Blinded",
+      "noAttack": "No attack",
+      "veleno": "Poison",
+      "lacrima": "Tear",
+      "noDefBoost": "DEF locked",
+      "noDraw": "No draw",
+      "riflesso": "Reflection",
+      "tetano": "Tetanus",
+      "tossina": "Toxin",
+      "balsamo": "Balm",
+      "terrore": "Terror",
+      "polvere": "Dust",
+      "cenere": "Ash",
+      "noShield": "No shields",
+      "avvinghia": "Bound",
+      "fumo": "Smoke",
+      "chiodi": "Spikes",
+      "berserk": "Berserk",
+      "sete": "Thirst",
+      "esecuzione": "Execution",
+      "mietitura": "Reaping",
+      "furia": "Fury ×2",
+      "saldo": "Steady",
+      "assorbe": "Absorb",
+      "smorza": "Dampen",
+      "spine": "Thorns",
+      "scaglie": "Scales",
+      "fiala": "Mist",
+      "essenza": "Essence",
+      "sottraiLock": "No attack"
+    },
+    "logYou": {
+      "coin": "Coin toss: you go first",
+      "knight": "You field {card}",
+      "equip": "You play {card}",
+      "discard": "You destroy a card",
+      "attack": "You attack: {dmg} damage",
+      "turn": "Your turn",
+      "wins": "You win"
+    },
+    "coinEgg": {
+      "title": "The treasurer is awake",
+      "body": "A hundred clinks woke the king's treasurer. He tosses you a coin to make you stop."
+    },
+    "hud": {
+      "turn": "Taking turn",
+      "noKnight": "No Knight on the field"
+    },
+    "fx": {
+      "firstDef": "{k} enters with +{n} DEF",
+      "pact": "Pact: {k} pays 1 AP with {n} DEF",
+      "smoked": "Toxic Smoke: {k} refills a single slot",
+      "scourge": "Scourge: {k} loses {n} AP",
+      "bonebreak": "Bonebreaker: {k} cannot use Shields next turn",
+      "rage": "Fury: {k} survives and gains +{n} ATK",
+      "drink": "Thirst: {k} heals {n} DEF",
+      "mirror": "{card}: {k} takes {n} damage back",
+      "prick": "Thorns: {k} takes {n} damage",
+      "harvest": "Reaping: {k} gains +{n} AP",
+      "devastate": "Devastation: {tc} is shattered",
+      "miss": "Missed! {card}'s blow cuts through empty air",
+      "sink": "Quicksand: {k} loses {n} DEF",
+      "shadow": "Shadow: {k} reforms at 1 DEF",
+      "revive": "Essence of the Tomb: {k} rises again with {n} DEF",
+      "legacy": "Legacy: the next Knight will enter with +{n} DEF",
+      "martyr": "Martyrdom: {k} loses {n} DEF",
+      "end_terrore": "Terror fades: {k} recovers {n} ATK",
+      "end_polvere": "The Dark Dust clears: {k} recovers {n} ATK",
+      "end_cenere": "The Ash settles: {k} recovers {n} ATK",
+      "end_berserk": "The Venom's fury fades: {k} loses {n} ATK",
+      "tick_tetano": "Tetanus: {k} loses {n} DEF ({turns} turns left)",
+      "tick_tossina": "Dragon Toxin: {k} loses {n} DEF ({turns} turns left)",
+      "tick_balsamo": "Infernal Balm: {k} recovers {n} DEF ({turns} turns left)",
+      "plague": "Plague: {k} loses {n} DEF",
+      "discipline": "Discipline: {k} recovers {n} AP",
+      "bruma": "Healing Mist: {k} recovers {n} AP",
+      "avalanche": "{card}: {k} takes {n} damage",
+      "spring": "{card}: {k} recovers {n} DEF",
+      "terror": "Terror: {k} has −{n} ATK for {turns} turns",
+      "ancient": "Ancient blood: +{n} ATK for the fallen Knights",
+      "crown": "Crown: {k} gains +{n} extra ATK",
+      "briars": "Thorn Prison: {k} loses {n} DEF",
+      "tetanus": "{card}: {k} will lose {n} DEF over the next {turns} turns",
+      "spikes": "{card}: {k}'s next Shield will give {n} less DEF",
+      "execution": "{card}: +{n} damage against a foe with 4 DEF or less",
+      "thirst": "{card}: the next hit heals {n} DEF",
+      "weight": "{card}: {k} bends under the weight and loses {n} DEF",
+      "bind": "{card}: {k} cannot Refill next turn",
+      "reap": "{card}: if {k} kills this turn, +{n} AP",
+      "smash": "{card}: {k} loses {n} DEF granted by Shields",
+      "void": "{card}: the {terrain} terrain is voided",
+      "stun": "{card}: {k} is stunned and loses {n} AP",
+      "purify": "{card}: {n} curses burned away",
+      "nailed": "Spikes: {k}'s Shield gives {n} less DEF",
+      "trench": "{card}: +{n} DEF dug in",
+      "steady": "{card}: the next blow to {k} is reduced by {n}",
+      "scales": "{card}: the scales will repel the next enemy Item",
+      "dampen": "{card}: for {turns} turns no blow deals more than {n}",
+      "thorns": "{card}: for {turns} turns whoever attacks {k} takes {n} damage",
+      "absorb": "{card}: the next blow to {k} will be halved",
+      "cursed": "{card}: {k} loses {n} ATK",
+      "heir": "{card}: if {k} falls, the next one enters with +{n} DEF",
+      "warded": "Scales: {card} is repelled",
+      "immune": "Silent: {k} ignores {card}",
+      "heal": "{card}: {k} recovers {n} DEF",
+      "pa": "{card}: {k} gains +{n} AP",
+      "blind": "{card}: {k} cannot attack next turn",
+      "disarm": "{card}: {k} loses {n} ATK from Weapons",
+      "berserk": "{card}: {k} +{n} ATK and −{m} DEF for {turns} turns",
+      "bleed": "{card}: {k} loses {n} DEF and cannot heal for {turns} turns",
+      "draw": "{card}: draw {n} card",
+      "sacrifice": "{card}: {k} burns with black fire (15/15, 0 AP)",
+      "wipe": "{card}: {n} enemy cards swept away",
+      "mist": "{card}: the next attack against {k} may miss",
+      "weaken": "{card}: {k} has −{n} ATK for {turns} turns",
+      "grave": "{card}: if {k} falls next turn, it returns with {n} DEF",
+      "balm": "{card}: {k} +{n} DEF and +1 DEF for {turns} turns",
+      "nectar": "{card}: {k} +{n} AP and +{m} DEF",
+      "ash": "{card}: {k} loses {n} ATK for {turns} turns",
+      "hook": "{card}: {n} ATK torn from {k}",
+      "toxin": "{card}: {k} will lose {n} DEF for {turns} turns",
+      "swap": "{card}: {k} now has ATK {n} and DEF {m}",
+      "fury": "{card}: {k} can attack twice",
+      "dice1": "Die of Destiny: {roll}! {k} loses {n} DEF",
+      "dice2": "Die of Destiny: {roll}! Draw {n} card",
+      "dice4": "Die of Destiny: {roll}! {k} +{n} ATK",
+      "dice6": "Die of Destiny: {roll}! {k} +{n} AP",
+      "rite": "{card}: {k} sheds {m} DEF and gains +{n} AP",
+      "steal": "{card}: {tc} stolen",
+      "drain": "{card}: {k} loses {n} AP",
+      "smoke": "{card}: {k}'s next Refill will fill only 1 slot"
+    }
+  },
+  "audio": {
+    "title": "AUDIO SETTINGS",
+    "aria": "Audio settings",
+    "master": "Master",
+    "music": "Music",
+    "sfx": "Effects",
+    "detail": "Effect details",
+    "cats": {
+      "cards": "Cards",
+      "combat": "Combat",
+      "ui": "Interface"
+    },
+    "musicOn": "Background music",
+    "mute": "Mute all",
+    "settings": "Settings",
+    "fastFx": "Fast animations"
+  },
+  "kingdom": {
+    "title": "Kingdom map",
+    "lead": "Knights and Undead fight over the kingdom, territory by territory. Every territory gives a weekly reward to the faction that holds it.",
+    "mock": "Test data",
+    "mockHint": "Territories are generated locally: with multiplayer they will come from the server.",
+    "provisional": "Placeholder image",
+    "loading": "Loading the map…",
+    "error": "The map could not be loaded. Try again shortly.",
+    "select": "Select a territory on the map or from the list.",
+    "contested": "Contested land",
+    "contestedHint": "Nobody's: the first faction to conquer it takes the reward.",
+    "owner": "Faction",
+    "reward": "Weekly reward",
+    "gold": "{n} coins",
+    "cards": {
+      "one": "{count} card",
+      "other": "{count} cards"
+    },
+    "hex": "Hex {q}, {r}",
+    "cells": "{n} hexes",
+    "center": "Centre on map",
+    "balance": "Balance of power",
+    "territories": {
+      "one": "{count} territory",
+      "other": "{count} territories"
+    },
+    "perWeek": "{n} coins a week",
+    "week": "Week from {date}",
+    "list": "All territories",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Whole map",
+    "grid": "Grid",
+    "coords": "Coordinates",
+    "help": "Drag to move · wheel or two fingers to zoom · click to select · arrows and + / − on the keyboard",
+    "aria": "Kingdom map with the factions' territories",
+    "roledescription": "interactive map"
+  },
+  "campaign": {
+    "title": "Campaign",
+    "loading": "Unrolling the map…",
+    "aria": "Campaign map",
+    "close": "Close",
+    "mapShort": "Map",
+    "backToMap": "Back to the map",
+    "afterWinHint": "The map will show what you earned.",
+    "afterLossHint": "The map will show what is left of the garrison.",
+    "inBattle": "Battle for {place}",
+    "bossShort": "The first enemy Knight is a champion: +3 DEF and +2 ATK.",
+    "peek": "Watchtower: the next enemy card is {card}",
+    "defender": {
+      "cavalieri": "{place} Garrison",
+      "non_morti": "{place} Horde"
+    },
+    "progress": "Territories: {n} of {total}",
+    "legendaryBadge": "Legendary {n}",
+    "selectHint": "Tap a territory on the map to see its garrison, rule and reward.",
+    "recommended": "Recommended: {place}",
+    "production": {
+      "one": "One day of production: +{ferro} Iron and +{oro} gold from your territories.",
+      "other": "{count} days of production: +{ferro} Iron and +{oro} gold from your territories."
+    },
+    "fortBuilt": "{fort} built in {place}.",
+    "garrisonAria": "Garrison: {left} of {total}",
+    "tab": {
+      "info": "Territory",
+      "diary": "Journal"
+    },
+    "legend": {
+      "yours": "Your territories",
+      "attackable": "Attackable now (bordering yours)",
+      "far": "Still out of reach: take the nearby ones first",
+      "garrison": "Garrison: each win removes one pip"
+    },
+    "tip": {
+      "owned": "Yours",
+      "attackable": {
+        "one": "Attackable · {count} more win",
+        "other": "Attackable · {count} more wins"
+      },
+      "far": "Too far: it doesn't border your territories"
+    },
+    "res": {
+      "stendardi": "Banners",
+      "ferro": "Iron",
+      "reliquie": "Relics",
+      "oro": "Gold",
+      "stendardiHint": "Needed to attack. A daily chest of 3 in your notifications, +1 for every win in normal matches, 10 at most.",
+      "ferroHint": "Your territories produce Iron every day: it builds fortifications.",
+      "reliquieHint": "Only from fortresses and capitals. In the Collection they create a card of your choice.",
+      "oroHint": "The same gold as the Shop: it comes from conquests and fortresses."
+    },
+    "type": {
+      "village": "Village",
+      "contested": "Contested land",
+      "fortress": "Fortress",
+      "capital": "Capital"
+    },
+    "rule": {
+      "none": "No special rule: a regular battle.",
+      "palude": {
+        "name": "Marsh",
+        "desc": "Mist of the Dead always active: it returns every time it expires. Every attack has a 25% chance to miss.",
+        "short": "Marsh: Mist of the Dead always active"
+      },
+      "passo": {
+        "name": "Pass",
+        "desc": "Earth Rift from the first turn: every attack deals +2 damage, for 3 turns.",
+        "short": "Pass: Earth Rift from turn one"
+      },
+      "fortezza": {
+        "name": "Fortified walls",
+        "desc": "The enemy holds the walls: +2 DEF to all of their Knights.",
+        "short": "Walls: +2 DEF to enemy Knights"
+      },
+      "necropoli": {
+        "name": "Necropolis",
+        "desc": "The enemy deck is full of traps: items that blind, steal weapons and curse, terrains that bind.",
+        "short": "Necropolis: the enemy deck is full of traps"
+      },
+      "cattedrale": {
+        "name": "Cathedral",
+        "desc": "A legendary champion defends it: they take the field first with +3 DEF and +2 ATK.",
+        "short": "Cathedral: a legendary champion defends"
+      }
+    },
+    "fort": {
+      "torre": {
+        "name": "Watchtower",
+        "effect": "in battle you see the next card of the enemy deck"
+      },
+      "forgia": {
+        "name": "Forge",
+        "effect": "your first equipment costs 1 AP less"
+      },
+      "cappella": {
+        "name": "Chapel",
+        "effect": "your first Knight has +2 DEF"
+      },
+      "mercato": {
+        "name": "Market",
+        "effect": "+10 gold per day"
+      }
+    },
+    "reward": {
+      "oro": "{n} gold",
+      "ferro": "{n} Iron",
+      "stendardi": "{n} Banner",
+      "reliquie": "{n} Relics",
+      "pack": {
+        "standard": "1 Standard pack",
+        "premium": "1 Premium pack"
+      },
+      "card": {
+        "leggendaria": "1 Legendary card",
+        "named": "Card: {name}"
+      }
+    },
+    "rarity": {
+      "comune": "Common",
+      "rara": "Rare",
+      "epica": "Epic",
+      "leggendaria": "Legendary"
+    },
+    "block": {
+      "owned": "This territory is already yours.",
+      "busy": "You already have a battle under way: finish it first.",
+      "not-adjacent": "You can only attack territories bordering yours.",
+      "banners": "Not enough Banners. Open today's chest or win a normal match (+1).",
+      "unknown": "Unknown territory."
+    },
+    "card": {
+      "yours": "Territory of {faction}: it's yours.",
+      "produces": "Produces",
+      "perDay": "per day",
+      "fortification": "Fortification",
+      "fortHint": "One per territory. They only count in Map battles; you bring up to {max}, chosen in the briefing.",
+      "garrison": "Garrison {left} of {total}",
+      "cost": "Attack cost:",
+      "reward": "If you conquer it:",
+      "prepare": "Prepare the attack",
+      "center": "Center on the map"
+    },
+    "briefing": {
+      "kicker": "Briefing",
+      "garrison": "Garrison",
+      "winsNeeded": {
+        "one": "{count} more win to conquer it",
+        "other": "{count} more wins to conquer it"
+      },
+      "garrisonHint": "Each win removes one point; if you lose, the garrison stays as weakened as it is.",
+      "enemy": "Enemy",
+      "enemyDeck": "Themed {faction} deck",
+      "ai": "{level} AI",
+      "rule": "Place rule",
+      "boss": "Boss: {name} takes the field first, with +3 DEF and +2 ATK.",
+      "cost": "Cost",
+      "free": "Free",
+      "youHave": "(you have {n})",
+      "costHint": "Banners are spent when you enter the battle: if you lose they don't come back.",
+      "reward": "Conquest reward",
+      "hitReward": "Each win that doesn't conquer it yet is worth {n} gold.",
+      "bonus": "Fortification bonuses (up to {max})",
+      "noForts": "No fortifications yet: build them with Iron in conquered territories.",
+      "deck": "You play with the deck “{name}” (the one selected in the Deck Builder).",
+      "deckRandom": "No deck selected in the Deck Builder: you play with a random deck.",
+      "deckLoading": "Loading your deck…",
+      "back": "Back to the map",
+      "go": "To battle"
+    },
+    "battle": {
+      "pending": "Battle under way for {place}.",
+      "resume": "Resume the battle",
+      "retreat": "Retreat",
+      "retreatQ": "Retreating counts as a defeat: the Banners spent are lost. Retreat?"
+    },
+    "after": {
+      "winTitle": "Victory!",
+      "conquerTitle": "{place} is yours!",
+      "lossTitle": "Defeat",
+      "winBody": {
+        "one": "The {place} garrison falters: {count} more win to go.",
+        "other": "The {place} garrison falters: {count} more wins to go."
+      },
+      "conquerBody": "Your faction's flag flies over the territory. Here is the spoil:",
+      "lossBody": {
+        "one": "You lost {count} Banner. The {place} garrison stays at {left}: earlier damage is not lost.",
+        "other": "You lost {count} Banners. The {place} garrison stays at {left}: earlier damage is not lost."
+      },
+      "packHint": "Your packs are waiting in the Lobby, among the gifts to open.",
+      "fortHint": "You can now fortify this territory with Iron.",
+      "tipTitle": "Tip",
+      "complete": "You conquered the whole realm! You can now start the Legendary campaign.",
+      "continue": "Continue",
+      "retry": "Try again",
+      "lossFree": "The first attack was a gift: you lost no Banners and the next try is still free."
+    },
+    "tips": [
+      "Bring fortifications: the Chapel gives +2 DEF to your first Knight, often enough to turn the opening.",
+      "If a territory is tough, take its neighbours first: villages and contested lands give Iron for fortifications.",
+      "Choose your fighting deck in the Deck Builder: the campaign uses the selected one.",
+      "Keep a strong weapon for the toughest enemy Knight: the first blow often decides the clash."
+    ],
+    "chest": {
+      "title": "Banner chest",
+      "tap": "Tap the chest to open it.",
+      "opening": "The lock gives way…",
+      "loading": "The chest is coming…",
+      "got": {
+        "one": "+{count} Banner for the campaign!",
+        "other": "+{count} Banners for the campaign!"
+      },
+      "total": "You now have {n} of {max} Banners.",
+      "close": "To the map",
+      "cta": "Open today's chest (+{n})",
+      "full": "Chest ready: you already hold 10 Banners"
+    },
+    "noBanners": {
+      "title": "No Banners left",
+      "body": "Attacking takes Banners. A chest of 3 arrives every day (in your notifications) and every win in a normal match is worth 1."
+    },
+    "complete": {
+      "title": "Realm conquered!",
+      "body": "The Legendary campaign starts again from your capital with a stronger AI and +50% rewards. Resources and stats carry over.",
+      "cta": "Start the Legendary campaign",
+      "confirm": "The map turns hostile again except your capital. Start the Legendary campaign?"
+    },
+    "faction": {
+      "cavalieri": {
+        "name": "Knights",
+        "where": "Start in the west · capital {capital}",
+        "pitch": "Golden fields, castles and a cathedral to defend. Retake the burnt lands and carry the banner all the way to the Necropolis."
+      },
+      "non_morti": {
+        "name": "Undead",
+        "where": "Start in the east · capital {capital}",
+        "pitch": "Marshes, crypts and dead woods obey your voice. Advance through the mist to the walls of Dawnhold."
+      }
+    },
+    "pick": {
+      "kicker": "New campaign",
+      "title": "Which side do you fight for?",
+      "lead": "You start from your faction's capital and conquer the realm one territory at a time. The choice lasts the whole campaign.",
+      "cta": "Choose"
+    },
+    "narrator": {
+      "cavalieri": "Ser Aldric, Marshal of the Dawn",
+      "non_morti": "Velmora, Voice of the Crypt"
+    },
+    "tutorial": {
+      "step": "Step {n} of {total}",
+      "next": "Next",
+      "skip": "Skip the tutorial",
+      "attack": "Attack {place}",
+      "cavalieri": {
+        "0": {
+          "title": "The realm has fallen, Commander",
+          "body": "Only {capital} remains to us. Every village, every pass, every fortress is held by the Undead. We take it all back, up to their capital: {enemy}."
+        },
+        "1": {
+          "title": "Banners lead the men",
+          "body": "Each attack costs Banners: 1 for a village, 2 for contested land, 3 for fortresses and capitals. A chest of {daily} arrives in your notifications every day, and each win in normal matches is worth 1. At most {max}."
+        },
+        "2": {
+          "title": "We advance step by step",
+          "body": "We can only attack lands bordering ours: they glow gold on the map. The arrow shows where I advise you to strike."
+        },
+        "3": {
+          "title": "Garrisons and places",
+          "body": "The red pips are the garrison: each win removes one, at zero the land is ours. Marshes, passes, walls, necropolis and cathedral change the battle rules. Fortresses give Relics; Iron builds fortifications."
+        },
+        "4": {
+          "title": "The first assault is on me",
+          "body": "To begin, I lend you the men: the first attack is free and the enemy is weak. Let's take {place}."
+        }
+      },
+      "non_morti": {
+        "0": {
+          "title": "Awaken, Lord of the Dead",
+          "body": "The living tore the realm from the night. {capital} is all we have left. We'll drive them back land by land, up to the walls of {enemy}."
+        },
+        "1": {
+          "title": "Banners call the horde",
+          "body": "Each attack costs Banners: 1 for a village, 2 for contested land, 3 for fortresses and capitals. A chest of {daily} arrives in your notifications every day, and each win in normal matches is worth 1. At most {max}."
+        },
+        "2": {
+          "title": "The mist creeps forward",
+          "body": "We can only strike lands touching ours: they glow gold on the map. The arrow shows the easiest prey."
+        },
+        "3": {
+          "title": "Garrisons and places",
+          "body": "The red pips are the defenders: each win snuffs one out, at zero the land is ours. Marshes, passes, walls, necropolis and cathedral change the rules. Fortresses guard Relics; Iron raises fortifications."
+        },
+        "4": {
+          "title": "The first bite is a gift",
+          "body": "To begin, the horde marches for you: the first attack is free and the living are weak. Let's take {place}."
+        }
+      }
+    },
+    "diary": {
+      "empty": "The journal is still blank.",
+      "start": "The campaign begins at {place}.",
+      "legendary": "The Legendary campaign begins at {place}: stronger foes, richer spoils.",
+      "attack": {
+        "one": "Attack on {place}: {count} Banner spent.",
+        "other": "Attack on {place}: {count} Banners spent."
+      },
+      "hit": {
+        "one": "Victory at {place}: the garrison drops to {count}.",
+        "other": "Victory at {place}: the garrison drops to {count}."
+      },
+      "conquer": "{place} is conquered!",
+      "loss": {
+        "one": "Defeat at {place}: {count} Banner lost, the garrison stays at {left}.",
+        "other": "Defeat at {place}: {count} Banners lost, the garrison stays at {left}."
+      },
+      "production": "{days} days of production: +{ferro} Iron, +{oro} gold.",
+      "chest": {
+        "one": "Daily chest: +{count} Banner.",
+        "other": "Daily chest: +{count} Banners."
+      },
+      "normalWin": "Normal match won: +1 Banner.",
+      "fortify": "{fort} built in {place}.",
+      "craft": "Relics spent on a {rarity} card.",
+      "complete": "The whole realm is yours!"
+    },
+    "forge": {
+      "button": "Relics: create a card ({n})",
+      "title": "Relic Forge",
+      "lead": "Relics come from the campaign's fortresses and capitals. Pick a card and create it: Common 1, Rare 3, Epic 8, Legendary 20.",
+      "choose": "Pick a card",
+      "create": "Create {name} ({n})",
+      "done": "{name} is in your collection.",
+      "notEnough": "You need {n} more Relics."
+    },
+    "tipsRule": {
+      "palude": "In the marsh one blow in four misses: bring high-DEF Knights and lasting cards (Toxin, Tetanus, Plague), which never miss.",
+      "passo": "In the pass every blow deals +2 damage: clashes are short, strike first and keep Shields and heals ready.",
+      "fortezza": "Walls call for strong weapons: enemy Knights have +2 DEF. The Forge helps you equip them sooner.",
+      "necropoli": "In the necropolis the enemy plays traps: don't stack boosts the Chains cancel, strike at once.",
+      "cattedrale": "The champion comes first: keep shields and heals to weather their blows, the other Knights are ordinary."
+    }
+  },
+  "cine": {
+    "tetanus": "Tetanus",
+    "tetanusSub": "−1 DEF for 2 turns",
+    "toxin": "Dragon Toxin",
+    "toxinSub": "−2 DEF for 3 turns",
+    "terror": "Terror",
+    "terrorSub": "−2 ATK for 2 turns",
+    "devastate": "Devastation",
+    "legendary": "Legendary",
+    "skip": "Click to skip"
+  }
+}

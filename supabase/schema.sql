@@ -23,9 +23,17 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   wins              integer NOT NULL DEFAULT 0,
   losses            integer NOT NULL DEFAULT 0,
   starter_claimed   boolean NOT NULL DEFAULT false,
-  created_at        timestamptz NOT NULL DEFAULT now(),
+  onboarding_completed    boolean NOT NULL DEFAULT false,
+  subscription_expires_at timestamptz,
+  coins             integer NOT NULL DEFAULT 0,
+  created_at       timestamptz NOT NULL DEFAULT now(),
   updated_at        timestamptz NOT NULL DEFAULT now()
 );
+
+-- Per database creati con una versione precedente di questo script
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS onboarding_completed boolean NOT NULL DEFAULT false;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS subscription_expires_at timestamptz;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS coins integer NOT NULL DEFAULT 0;
 
 -- ── 2. user_collection ────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.user_collection (
@@ -62,6 +70,15 @@ CREATE TABLE IF NOT EXISTS public.user_packs (
 );
 CREATE INDEX IF NOT EXISTS idx_user_packs_user_pending
   ON public.user_packs (user_id) WHERE redeemed = false;
+
+-- ── 4b. Permessi API ──────────────────────────────────────────────
+-- I progetti Supabase nuovi non concedono più in automatico i permessi
+-- sulle tabelle ai ruoli dell'API: senza questi GRANT ogni query dà
+-- "permission denied" (42501). RLS sotto limita comunque ai propri dati.
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON public.profiles, public.user_collection, public.user_decks, public.user_packs
+  TO authenticated, service_role;
 
 -- ── 5. Row Level Security ─────────────────────────────────────────
 ALTER TABLE public.profiles        ENABLE ROW LEVEL SECURITY;

@@ -9,22 +9,25 @@ import {
   knightNames, weaponNames, shieldNames, itemDefs,
   pixelArtsKnights, pixelArtsWeapons, pixelArtsShields, pixelArtsItems, pixelArtsTerrains,
 } from './gameData';
+import { t, cardText } from '../../i18n';
+import { CARD_EFFECTS } from './cardEffects';
 
 /* ── Nomi in Italiano ─────────────────── */
+/* (il nome è storico: contiene i nomi dei tipi nella lingua scelta) */
 export const TYPE_LABELS_IT = {
-  knight: 'Cavalieri',
-  weapon: 'Armi',
-  shield: 'Scudi',
-  item: 'Oggetti',
-  terrain: 'Terreni',
+  knight: t('types.knight.other'),
+  weapon: t('types.weapon.other'),
+  shield: t('types.shield.other'),
+  item: t('types.item.other'),
+  terrain: t('types.terrain.other'),
 };
 
 /* ── Rarities ─────────────────────────────────────── */
 export const RARITIES = [
-  { id: 'comune',      label: 'Comune',      color: '#8a8a9a', weight: 55 },
-  { id: 'rara',        label: 'Rara',        color: '#2a5da8', weight: 25 },
-  { id: 'epica',       label: 'Epica',       color: '#8b5fbf', weight: 14 },
-  { id: 'leggendaria', label: 'Leggendaria', color: '#c9a84c', weight: 6  },
+  { id: 'comune',      label: t('rarity.comune'),      color: '#8a8a9a', weight: 55 },
+  { id: 'rara',        label: t('rarity.rara'),        color: '#2a5da8', weight: 25 },
+  { id: 'epica',       label: t('rarity.epica'),       color: '#8b5fbf', weight: 14 },
+  { id: 'leggendaria', label: t('rarity.leggendaria'), color: '#c9a84c', weight: 6  },
 ];
 
 export function rollRarity() {
@@ -37,10 +40,10 @@ export function rollRarity() {
 
 /* ── Cavalieri (15) ─────────────────────────────────── */
 const KNIGHTS = [
-  { name: 'Gothmog il Flagello',      rarity: 'comune',      baseAtk: 4,  baseDef: 6,  basePa: 2 },
+  { name: 'Gothmog il Flagello',      rarity: 'comune',      baseAtk: 5,  baseDef: 7,  basePa: 2 },   // v2.1: ATK 4 → 5, DEF 6 → 7
   { name: 'Kull il Martire',          rarity: 'comune',      baseAtk: 5,  baseDef: 5,  basePa: 2 },
   { name: 'Vanguard Oscuro',          rarity: 'comune',      baseAtk: 3,  baseDef: 8,  basePa: 3 },
-  { name: 'Draken il Rosso',          rarity: 'comune',      baseAtk: 6,  baseDef: 4,  basePa: 2 },
+  { name: 'Draken il Rosso',          rarity: 'comune',      baseAtk: 6,  baseDef: 6,  basePa: 2 },   // v2.1: DEF 4 → 6
   { name: 'Tark il Difensore',        rarity: 'rara',        baseAtk: 4,  baseDef: 9,  basePa: 3 },
   { name: 'Gorluk Spezzaossa',        rarity: 'rara',        baseAtk: 7,  baseDef: 5,  basePa: 2 },
   { name: 'Azrael il Silente',        rarity: 'rara',        baseAtk: 6,  baseDef: 7,  basePa: 3 },
@@ -51,7 +54,7 @@ const KNIGHTS = [
   { name: 'Kaelen il Dannato',        rarity: 'epica',       baseAtk: 8,  baseDef: 8,  basePa: 3 },
   { name: 'Sardeth il Re Nero',       rarity: 'leggendaria', baseAtk: 10, baseDef: 10, basePa: 4 },
   { name: 'Velkan il Distruttore',    rarity: 'leggendaria', baseAtk: 12, baseDef: 7,  basePa: 4 },
-  { name: 'Mortharion Spettrale',     rarity: 'leggendaria', baseAtk: 9,  baseDef: 12, basePa: 4 },
+  { name: 'Mortharion Spettrale',     rarity: 'leggendaria', baseAtk: 8,  baseDef: 9,  basePa: 4 },   // v2.1: ATK 9 → 8, DEF 12 → 9
 ];
 
 /* ── Armi (12) — OGNI coppia (atkBonus, cu) è UNICA ── */
@@ -216,6 +219,22 @@ TERRAINS.slice(10).forEach(t => {
     terrainId: t.terrainId, desc: t.desc,
     art: getPixelSVG(pixelArtsTerrains[0]),
   });
+});
+
+/* effetti v2 (cardEffects.js): chiave unica dell'effetto, costo e testo per tutte le 80 carte */
+catalog.forEach((c) => {
+  const e = CARD_EFFECTS[c.catalogId];
+  if (!e) return;
+  if (e.fx && c.type === 'item') c.itemId = e.fx;
+  if (e.fx && c.type === 'terrain') c.terrainId = e.fx;
+  if (e.cu != null) c.cu = e.cu;
+  c.desc = e.desc;
+});
+
+/* nomi e descrizioni nella lingua scelta (en.json → cards.<ID>); in italiano restano questi */
+catalog.forEach((c) => {
+  c.name = cardText(c.catalogId, 'name', c.name);
+  if (c.desc) c.desc = cardText(c.catalogId, 'desc', c.desc);
 });
 
 export const CARD_CATALOG = catalog; // 80 cards total

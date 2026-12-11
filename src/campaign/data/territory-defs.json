@@ -1,0 +1,48 @@
+{
+  "note": "Territori della campagna. x, y = punto del territorio sulla mappa originale 1344x756 (moltiplicato per 7680/1344 nel mondo). type: village | contested | fortress | capital. rule: regola del luogo (vedi campaign/config.js PLACE_RULES). faction: lato della mappa (cavalieri a ovest, non_morti a est, null = terra di confine). Le celle esagonali e i confini si generano con docs/assets-src/mappa/make_territories.py.",
+  "territories": [
+    { "id": "C1", "type": "capital",   "faction": "cavalieri", "rule": "fortezza",  "x": 180,  "y": 310, "name": { "it": "Rocca d'Aurora",           "en": "Dawnhold" } },
+    { "id": "C2", "type": "capital",   "faction": "non_morti", "rule": "necropoli", "x": 1110, "y": 175, "name": { "it": "Necropoli di Vel'Moth",    "en": "Vel'Moth Necropolis" } },
+
+    { "id": "F1", "type": "fortress",  "faction": "cavalieri", "rule": "fortezza",  "x": 180,  "y": 130, "name": { "it": "Castello dei Venti",       "en": "Castle of Winds" } },
+    { "id": "F2", "type": "fortress",  "faction": "cavalieri", "rule": "cattedrale","x": 440,  "y": 455, "name": { "it": "Cattedrale del Giuramento","en": "Cathedral of the Oath" } },
+    { "id": "F3", "type": "fortress",  "faction": "cavalieri", "rule": "fortezza",  "x": 260,  "y": 565, "name": { "it": "Mura di Sanvalle",         "en": "Sanvale Walls" } },
+    { "id": "F4", "type": "fortress",  "faction": null,        "rule": "fortezza",  "x": 505,  "y": 215, "name": { "it": "Torre del Guado",          "en": "Fordwatch Tower" } },
+    { "id": "F5", "type": "fortress",  "faction": null,        "rule": "fortezza",  "x": 845,  "y": 385, "name": { "it": "Vedetta Insanguinata",     "en": "Bloodied Watch" } },
+    { "id": "F6", "type": "fortress",  "faction": "non_morti", "rule": "necropoli", "x": 950,  "y": 150, "name": { "it": "Abbazia Spezzata",         "en": "Broken Abbey" } },
+    { "id": "F7", "type": "fortress",  "faction": "non_morti", "rule": "necropoli", "x": 920,  "y": 255, "name": { "it": "Cripte del Silenzio",      "en": "Crypts of Silence" } },
+    { "id": "F8", "type": "fortress",  "faction": null,        "rule": "fortezza",  "x": 930,  "y": 505, "name": { "it": "Forte Cinereo",            "en": "Ashen Fort" } },
+
+    { "id": "X1",  "type": "contested", "faction": null, "rule": null,    "x": 600, "y": 295, "name": { "it": "Brace di Lunafonda",   "en": "Deepmoon Embers" } },
+    { "id": "X2",  "type": "contested", "faction": null, "rule": null,    "x": 690, "y": 345, "name": { "it": "Rovine Fumanti",       "en": "Smoking Ruins" } },
+    { "id": "X3",  "type": "contested", "faction": null, "rule": null,    "x": 600, "y": 420, "name": { "it": "Piana delle Lame",     "en": "Plain of Blades" } },
+    { "id": "X4",  "type": "contested", "faction": null, "rule": null,    "x": 685, "y": 500, "name": { "it": "Campo dei Corvi",      "en": "Crowfield" } },
+    { "id": "X5",  "type": "contested", "faction": null, "rule": null,    "x": 630, "y": 600, "name": { "it": "Valle delle Catapulte","en": "Catapult Vale" } },
+    { "id": "X6",  "type": "contested", "faction": null, "rule": null,    "x": 730, "y": 640, "name": { "it": "Costa Spezzata",       "en": "Shattered Coast" } },
+    { "id": "X7",  "type": "contested", "faction": null, "rule": "passo", "x": 775, "y": 445, "name": { "it": "Ponte del Pianto",     "en": "Bridge of Sorrow" } },
+    { "id": "X8",  "type": "contested", "faction": null, "rule": null,    "x": 860, "y": 640, "name": { "it": "Approdo Grigio",       "en": "Greyharbour" } },
+    { "id": "X9",  "type": "contested", "faction": null, "rule": null,    "x": 545, "y": 505, "name": { "it": "Colli di Cenere",      "en": "Ashen Hills" } },
+    { "id": "X10", "type": "contested", "faction": null, "rule": "passo", "x": 760, "y": 230, "name": { "it": "Passo del Lupo",       "en": "Wolf Pass" } },
+    { "id": "X11", "type": "contested", "faction": null, "rule": "passo", "x": 640, "y": 185, "name": { "it": "Gola del Ferro",       "en": "Iron Gorge" } },
+    { "id": "X12", "type": "contested", "faction": null, "rule": null,    "x": 975, "y": 395, "name": { "it": "Lande Bruciate",       "en": "Burnt Moors" } },
+
+    { "id": "V1",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 300,  "y": 190, "name": { "it": "Campi d'Oro",          "en": "Goldfields" } },
+    { "id": "V2",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 410,  "y": 165, "name": { "it": "Borgo del Mulino",     "en": "Millbrook" } },
+    { "id": "V3",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 230,  "y": 235, "name": { "it": "Prati del Sole",       "en": "Sunmeadow" } },
+    { "id": "V4",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 345,  "y": 300, "name": { "it": "Querceto",             "en": "Oakhollow" } },
+    { "id": "V5",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 255,  "y": 430, "name": { "it": "Spighe Alte",          "en": "Tallwheat" } },
+    { "id": "V6",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 350,  "y": 480, "name": { "it": "Crocevia",             "en": "Crossroads" } },
+    { "id": "V7",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 330,  "y": 640, "name": { "it": "Porto Salso",          "en": "Saltport" } },
+    { "id": "V8",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 130,  "y": 500, "name": { "it": "Scogliera del Faro",   "en": "Lighthouse Cliffs" } },
+    { "id": "V9",  "type": "village", "faction": "cavalieri", "rule": null,     "x": 510,  "y": 575, "name": { "it": "Fienili",              "en": "Haybarns" } },
+    { "id": "V10", "type": "village", "faction": "cavalieri", "rule": null,     "x": 430,  "y": 640, "name": { "it": "Riva Bianca",          "en": "Whiteshore" } },
+    { "id": "V11", "type": "village", "faction": "non_morti", "rule": null,     "x": 800,  "y": 150, "name": { "it": "Selva Morta",          "en": "Deadwood" } },
+    { "id": "V12", "type": "village", "faction": "non_morti", "rule": null,     "x": 1000, "y": 300, "name": { "it": "Boscocupo",            "en": "Gloomwood" } },
+    { "id": "V13", "type": "village", "faction": "non_morti", "rule": "palude", "x": 1100, "y": 330, "name": { "it": "Acquitrino",           "en": "Mirefen" } },
+    { "id": "V14", "type": "village", "faction": "non_morti", "rule": "palude", "x": 1165, "y": 450, "name": { "it": "Palude dei Sussurri",  "en": "Whispering Marsh" } },
+    { "id": "V15", "type": "village", "faction": "non_morti", "rule": "palude", "x": 1050, "y": 520, "name": { "it": "Radura Velenosa",      "en": "Venom Glade" } },
+    { "id": "V16", "type": "village", "faction": "non_morti", "rule": null,     "x": 1150, "y": 630, "name": { "it": "Molo dei Dannati",     "en": "Damned Pier" } },
+    { "id": "V17", "type": "village", "faction": "non_morti", "rule": null,     "x": 1000, "y": 610, "name": { "it": "Bosco delle Ossa",     "en": "Bonewood" } },
+    { "id": "V18", "type": "village", "faction": "non_morti", "rule": null,     "x": 1225, "y": 255, "name": { "it": "Promontorio Nero",     "en": "Black Headland" } }
+  ]
+}
