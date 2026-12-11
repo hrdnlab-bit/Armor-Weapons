@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+/* valori pubblici del progetto (chiave "publishable", protetta dalle regole RLS del database):
+   servono quando l'hosting non ha le variabili d'ambiente. Mai mettere qui chiavi segrete o service_role. */
+const PUBLIC_URL = 'https://drdwghqgzxasiawvbevq.supabase.co';
+const PUBLIC_KEY = 'sb_publishable_pijUcneWNZHToAXBtQlxuQ_4NvRG3Mm';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || PUBLIC_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || PUBLIC_KEY;
 
 /** Verifica che sia un URL http/https valido e non un placeholder */
 function isValidHttpUrl(str) {
