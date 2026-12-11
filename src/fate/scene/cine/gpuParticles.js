@@ -9,11 +9,26 @@
  *
  * Forme: 0 morbida · 1 bolla (anello lucido che scoppia) · 2 scintilla (nucleo duro)
  *        3 fumo (si allarga e sfuma, bordo irregolare) · 4 scaglia (quadratino che ruota)
+ *        'k:<nome>' una delle 62 forme dipinte dell'atlante Kenney (CC0, docs/ASSET-FATE.md):
+ *        fumo, fiamme, magia, scintille, cerchi, fendenti, vortici… ruotano piano su se stesse.
  */
 import * as THREE from 'three';
 
 const CAP = 4096;
 export const SHAPE = { soft: 0, bubble: 1, spark: 2, smoke: 3, flake: 4 };
+/* atlante 8×8 (public/fate/textures/fx/kenney-particles.webp): forma 10 + indice della cella */
+export const ATLAS_NAMES = ["smoke_01","smoke_02","smoke_03","smoke_04","smoke_05","smoke_06","smoke_07","smoke_08","smoke_09","smoke_10","spark_01","spark_02","spark_03","spark_04","spark_05","spark_06","spark_07","flame_01","flame_02","flame_03","flame_04","flame_05","flame_06","fire_01","fire_02","magic_01","magic_02","magic_03","magic_04","magic_05","circle_01","circle_02","circle_03","circle_04","circle_05","light_01","light_02","light_03","scorch_01","scorch_02","scorch_03","slash_01","slash_02","slash_03","slash_04","twirl_01","twirl_02","twirl_03","trace_01","trace_02","trace_03","trace_04","star_01","star_04","star_06","star_08","symbol_01","symbol_02","dirt_01","dirt_02","flare_01","scratch_01"];
+ATLAS_NAMES.forEach((n, i) => { SHAPE['k:' + n] = 10 + i; });
+let atlasTex = null;
+function atlas() {
+  if (!atlasTex) {
+    atlasTex = new THREE.TextureLoader().load('/fate/textures/fx/kenney-particles.webp');
+    atlasTex.colorSpace = THREE.NoColorSpace;
+    atlasTex.generateMipmaps = true;
+    atlasTex.minFilter = THREE.LinearMipmapLinearFilter;
+  }
+  return atlasTex;
+}
 
 const vert = /* glsl */`
   uniform float uTime; uniform float uScale;
@@ -45,13 +60,23 @@ const vert = /* glsl */`
   }`;
 
 const frag = /* glsl */`
+  uniform sampler2D uAtlas;
   varying vec4 vCol; varying float vShape; varying float vK; varying float vSeed;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 q = gl_PointCoord - 0.5;
     float r = length(q) * 2.0;
     float a;
-    if (vShape < 0.5) a = pow(1.0 - smoothstep(0.0, 1.0, r), 1.6);
+    if (vShape > 9.5) {
+      /* forma dipinta dall'atlante: ruota piano, il verso dipende dal seme */
+      float cell = vShape - 10.0;
+      float an = (vSeed - 0.5) * 6.283 + vK * (vSeed - 0.5) * 2.5;
+      vec2 w = mat2(cos(an), -sin(an), sin(an), cos(an)) * q + 0.5;
+      if (w.x < 0.0 || w.y < 0.0 || w.x > 1.0 || w.y > 1.0) discard;
+      vec2 uv = (vec2(mod(cell, 8.0), floor(cell / 8.0)) + vec2(w.x, w.y)) / 8.0;
+      a = min(1.0, texture2D(uAtlas, vec2(uv.x, 1.0 - uv.y)).r * 2.2);
+    }
+    else if (vShape < 0.5) a = pow(1.0 - smoothstep(0.0, 1.0, r), 1.6);
     else if (vShape < 1.5) {
       /* bolla: bordo lucido, interno quasi trasparente, riflesso in alto a sinistra */
       float rim = smoothstep(0.62, 0.86, r) * (1.0 - smoothstep(0.86, 1.0, r));
@@ -88,7 +113,7 @@ function makeLayer(blending) {
   const life = g.attributes.aLife.array;
   for (let i = 0; i < CAP; i++) { life[i * 4] = -1e6; life[i * 4 + 1] = 1; }
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uScale: { value: 400 } },
+    uniforms: { uTime: { value: 0 }, uScale: { value: 400 }, uAtlas: { value: atlas() } },
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending,
   });
   const pts = new THREE.Points(g, m);

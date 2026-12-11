@@ -2,7 +2,7 @@
 
 Quando una carta entra in gioco sul tavolo di /fate, parte una breve sequenza che ne racconta l'effetto: la camera si muove, la luce cambia, l'effetto colpisce il bersaglio e sul bersaglio compare cosa è successo.
 
-Oggi ci sono **4 carte prototipo**: W015, I064, K010 e K013.
+Oggi sono animate **tutte le 80 carte**: le 4 prototipo (W015, I064, K010, K013) hanno una regia scritta a mano; le altre 76 usano 9 famiglie di regia, ognuna con i dettagli propri della carta.
 
 Le prove sono in `docs/img/animazioni/`:
 - `W015-pugnale-tetano.gif`
@@ -10,6 +10,7 @@ Le prove sono in `docs/img/animazioni/`:
 - `K010-ragnar-terrore.gif`
 - `K013-velkan-ingresso.gif`
 - `pacchetto-telefono.gif`: l'apertura del pacchetto sul telefono.
+- `famiglie.gif`: sei famiglie a confronto (arma, scudo, maledizione, dado, terreno, ingresso).
 
 ## Come funziona
 
@@ -21,17 +22,22 @@ Tutto il codice è in `src/fate/scene/cine/`.
 | `sequences.js` | Una funzione per carta: è la regia. Usa solo le funzioni della `api` (camera, luci, particelle, suoni, scritte). |
 | `CineDirector.jsx` | Fa partire le sequenze al momento giusto, le sincronizza con il gioco e le salta con un clic. |
 | `runtime.js` | Gli "inviluppi" della regia: spinta e scossa della camera, rallentatore, bagliore, aberrazione, vignetta, barre nere, lampo. |
-| `gpuParticles.js` | 8192 particelle calcolate sulla scheda video (scintille, fumo, bolle, schegge, fiocchi). |
+| `gpuParticles.js` | 8192 particelle calcolate sulla scheda video (scintille, fumo, bolle, schegge, fiocchi) più le 62 forme dipinte dell'atlante Kenney (fumo, fiamme, magia, stelle, fendenti, vortici). |
+| `families.js` | Le 9 regie di famiglia (cure, PA, maledizioni, prezzo di sangue, furti, armi, scudi, terreni, ingressi) e i mattoni comuni: globo con scia, esplosione di luce, sigillo che affonda, globi-statistica che entrano o escono dal Cavaliere. |
+| `cards.js` | Le 76 carte: per ognuna la famiglia, i colori, le forme e i dettagli propri (il dado che rotola sul numero vero, le catene che stringono, la cupola che va in pezzi, lo specchio che si incrina…). Le scritte usano nome e descrizione della carta nella lingua scelta. |
+| `kitMeshes.js` | Gli oggetti 3D delle famiglie: 9 armi di metallo che si compongono dalle braci (spada, spadone, ascia, mazza, mazza reale, martello, falce, flagello, lama del vuoto), colonna di luce, cupola a esagoni, cerchio di rune / ragnatela / vortice, globo, anello di catene, dado d'osso, fulmine, lastra di specchio. |
 | `fxMeshes.js` | Gli oggetti speciali: il pugnale che si dissolve in ruggine, la macchia sulla carta, l'occhio del drago, l'onda d'urto, le crepe nel terreno, il sigillo, le schegge. |
 | `PostFX.jsx` | La post-produzione: bagliore, aberrazione cromatica, sfocatura radiale, vignetta, lampo. È attiva **solo durante una sequenza**; il resto del tempo il tavolo si disegna come prima, senza costo in più. |
 | `settings.js` | L'opzione "Animazioni rapide": tutto va al 55% della durata. |
-| `src/fate/audio/cineSynth.js` | I suoni delle sequenze, generati al momento (fruscio, boato, rombo, raschio, bolle, sibilo, battito, ruggito, crescendo, frantumi). **Nessun file audio scaricato.** |
+| `src/fate/audio/cineSynth.js` | I suoni generati al momento (fruscio, boato, rombo, raschio, bolle, sibilo, battito, ruggito, crescendo, frantumi). Si mescolano ai 63 suoni Kenney CC0 (metallo, vetro, legno, catene, campane, carte) in `public/fate/audio/combat/`. |
 
 Regole che valgono per tutte le sequenze:
 - **Durata**: da 1 a 2,5 s per le carte comuni, fino a 4 s per le leggendarie.
 - **Salto**: un clic o tocco sul tavolo salta la sequenza. Il gioco non aspetta mai la sequenza per lo stato: l'effetto è già applicato e la sequenza lo mostra soltanto.
 - **Mai luci nuove a runtime**: c'è un gruppo fisso di 4 luci, così non si ricompilano gli shader e non si hanno scatti.
 - **Effetti che restano**: Tetano lascia la ruggine sulla carta colpita, Tossina le vene verdi pulsanti, finché dura l'effetto.
+- **Meno movimento**: se il telefono o il computer chiede "riduci movimento", le sequenze vanno al 55% come con le animazioni rapide, senza scosse, zoom né aberrazione, con lampi più morbidi. Vale anche per le pause dell'apertura dei pacchetti.
+- **Telefono**: sotto i 640 px le scritte vanno a capo e sono più piccole, così il nome della carta non esce dallo schermo.
 - **Stessa carta per entrambi**: se la gioca l'avversario, la sequenza parte dal suo lato e colpisce te.
 
 ## Le 4 carte prototipo
@@ -47,27 +53,25 @@ Ci sono anche 3 sequenze brevi per gli effetti che scattano durante la partita:
 - **tick_tetano** (0,9 s), **tick_tossina** (1,1 s): a ogni turno in cui l'effetto toglie DEF.
 - **devastate** (1,4 s): quando Velkan distrugge una carta nemica col primo attacco.
 
-## Piano per le altre 76 carte
+## Le altre 76 carte, per famiglia
 
-La maggior parte delle carte si fa **combinando i pezzi che esistono già**. Servono pochi pezzi nuovi. Le raggruppo per famiglia: ogni famiglia ha uno schema comune e un dettaglio proprio per ogni carta.
+| Famiglia | Carte | Cosa si vede |
+|---|---|---|
+| **Cure** | I037, I042, I060, I061, I070 | Una goccia scende dalla carta sul tuo Cavaliere, si disegna un cerchio di rune, sale una colonna di luce con scintille. Lacrima di Angelo fa cadere piume; Balsamo Infernale brucia di fiamme; Nettare aggiunge i PA; Elisir della Tempesta scaglia anche un fulmine sul nemico. |
+| **PA e pesca** | I038, I044 | Globi d'energia escono dalla carta, girano sopra il Cavaliere e ci si tuffano uno alla volta, con un tintinnio che sale. Fortuna Liquida porta un globo verde fino alla tua mano. |
+| **Maledizioni** | I039, I043, I047, I048, I049, I062, I071 | Una scia (sabbia, sangue, nebbia, polvere viola, cenere, fumo tossico, anime) attraversa il tavolo, avvolge il nemico girando, poi un sigillo compare sopra di lui e ci affonda dentro. |
+| **Prezzo di sangue** | I041, I045, I066, I068 | Aura rossa che pulsa al ritmo del cuore: i globi persi escono, quelli guadagnati entrano. Sacrificio fa esplodere gli altri slot; Furia Sanguinaria disegna due fendenti incrociati. |
+| **Furti** | I040, I046, I063, I069 | Uncino su una catena che tira indietro l'ATK; catene viola che strappano l'arma nemica; una mano di fumo che sfila una carta; il vuoto che inghiotte gli slot nemici (leggendaria). |
+| **Armi** | W016–W026 | L'arma si compone dalle braci sopra il tuo Cavaliere, si gira di punta e si pianta nella carta con scossa, onda d'urto e scintille, poi si scioglie in luce. Ogni arma ha il suo modello e il suo dettaglio: chiodi sul nemico, catene, anime, la cupola nemica che va in pezzi, il vuoto che inghiotte il terreno, le stelle dello stordimento, la colonna di sangue antico. |
+| **Scudi** | S027–S036 | Cerchio di rune, cupola a esagoni che sale dal tavolo, un colpo di prova che la fa vibrare. Ogni scudo ha materiale e suono propri: schegge di legno, pietra, scaglie di drago, spine, vortice dell'abisso, maledizione, la corona del re morto, la purificazione. |
+| **Terreni** | T050–T079 | Il cerchio di rune copre il tavolo e cambia il clima: crepe e terremoto, pioggia d'oro, catene infernali, nebbia del sonno, specchio oscuro, nebbia dei morti, frattura incandescente, neve, la fossa che risucchia, valanga, fonte sacra, rovi, gelo, scambio d'ombre, sabbie mobili, bruma guaritrice, ragnatela. |
+| **Ingressi** | K000–K014 (tranne K010 e K013) | La carta arriva dal mazzo, resta sospesa e si posa con onda d'urto. Più la carta è rara, più la scena cresce: sigillo del tratto (rara), cerchio di rune e buio (epica), barre da cinema e titolo (leggendaria). Ogni Cavaliere ha un dettaglio: catene di Gothmog, cupola di Tark, veleno di Morbus, ascia di Vornik, ombra di Zarak, corona d'oro di Sardeth, anime di Mortharion. |
 
-| Famiglia | Carte | Schema | Pezzi nuovi |
-|---|---|---|---|
-| Cure e DEF | I037, I042, I060, I061, I070, T073, S036 | Colonna di luce dorata o verde sul tuo Cavaliere, rune che salgono, "+N DEF". | Colonna di luce (shader) |
-| PA ed energia | I038, I068, W022, K002, T078 | Sfere d'oro che volano nei PA del pannello, tintinnio. | — |
-| Cali di ATK al nemico | I048, I062, I063, K006, T053 | Polvere o cenere che avvolge il nemico, la sua arma si incrina. | — |
-| Veleni e maledizioni | I041, I043, K007, S034, W020 | Macchia e vene (come Tossina) con colori diversi: sangue, piaga, maledizione. | — |
-| Blocchi | I039, I047, W021, I071, T057, T079, S030 | Catene, sabbia, nebbia o ghiaccio sugli slot o sul Cavaliere; lucchetto sugli slot bloccati. | Catene, lucchetto |
-| Scudi | S027–S035 | Lo scudo si materializza davanti al Cavaliere; per Spine, Assorbe, Smorza resta un alone. | Bolla-scudo (shader) |
-| Armi con effetto | W016–W026 | Come il Pugnale: l'arma cade sulla propria carta o colpisce quella nemica; il dettaglio cambia per arma. | Modelli semplici per ascia, spada, mazza |
-| Furti e distruzioni | I040, I046, I069, W023, W024 | Una mano d'ombra o schegge che portano via le carte. | Mano d'ombra |
-| Terreni | T050–T079 | Il terreno si stende sul tavolo come un'onda, con un effetto d'ambiente che resta finché dura: pioggia, nebbia, ghiaccio, rovi, sabbia, specchio. | Effetti d'ambiente (pioggia, neve, foglie) |
-| Ingressi dei Cavalieri | K000–K014 | Ogni Cavaliere entra a modo suo: le leggendarie come Velkan, le comuni con un ingresso breve da 1,2 s. | Una piccola variante per Cavaliere |
-| Speciali | I045, I065, I066, I067, I049, T054, T076, K009, K014 | Sequenze pensate a parte: il dado che rotola, lo specchio che clona, lo spettro incorporeo. | Dado 3D, specchio |
+Durate: comuni 1,6–1,7 s, rare 2,0–2,1 s, epiche 2,4–2,7 s, leggendarie 3,0–3,3 s. Con "Animazioni rapide" tutto va al 55%.
 
-Stima: le famiglie si fanno a blocchi, circa 8–12 carte per sessione di lavoro. Prima le carte più giocate (comuni e rare), poi le leggendarie. Ogni blocco si prova nel browser come i prototipi e si salvano le GIF.
+Prove fatte: ogni famiglia è stata guardata fotogramma per fotogramma nel browser. Tutte le 80 sequenze sono state fatte partire una dopo l'altra senza errori nella console.
 
-## Asset e suoni: cosa servirebbe (da approvare, niente è stato scaricato)
+## Asset e suoni (scaricati con il tuo OK, registrati in docs/ASSET-FATE.md)
 
 Per i 4 prototipi **non è servito nessun file esterno**: suoni, texture e particelle sono generati dal codice.
 

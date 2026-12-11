@@ -207,7 +207,8 @@ const useMatchStore = create((set, get) => {
       const g = { ...get().graves };
       if (res.card.type !== 'terreno') g[actor] = [...g[actor], res.card].slice(-GRAVE_MAX);
       patch.graves = g;
-      if (res.card.type !== 'terreno') showcase(res.card, actor, res.effectType);
+      /* gli eventi 'fx' della carta (tiro del dado, carta rubata…) servono alla sua sequenza */
+      if (res.card.type !== 'terreno') showcase(res.card, actor, res.effectType, 'grave', { fx: res.events.filter((e) => e.type === 'fx') });
       sound('place');
       const layer = res.card.type === 'terreno' && res.card.itemId === 'terremoto' ? 'quake' : SOUND_FOR[res.card.type];
       if (layer) sound(layer, { delay: 0.12 });

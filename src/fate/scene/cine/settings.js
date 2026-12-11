@@ -17,5 +17,9 @@ export function setFxSettings(patch) {
 }
 export function onFxSettings(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
-/** Fattore di durata delle sequenze (1 = piena, 0.55 = rapida) */
-export const cineSpeed = () => (state.fast ? 0.55 : 1);
+/** Il sistema chiede meno movimento (impostazione del telefono o del computer) */
+export const reducedMotion = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** Fattore di durata delle sequenze (1 = piena, 0.55 = rapida). Con "meno movimento" del sistema è sempre rapida. */
+export const cineSpeed = () => (state.fast || reducedMotion() ? 0.55 : 1);

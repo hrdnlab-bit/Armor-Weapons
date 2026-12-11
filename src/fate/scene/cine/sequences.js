@@ -18,6 +18,7 @@ import { rustDagger, cardStain, dragonEye, venomDrop, shockwave, groundCracks, s
 import { cardFace, cardBack } from '../cardFaces';
 import { CINE } from './runtime';
 import { t as tr } from '../../../i18n';
+import { CARD_SEQUENCES } from './cards';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lerp = THREE.MathUtils.lerp;
@@ -466,4 +467,4 @@ function devastate(api) {
   });
 }
 
-export const SEQUENCES = { W015, I064, K010, K013, tick_tetano, tick_tossina, devastate };
+export const SEQUENCES = { ...CARD_SEQUENCES, W015, I064, K010, K013, tick_tetano, tick_tossina, devastate };

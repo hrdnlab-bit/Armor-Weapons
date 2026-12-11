@@ -25,7 +25,8 @@ import { CINE, envelope, stepCine, skipCine } from './runtime';
 import { GpuParticles } from './gpuParticles';
 import { SEQUENCES } from './sequences';
 import { cineFor, CINE_CARDS, CINE_FX } from './timing';
-import { cineSpeed } from './settings';
+import { cineSpeed, reducedMotion } from './settings';
+import { isPhone } from '../../ui/device';
 import { play } from '../../audio/fateAudio';
 import { synth } from '../../audio/cineSynth';
 import GameIcon from '../../../components/GameIcon';
@@ -58,15 +59,20 @@ export default function CineDirector({ layout }) {
     const def = SEQUENCES[name];
     if (!def) { onEnd?.(); return; }
     const S = cineSpeed();
+    const calm = reducedMotion();
     const run = { id: ++runSeq, name, t: -wait / S, S, cues: [], anims: [], objs: [], lightsUsed: [], suppress: [], onEnd, done: false };
     const toClock = (t) => CINE.clock + (t - run.t) * S;
     const api = {
       args,
       fast: S < 1,
+      /* tavolo per telefono (camera dall'alto, tavolo stretto): le regie lo usano per stringere i cerchi */
+      phone: isPhone(),
       at: (t, fn) => run.cues.push({ t, fn }),
       env: (ch, peak, o = {}) => {
         if (ch === 'slow' && S < 1) return;
-        const k = S < 1 && (ch === 'shake' || ch === 'aberr' || ch === 'radial') ? 0.6 : 1;
+        // meno movimento: niente scosse, aberrazione e sfocatura radiale, lampi più morbidi
+        if (calm && (ch === 'shake' || ch === 'aberr' || ch === 'radial' || ch === 'push' || ch === 'roll' || ch === 'zoom')) return;
+        const k = calm && ch === 'flash' ? 0.4 : S < 1 && (ch === 'shake' || ch === 'aberr' || ch === 'radial') ? 0.6 : 1;
         envelope(ch, peak * k, {
           at: toClock(o.at ?? Math.max(0, run.t)), attack: (o.attack ?? 0.12) * S, hold: (o.hold ?? 0) * S, release: (o.release ?? 0.5) * S, punch: o.punch,
         });
@@ -105,6 +111,7 @@ export default function CineDirector({ layout }) {
       deckPos: (p) => new THREE.Vector3(...layout.knightDeck[p]),
       handPos: (p) => (p === 1 ? new THREE.Vector3(0, layout.hand.y, layout.hand.z) : new THREE.Vector3(...layout.oppFan)),
       showcasePos: () => new THREE.Vector3(...layout.showcase.position),
+      terrainPos: (p) => new THREE.Vector3(...layout.terrain[p]),
       cameraPos: () => camera.position.clone(),
     };
     run.api = api;
@@ -143,7 +150,7 @@ export default function CineDirector({ layout }) {
       return () => { if (!run.done) finish(run, true); };
     }
     if (show.dest !== 'entrance' && c.kind === 'play') {
-      const run = start(id, { by: show.by, card: show.card }, { wait: PLAY_ANIM.in });
+      const run = start(id, { by: show.by, card: show.card, fx: show.fx ?? [], terrain: show.dest === 'terrain' }, { wait: PLAY_ANIM.in });
       return () => { /* la sequenza finisce da sola: la carta può già essere in volo verso gli scarti */ void run; };
     }
     return undefined;

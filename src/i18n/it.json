@@ -1495,5 +1495,26 @@
     "devastate": "Devastazione",
     "legendary": "Leggendaria",
     "skip": "Clic per saltare"
+  },
+  "phone": {
+    "log": "Registro",
+    "menu": "Menu",
+    "cost": "costa {n} PA",
+    "use": "Usa · {n} PA",
+    "useFree": "Usa",
+    "replace": "Sostituisci",
+    "replaceFree": "Sostituisci (ripeschi gratis)",
+    "close": "Chiudi",
+    "dragHint": "Puoi anche trascinare la carta in su sul tavolo per usarla.",
+    "ui": "Interfaccia",
+    "ui_auto": "Automatica",
+    "ui_phone": "Telefono",
+    "ui_desktop": "Computer",
+    "haptics": "Vibrazione",
+    "rotate": "Gira il telefono",
+    "rotateSub": "Il tavolo per telefono si gioca in verticale.",
+    "confirm": "Conferma",
+    "confirmEnd": "Hai ancora carte da usare: tocca di nuovo Fine turno per passare.",
+    "confirmEndAttack": "Non hai ancora attaccato: tocca di nuovo Fine turno per passare."
   }
 }

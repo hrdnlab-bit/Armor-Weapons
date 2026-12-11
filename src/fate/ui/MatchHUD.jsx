@@ -25,6 +25,8 @@ import useCampaign, { creditNormalWin } from '../../campaign/store';
 import { territory } from '../../campaign/engine';
 import { useCoinEgg, dismissCoinEgg, setCoinEggUser } from '../scene/coinEgg';
 import { getLang } from '../../i18n';
+import PhoneHUD, { PHONE_CSS, RotateHint } from './PhoneHUD';
+import { useDevice } from './device';
 
 const GOLD = '#c9a84c';
 import { t } from '../../i18n';
@@ -60,6 +62,26 @@ const CSS = `
 .cine-banner-title { font: 700 clamp(26px, 4.2vw, 56px) Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: .14em; color: var(--c); text-shadow: 0 0 24px var(--c), 0 0 6px #000, 0 3px 0 #000; }
 .cine-banner-rule { width: min(46vw, 520px); height: 2px; margin: 8px auto; background: linear-gradient(90deg, transparent, var(--c), transparent); animation: cine-rule 1.8s ease-out forwards; }
 .cine-banner-sub { font: italic clamp(14px, 1.6vw, 20px) "IM Fell English", Georgia, serif; color: #f4e6c8; letter-spacing: .3em; text-transform: uppercase; text-shadow: 0 0 8px #000; }
+@media (max-width: 640px) {
+  .cine-label { white-space: normal; width: min(84vw, 340px); }
+  .cine-label-title { font-size: 19px; flex-wrap: wrap; justify-content: center; line-height: 1.15; }
+  .cine-label-sm .cine-label-title { font-size: 16px; }
+  .cine-label-sub { font-size: 13px; }
+  .cine-banner { left: 5%; right: 5%; top: 26%; }
+  .cine-banner-title { font-size: 24px; letter-spacing: .08em; }
+  .cine-banner-rule { width: 70vw; }
+  .cine-banner-sub { font-size: 12px; letter-spacing: .18em; }
+}
+/* telefono: pannello azioni e registro compatti, in basso negli angoli, per non coprire le carte sul tavolo */
+@media (max-width: 640px) {
+  .fate-actions { width: 112px !important; right: 6px !important; bottom: 6px !important; padding: 4px 5px !important; gap: 4px !important; }
+  .fate-actions > div:first-child { font-size: 11px !important; }
+  .fate-attack { width: 56px !important; height: 56px !important; font-size: 10px !important; letter-spacing: .5px !important; }
+  .fate-actions button.fate-btn:not(.fate-attack) { padding: 4px 6px !important; font-size: 11px !important; }
+  .fate-actions-hint { display: none; }
+  .fate-log { width: calc(100vw - 136px) !important; left: 6px !important; bottom: 6px !important; font-size: 11.5px !important; line-height: 1.3 !important; padding: 3px 6px !important; }
+  .fate-log > div:nth-last-child(n+4) { display: none; }
+}
 @media (max-width: 960px) {
   .fate-plate { width: min(30vw, 270px) !important; padding: 5px 9px 7px !important; }
   .fate-plate-kn { display: none; }
@@ -67,6 +89,7 @@ const CSS = `
 @keyframes fate-egg-coin { 0% { transform: translateY(-40px) scale(0.4) rotate(-200deg); opacity: 0 } 60% { transform: translateY(4px) scale(1.15) rotate(10deg); opacity: 1 } 100% { transform: none; opacity: 1 } }
 @keyframes fate-egg { 0% { transform: translateY(30px) scale(0.85); opacity: 0 } 100% { transform: none; opacity: 1 } }
 @keyframes fate-coin { 0% { transform: rotateY(0) scale(0.6) } 70% { transform: rotateY(1440deg) scale(1.1) } 100% { transform: rotateY(1800deg) scale(1) } }
+@keyframes fate-coin-out { to { opacity: 0; visibility: hidden } }
 @keyframes fate-fade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 @keyframes fate-pulse { 0%,100% { box-shadow: 0 0 0 0 #c0302066, inset 0 0 12px #000 } 50% { box-shadow: 0 0 0 7px #c0302000, inset 0 0 12px #000 } }
 .fate-root, .fate-root button, .fate-root a { cursor: ${cursorStyle}; }
@@ -220,10 +243,10 @@ function Actions() {
     : fallen ? t('game.falling')
       : b.turn === 1 ? t('game.yourTurn') : t('game.theirTurn', { name: match.players[2].name });
   return (
-    <div style={{ ...panel, position: 'absolute', right: 10, bottom: 10, padding: '6px 8px', width: 186, display: 'grid', gap: 8, justifyItems: 'center' }}>
+    <div className="fate-actions" style={{ ...panel, position: 'absolute', right: 10, bottom: 10, padding: '6px 8px', width: 186, display: 'grid', gap: 8, justifyItems: 'center' }}>
       <div style={{ fontFamily: TITLE_FONT, fontSize: 13, letterSpacing: 0.5, color: b.turn === 1 ? '#b8e0a0' : '#ffb4a8', textAlign: 'center' }}>{turnLabel}</div>
       <button
-        type="button" className="fate-btn" onClick={() => s.command({ type: 'attack' })} disabled={!canAttack}
+        type="button" className="fate-btn fate-attack" onClick={() => s.command({ type: 'attack' })} disabled={!canAttack}
         title={atkReason ? reasonText(atkReason) : t('game.attackTitle')}
         onMouseEnter={() => setCursor(canAttack ? 'sword' : 'no')}
         onMouseLeave={() => setCursor()}
@@ -239,7 +262,7 @@ function Actions() {
         {blinded && b.turn === 1 ? t('game.blocked') : b.hasAttacked && b.turn === 1 ? t('game.done') : t('game.attack')}
       </button>
       <Btn primary disabled={!canAct} onClick={() => s.command({ type: 'endTurn' })} style={{ width: '100%', textAlign: 'center' }}>{t('game.endTurn')}</Btn>
-      <div style={{ fontSize: 12, fontStyle: 'italic', opacity: 0.7, lineHeight: 1.3, textAlign: 'center' }}>
+      <div className="fate-actions-hint" style={{ fontSize: 12, fontStyle: 'italic', opacity: 0.7, lineHeight: 1.3, textAlign: 'center' }}>
         {t('game.controls')}
       </div>
       {aiBusy && <div style={{ fontSize: 12, fontStyle: 'italic', opacity: 0.6 }}>{t('game.thinking')}</div>}
@@ -250,7 +273,7 @@ function Actions() {
 function Log() {
   const log = useMatchStore((s) => s.log);
   return (
-    <div style={{ ...panel, position: 'absolute', left: 10, bottom: 10, width: 300, padding: '4px 8px', fontSize: 13.5, lineHeight: 1.45, background: 'rgba(10,8,6,0.78) padding-box' }}>
+    <div className="fate-log" style={{ ...panel, position: 'absolute', left: 10, bottom: 10, width: 300, padding: '4px 8px', fontSize: 13.5, lineHeight: 1.45, background: 'rgba(10,8,6,0.78) padding-box' }}>
       {log.slice(-7).map((l, i, arr) => (
         <div key={`${log.length}-${i}`} style={{ opacity: 0.45 + 0.55 * ((i + 1) / arr.length) }}>{l}</div>
       ))}
@@ -274,7 +297,8 @@ function Coin() {
   const players = useMatchStore((s) => s.match?.players);
   if (!coin || !players) return null;
   return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+    /* sparisce da sola a fine lancio (prima che lo stato venga pulito) */
+    <div key={coin.id} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', animation: 'fate-coin-out 0.3s 1.85s forwards' }}>
       <div style={{
         width: 110, height: 110, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #ffe9a0, #b08a2a 60%, #6a4a10)',
         border: '4px solid #f2d06a', boxShadow: '0 0 40px #000', animation: 'fate-coin 1.4s ease-out forwards',
@@ -389,7 +413,7 @@ function GameOver() {
   const label = m.outcome === 'win' ? t('game.win') : m.outcome === 'loss' ? t('game.loss') : t('game.drawBig');
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.5)', animation: 'fate-fade 0.5s' }}>
-      <div style={{ ...panel, padding: 26, textAlign: 'center', minWidth: 320 }}>
+      <div style={{ ...panel, padding: 'clamp(14px, 4vw, 26px)', textAlign: 'center', minWidth: 'min(320px, 94vw)', maxWidth: '96vw' }}>
         <div style={{ fontFamily: TITLE_FONT, fontWeight: 700, fontSize: 38, color: m.outcome === 'win' ? GOLD : '#ff8a7a', marginBottom: 6, letterSpacing: 4 }}>{label}</div>
         <Divider />
         <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 8 }}>{t('game.versus', { a: m.players[1].name, b: m.players[2].name, n: m.history.length })}</div>
@@ -404,7 +428,7 @@ function GameOver() {
             <Btn primary onClick={() => { s.leave(); navigate('/mappa'); }}>{t('campaign.backToMap')}</Btn>
           </div>
         ) : (
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Btn primary onClick={s.rematch}>{t('game.rematch')}</Btn>
           <Btn onClick={s.leave}>{t('game.changeDeck')}</Btn>
           <Link to="/lobby"><Btn>{t('game.exit')}</Btn></Link>
@@ -478,7 +502,7 @@ function StartPanel() {
   };
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ ...panel, width: 470, padding: '12px 16px' }}>
+      <div style={{ ...panel, width: 'min(470px, 96vw)', maxHeight: '92vh', overflow: 'auto', padding: '12px 16px' }}>
         <div style={{ fontFamily: TITLE_FONT, color: GOLD, fontSize: 21, letterSpacing: 1, marginBottom: 4, fontWeight: 700 }}>{t('game.sitDown')}</div>
         <Divider />
         <p style={{ fontSize: 15, lineHeight: 1.45, margin: '6px 0 8px', opacity: 0.92 }}>
@@ -517,6 +541,25 @@ export default function MatchHUD() {
     const id = setTimeout(() => useMatchStore.setState({ notice: null }), 2600);
     return () => clearTimeout(id);
   }, [notice]);
+  const { mode, rotate } = useDevice();
+  if (mode === 'phone') {
+    /* tavolo per telefono: HUD a sé (PhoneHUD); inizio, moneta e fine partita sono gli stessi, impaginati stretti */
+    return (
+      <div className="fate-root fate-phone" style={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none', fontFamily: TEXT_FONT }}>
+        <style>{CSS}{PHONE_CSS}</style>
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%)' }} />
+        {/* la moneta del lancio sta sotto la carta aperta e i cassetti */}
+        <Coin />
+        <PhoneHUD />
+        <div style={{ pointerEvents: 'auto' }}>
+          {!match && <StartPanel />}
+          <CoinEggPopup />
+          {match && <GameOver />}
+        </div>
+        {rotate && <RotateHint />}
+      </div>
+    );
+  }
   return (
     <div className="fate-root" style={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none', fontFamily: TEXT_FONT }}>
       <style>{CSS}</style>

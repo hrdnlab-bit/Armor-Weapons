@@ -31,6 +31,8 @@ import PostFX from './cine/PostFX';
 import { CINE, onCineSkip } from './cine/runtime';
 import { cineFor, cineDuration } from './cine/timing';
 import { cardStain } from './cine/fxMeshes';
+import { useDevice, isPhone, haptic } from '../ui/device';
+import { openCardSheet } from '../ui/phoneUi';
 
 const damp = THREE.MathUtils.damp;
 
@@ -48,6 +50,38 @@ export const LAYOUT = {
   /* dove sta il ventaglio dell'avversario (aggiornato a ogni frame dalle sue mani) */
   oppFan: [0, 1.2, -2.6],
 };
+
+/* Tavolo per telefono (docs/MOBILE-FATE.md): camera quasi dall'alto, i due Cavalieri uno sopra l'altro,
+   mazzi e scarti ai lati, la Rastrelliera (3 carte) in basso sotto il pollice. */
+const PHONE_LAYOUT = {
+  /* misure pensate per 390×844 (circa 148 px per unità): avversario in alto, tu sotto, la Rastrelliera in basso */
+  knight: { 1: [0, 0, -0.33], 2: [0, 0, -1.84] },
+  knightScale: 1.15,
+  terrain: { 1: [-0.95, 0, -1.09], 2: [-0.95, 0, -1.09] },
+  terrainScale: 0.62,
+  knightDeck: { 1: [-0.95, 0, -0.62], 2: [0.95, 0, -2.12] },
+  equipDeck: { 1: [-0.95, 0, -0.02], 2: [-0.95, 0, -1.95] },
+  grave: { 1: [0.95, 0, -0.33], 2: [0.95, 0, -1.5] },
+  pileScale: 0.6,
+  graveScale: 0.6,
+  showcase: { position: [0, 4, 0.25], tilt: 0.14, scale: 1.25 },
+  /* la carta giocata si fa da parte durante la sequenza: resta nello schermo, piccola, sul lato */
+  aside: { x: 0.95, y: 3, z: -0.4, scale: 0.6 },
+  hand: { x0: -0.29, y: 0.06, z: 1.42, gap: 0.68, tilt: 0.1, fan: 0.015, scale: 1 },
+  oppFan: [0, 1.2, -2.6],
+};
+const DESKTOP_LAYOUT = JSON.parse(JSON.stringify(LAYOUT));
+let layoutMode = 'desktop';
+/** Porta LAYOUT e CAM sulla versione per telefono o per computer (gli oggetti restano gli stessi:
+    li leggono la regia e le altre parti della scena) */
+function applyLayout(mode) {
+  if (mode === layoutMode) return;
+  layoutMode = mode;
+  const src = mode === 'phone' ? PHONE_LAYOUT : DESKTOP_LAYOUT;
+  for (const k of Object.keys(src)) if (k !== 'oppFan') LAYOUT[k] = JSON.parse(JSON.stringify(src[k]));
+  const cam = mode === 'phone' ? PHONE_CAM : DESKTOP_CAM;
+  CAM.pos = [...cam.pos]; CAM.look = [...cam.look]; CAM.fov = cam.fov;
+}
 
 const TERRAIN_LIGHT = {
   terremoto: '#ff8a4a', pioggia: '#6ab0ff', catene: '#ff3a3a', sonno: '#9adfff', riflesso: '#c07aff',
@@ -68,6 +102,9 @@ const BUFF_LABEL = Object.fromEntries(Object.keys(BUFF_ICON).map((id) => [id, t(
 
 /* Camera: seduto al tavolo, sguardo inclinato verso il piano; l'avversario occupa la parte alta */
 export const CAM = { pos: [0, 6.6, 5.2], look: [0, 0.35, -0.7], fov: 52 };
+const DESKTOP_CAM = { pos: [...CAM.pos], look: [...CAM.look], fov: CAM.fov };
+/* telefono in verticale: dall'alto, poco inclinata, il tavolo riempie lo schermo da cima a fondo */
+const PHONE_CAM = { pos: [0, 13, 1.6], look: [0, 0, -0.25], fov: 24.5 };
 
 /* ═══════ Camera seduta, con un leggero respiro e scossa del terremoto ═══════ */
 function CameraRig() {
@@ -86,8 +123,11 @@ function CameraRig() {
     const hz = CINE.shakeHz;
     const s = shake.current * 0.06 + c.shake * 0.07;
     const b = base.current;
-    b.x = damp(b.x, pointer.x * 0.18, 2, dt);
-    b.y = damp(b.y, CAM.pos[1] + pointer.y * 0.08 + Math.sin(t * 0.6) * 0.02, 2, dt);
+    /* al tocco il "puntatore" salta dove si tocca: sul telefono niente parallasse */
+    const px = isPhone() ? 0 : pointer.x;
+    const py = isPhone() ? 0 : pointer.y;
+    b.x = damp(b.x, CAM.pos[0] + px * 0.18, 2, dt);
+    b.y = damp(b.y, CAM.pos[1] + py * 0.08 + Math.sin(t * 0.6) * 0.02, 2, dt);
     b.z = CAM.pos[2];
     /* avvicinamento al punto inquadrato dalla regia */
     const push = Math.min(0.6, c.push);
@@ -147,30 +187,41 @@ function usePreview(tex, title) {
   return useMemo(() => (on) => setPreview(on && tex ? { url: textureUrl(tex), title } : null, owner), [tex, title, setPreview, owner]);
 }
 
-function Card({ card, stats, extra, ...rest }) {
+function Card({ card, stats, extra, sheet, ...rest }) {
   const tex = useMemo(() => cardFace(card, stats, extra), [card, stats, extra]);
-  const onHover = usePreview(rest.faceUp === false ? null : tex, card.name);
-  return <PlayCard front={tex} onHover={onHover} {...rest} />;
+  const phone = isPhone();
+  const onHover = usePreview(rest.faceUp === false || phone ? null : tex, card.name);
+  /* telefono: niente mouse sopra; un tocco apre la carta a tutto schermo */
+  const onTap = phone && rest.faceUp !== false && !rest.onClick
+    ? () => { haptic('tap'); openCardSheet({ url: textureUrl(tex), title: card.name, card, ...sheet }); }
+    : undefined;
+  return <PlayCard front={tex} onHover={phone ? undefined : onHover} {...rest} onClick={rest.onClick ?? onTap} />;
 }
 
 /* ═══════ Mazzi ═══════ */
 function Pile({ position, count, label }) {
+  const phone = isPhone();
   const h = Math.max(0.01, count * 0.008);
   const back = cardBack();
   if (count <= 0) return null;
   return (
-    <group position={position}>
+    <group position={position} scale={LAYOUT.pileScale ?? 1}>
       <mesh position={[0, h / 2, 0]} castShadow receiveShadow geometry={cardGeometry(Number(h.toFixed(3)))}>
         <meshStandardMaterial attach="material-0" color="#a8936a" roughness={0.95} />
         <meshStandardMaterial attach="material-1" color="#a8936a" />
         <meshStandardMaterial attach="material-2" map={back} alphaTest={0.5} />
         <meshStandardMaterial attach="material-3" color="#a8936a" />
       </mesh>
-      <Html position={[0, h + 0.02, PC_H / 2 + 0.12]} center style={{ pointerEvents: 'none' }} zIndexRange={[5, 0]}>
-        <div style={{
-          fontFamily: '"IM Fell English", Georgia, serif', fontSize: 12.5, color: '#f0dfb8', whiteSpace: 'nowrap',
-          background: 'rgba(10,6,4,0.7)', padding: '1px 6px', borderRadius: 4, border: '1px solid #c9a84c55',
-        }}>{label}: {count}</div>
+      <Html position={[0, h + 0.02, phone ? 0 : PC_H / 2 + 0.12]} center style={{ pointerEvents: 'none' }} zIndexRange={[5, 0]}>
+        {phone ? (
+          /* telefono: solo il numero, grande, sopra il dorso */
+          <div style={{ fontFamily: '"Cinzel", Georgia, serif', fontWeight: 700, fontSize: 15, color: '#f4e6c8', textShadow: '0 0 6px #000, 0 1px 0 #000' }}>{count}</div>
+        ) : (
+          <div style={{
+            fontFamily: '"IM Fell English", Georgia, serif', fontSize: 12.5, color: '#f0dfb8', whiteSpace: 'nowrap',
+            background: 'rgba(10,6,4,0.7)', padding: '1px 6px', borderRadius: 4, border: '1px solid #c9a84c55',
+          }}>{label}: {count}</div>
+        )}
       </Html>
     </group>
   );
@@ -180,7 +231,8 @@ function Pile({ position, count, label }) {
 function graveSlot(c, i, p) {
   const base = LAYOUT.grave[p];
   const jitter = ((c.id.charCodeAt(1) ?? 0) % 7 - 3) * 0.04;
-  return { position: [base[0] + jitter * 0.5, 0.006 + i * 0.011, base[2] + jitter * 0.3], yaw: jitter };
+  const k = LAYOUT.graveScale ?? 1;
+  return { position: [base[0] + jitter * 0.5 * k, 0.006 + i * 0.011, base[2] + jitter * 0.3 * k], yaw: jitter };
 }
 
 /** Scarti: le ultime carte usate, a faccia in su, leggermente sparse; la più alta si può ingrandire.
@@ -201,7 +253,7 @@ function Grave({ p }) {
             card={c}
             position={slot.position}
             yaw={slot.yaw}
-            scale={0.95}
+            scale={0.95 * (LAYOUT.graveScale ?? 1)}
             dim={!top}
             castShadow={top}
             speed={6}
@@ -209,7 +261,7 @@ function Grave({ p }) {
         );
       })}
       {cards.length === 0 && (
-        <mesh position={[base[0], 0.003, base[2]]} scale={0.95} geometry={cardGeometry(0.001)}>
+        <mesh position={[base[0], 0.003, base[2]]} scale={0.95 * (LAYOUT.graveScale ?? 1)} geometry={cardGeometry(0.001)}>
           <meshBasicMaterial color="#000" transparent opacity={0.25} depthWrite={false} />
         </mesh>
       )}
@@ -229,7 +281,7 @@ function Knight({ p }) {
   const [lunge, setLunge] = useState(false);
   const card = side.activeCard;
   /* il Cavaliere nemico è il bersaglio: spada se puoi attaccare, X se no */
-  const target = p === 2 && canAct;
+  const target = p === 2 && canAct && !isPhone();
   const canAttack = target && attackBlockReason(battle, 1) === null;
 
   useEffect(() => {
@@ -245,7 +297,8 @@ function Knight({ p }) {
   if (!card || entering) return null;
   const base = LAYOUT.knight[p];
   const landed = landedKnights.has(card.id);
-  const pos = lunge ? [base[0], 0.5, base[2] + (p === 1 ? -0.9 : 0.9)] : base;
+  const reach = isPhone() ? 0.55 : 0.9;
+  const pos = lunge ? [base[0], 0.5, base[2] + (p === 1 ? -reach : reach)] : base;
   return (
     <Card
       key={`kn-${p}-${card.id}`}
@@ -283,8 +336,15 @@ function KnightOverlay({ p }) {
   return (
     <>
       {buffs.length > 0 && (
-        <Html position={[base[0] + PC_W * LAYOUT.knightScale * 0.5 + 0.15, 0.05, z - (p === 1 ? 0.25 : -0.25)]} style={{ pointerEvents: 'none' }} zIndexRange={[6, 0]}>
-          <div style={{ display: 'grid', gap: 3, fontFamily: 'Georgia, serif', fontSize: 11 }}>
+        <Html
+          position={isPhone()
+            ? [base[0] - PC_W * LAYOUT.knightScale * 0.5, 0.05, base[2] - (PC_H * LAYOUT.knightScale) / 2]
+            : [base[0] + PC_W * LAYOUT.knightScale * 0.5 + 0.15, 0.05, z - (p === 1 ? 0.25 : -0.25)]}
+          style={{ pointerEvents: 'none' }} zIndexRange={[6, 0]}
+        >
+          <div style={isPhone()
+            ? { display: 'flex', flexWrap: 'wrap', gap: 3, width: 150, transform: 'translateY(-100%)', fontFamily: 'Georgia, serif', fontSize: 10 }
+            : { display: 'grid', gap: 3, fontFamily: 'Georgia, serif', fontSize: 11 }}>
             {buffs.map((b, i) => (
               <span key={`${b.id}-${i}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', color: '#f4e6c8', background: 'rgba(30,10,10,0.8)', border: '1px solid #c9a84c66', borderRadius: 4, padding: '1px 6px' }}>
                 <GameIcon name={BUFF_ICON[b.id][0]} tone={BUFF_ICON[b.id][1]} size={13} />{BUFF_LABEL[b.id]}{b.turns ? ` (${b.turns})` : ''}
@@ -326,11 +386,34 @@ function Hand() {
   const blockReason = useMatchStore((s) => s.blockReason);
   const H = LAYOUT.hand;
   const n = slots.length;
+  const phone = isPhone();
   if (waiting) return null;      // la schermata di caricamento è ancora su: niente carte, niente suoni
   return slots.map((card, i) => {
     if (!card) return null;
     const o = i - (n - 1) / 2;
     const playable = canAct && blockReason({ type: 'play', slot: i }) === null;
+    if (phone) {
+      /* telefono: tocco = la carta a tutto schermo con "Usa" e "Sostituisci"; trascinarla in su la gioca */
+      return (
+        <Card
+          key={`h-${card.id}`}
+          card={card}
+          from={[LAYOUT.equipDeck[1][0], 0.3, LAYOUT.equipDeck[1][2]]}
+          position={[H.x0 + o * H.gap, H.y, H.z]}
+          tilt={H.tilt}
+          yaw={-o * H.fan}
+          scale={H.scale}
+          highlight={playable}
+          dim={canAct && !playable}
+          hoverScale={1}
+          renderOrder={10 + i}
+          onClick={() => { haptic('lift'); openCardSheet({ url: textureUrl(cardFace(card)), title: card.name, card, slot: i }); }}
+          onDragPlay={canAct ? () => { haptic('play'); command({ type: 'play', slot: i }); } : undefined}
+          speed={9}
+          delay={delays.current.get(card.id) ?? 0}
+        />
+      );
+    }
     return (
       <Card
         key={`h-${card.id}`}
@@ -400,7 +483,7 @@ function Terrain() {
       card={t.card}
       extra={extra}
       position={LAYOUT.terrain[t.owner === 2 ? 2 : 1]}
-      scale={TERRAIN_SCALE}
+      scale={LAYOUT.terrainScale ?? TERRAIN_SCALE}
       yaw={t.owner === 2 ? Math.PI : 0}
       speed={5}
     />
@@ -431,13 +514,14 @@ function ShowcaseCard({ show }) {
       const tp = LAYOUT.terrain[show.by === 2 ? 2 : 1];
       to = [tp[0], 0.012, tp[2]];
       toYaw = show.by === 2 ? Math.PI : 0;
-      toScale = TERRAIN_SCALE;
+      toScale = LAYOUT.terrainScale ?? TERRAIN_SCALE;
     } else {
       const st = useMatchStore.getState();
       const visible = st.graves[show.by].filter((c) => !st.inFlight.includes(c) || c === show.card);
       const slot = graveSlot(show.card, Math.max(0, visible.indexOf(show.card)), show.by);
       to = [slot.position[0], slot.position[1] + 0.006, slot.position[2]];
       toYaw = slot.yaw;
+      toScale = 0.95 * (LAYOUT.graveScale ?? 1);
     }
     g.position.set(...from);
     g.rotation.set(fromTilt, 0, faceDown ? Math.PI : 0);
@@ -460,8 +544,9 @@ function ShowcaseCard({ show }) {
     /* sequenza cinematica: dopo un attimo di lettura la carta si fa da parte e lascia vedere il bersaglio */
     if (hold > PLAY_ANIM.hold) {
       const side = show.by === 1 ? -1 : 1;
-      tl.to(g.position, { x: side * 2.5, y: 2.55, z: 1.25, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25)
-        .to(g.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25)
+      const A = LAYOUT.aside ?? { x: 2.5, y: 2.55, z: 1.25, scale: 1.1 };
+      tl.to(g.position, { x: side * A.x, y: A.y, z: A.z, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25)
+        .to(g.scale, { x: A.scale, y: A.scale, z: A.scale, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25)
         .to(g.rotation, { y: -side * 0.25, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25);
     }
     /* scheda nascosta: requestAnimationFrame si ferma, quindi si salta alla fine */
@@ -540,6 +625,23 @@ function Projectile() {
   );
 }
 
+/** Telefono: la linea di mezzo del tavolo, con il turno */
+function PhoneMidline() {
+  const turn = useMatchStore((s) => s.match?.battle.turn);
+  const status = useMatchStore((s) => s.match?.status);
+  const fallen = useMatchStore((s) => s.fallen);
+  const name = useMatchStore((s) => s.match?.players[2].name);
+  if (status !== 'playing') return null;
+  const mine = turn === 1;
+  const label = fallen ? t('game.falling') : mine ? t('game.yourTurn') : t('game.theirTurn', { name });
+  const z = (LAYOUT.knight[1][2] + LAYOUT.knight[2][2]) / 2;
+  return (
+    <Html position={[0.25, 0.01, z]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}>
+      <div className={`ph-midline${mine ? ' mine' : ''}`}>{label}</div>
+    </Html>
+  );
+}
+
 /** L'avversario siede appena dietro il bordo lontano del tavolo */
 const OPP_POS = [0, FLOOR_Y, -3.35];
 
@@ -559,6 +661,9 @@ function World() {
   const b = match?.battle;
   const mood = !match ? 'idle' : match.status === 'over' ? (match.outcome === 'loss' ? 'win' : 'lose') : hitMood ? 'hit' : aiBusy ? 'think' : 'idle';
   const opp = match?.players[2];
+  const { mode } = useDevice();
+  applyLayout(mode);
+  const phone = mode === 'phone';
   return (
     <>
       <CameraRig />
@@ -569,7 +674,8 @@ function World() {
       <Room />
       <Table />
       <Props />
-      <Suspense fallback={<Opponent avatar={opp?.avatar} lookAt={b?.turn === 1 ? [0, 0, 2.5] : [0, 0, -1]} mood={mood} />}>
+      {/* telefono: la camera guarda dall'alto e le braccia dell'avversario coprirebbero le sue carte */}
+      {!phone && <Suspense fallback={<Opponent avatar={opp?.avatar} lookAt={b?.turn === 1 ? [0, 0, 2.5] : [0, 0, -1]} mood={mood} />}>
         <OpponentModel
           avatar={opp?.avatar}
           lookAt={b?.turn === 1 ? [0, 0, 2.5] : [0, 0, -1]}
@@ -578,7 +684,7 @@ function World() {
           cards={b ? b.p2.weaponSlots.filter(Boolean).length : 3}
           onFan={(p) => { LAYOUT.oppFan[0] = p.x; LAYOUT.oppFan[1] = p.y; LAYOUT.oppFan[2] = p.z; }}
         />
-      </Suspense>
+      </Suspense>}
       {match && (
         <>
           <Knight p={1} />
@@ -593,6 +699,7 @@ function World() {
           <BuffStains p={1} />
           <BuffStains p={2} />
           <CineDirector layout={LAYOUT} />
+          {phone && <PhoneMidline />}
           <Pile position={LAYOUT.knightDeck[1]} count={b.p1.cardsLeft} label={t('game.pileKnights')} />
           <Pile position={LAYOUT.equipDeck[1]} count={b.p1.weaponsLeft} label={t('game.pileRack')} />
           <Pile position={LAYOUT.knightDeck[2]} count={b.p2.cardsLeft} label={t('game.pileKnights')} />

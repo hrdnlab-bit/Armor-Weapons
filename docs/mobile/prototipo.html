@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Armors &amp; Weapons · tavolo per telefono (prototipo statico)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+<!--
+  Prototipo statico: SOLO per disegnare le schermate del tavolo /fate su telefono (390×844).
+  Non è collegato al gioco. Le facce delle carte sono esportate dal gioco (cardFaces.js) in docs/mobile/cards/.
+  Schermata da mostrare: #partita, #carta, #attacco, #fine (senza hash: tutte e quattro affiancate).
+-->
+<style>
+:root {
+  --gold: #c9a84c; --gold-l: #e8cf87; --ink: #f4e6c8; --ink-2: #bfae8c; --blood: #8a1a14; --red: #ff5a48;
+  --green: #8fd46a; --violet: #b07ae8; --panel: rgba(14, 10, 7, .82); --line: rgba(201, 168, 76, .38);
+  --safe-top: 47px; --safe-bottom: 34px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #050403; font-family: "IM Fell English", Georgia, serif; color: var(--ink); }
+body.all { display: flex; gap: 24px; padding: 24px; flex-wrap: wrap; }
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: #0b0806; flex: none; }
+body.one .phone { display: none; }
+body.one .phone.show { display: block; }
+
+/* ── tavolo visto dall'alto ── */
+.table { position: absolute; inset: 0; background: url(table-portrait.webp) center / cover; }
+.table::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 60% at 50% 46%, transparent 40%, rgba(0,0,0,.72) 100%),
+              radial-gradient(70% 30% at 50% 0%, rgba(255,170,80,.18), transparent 70%); }
+
+/* ── barra di stato del telefono (solo per mostrare la zona sicura) ── */
+.status { position: absolute; top: 0; left: 0; right: 0; height: var(--safe-top); display: flex; align-items: center; justify-content: space-between; padding: 14px 28px 0 34px; font: 600 15px -apple-system, "Segoe UI", sans-serif; color: #fff; z-index: 30; }
+.status .notch { position: absolute; left: 50%; top: 11px; width: 120px; height: 34px; margin-left: -60px; background: #000; border-radius: 20px; }
+.status .ico { display: flex; gap: 6px; align-items: center; }
+.status .bat { width: 24px; height: 12px; border: 1.5px solid #fff; border-radius: 3px; position: relative; }
+.status .bat::after { content: ""; position: absolute; inset: 1.5px; right: 5px; background: #fff; border-radius: 1px; }
+
+/* ── strisce dei giocatori ── */
+.strip { position: absolute; left: 8px; right: 8px; height: 56px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.5); z-index: 10; }
+.strip.enemy { top: calc(var(--safe-top) + 4px); }
+.strip.me { top: 530px; height: 48px; }
+.portrait { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--gold); background-size: cover; background-position: center 22%; flex: none; box-shadow: 0 0 0 2px #000, 0 0 10px rgba(201,168,76,.35); }
+.strip.me .portrait { width: 38px; height: 38px; }
+.who { flex: 1; min-width: 0; }
+.who .name { font: 700 13px Cinzel, serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .name small { font: italic 11px "IM Fell English", serif; color: var(--ink-2); letter-spacing: 0; margin-left: 4px; }
+.stats { display: flex; align-items: center; gap: 10px; margin-top: 3px; font: 700 13px Cinzel, serif; }
+.def { display: flex; align-items: center; gap: 5px; }
+.bar { width: 74px; height: 7px; border-radius: 4px; background: #241a12; box-shadow: inset 0 0 0 1px #3a2c1c; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #3f9a3a, #8fd46a); border-radius: 4px; }
+.atk { color: #ff8a70; display: flex; align-items: center; gap: 3px; }
+.gems { display: flex; gap: 3px; }
+.gem { width: 10px; height: 10px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe69a, #c9a84c 60%, #7a5a18); box-shadow: 0 0 6px rgba(255,210,110,.7); }
+.gem.off { background: #2a2118; box-shadow: inset 0 0 0 1px #4a3a26; }
+.knights { display: flex; flex-direction: column; align-items: center; gap: 1px; font: 700 12px Cinzel, serif; color: var(--ink-2); }
+.knights .stack { position: relative; width: 22px; height: 28px; }
+.knights .stack b { position: absolute; width: 18px; height: 26px; border-radius: 2px; background: url(cards/back.webp) center / cover; border: 1px solid #6a5328; }
+.icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.04); border: 1px solid var(--line); flex: none; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: var(--gold-l); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg.s { width: 14px; height: 14px; }
+
+/* ── file di carte sul tavolo ── */
+.row { position: absolute; left: 12px; right: 12px; display: flex; align-items: flex-end; gap: 10px; z-index: 5; }
+.row.enemy { top: 118px; flex-direction: row-reverse; }
+.row.me { top: 352px; }
+.card { position: relative; border-radius: 6px; background-size: cover; background-position: center; box-shadow: 0 8px 16px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.6); flex: none; }
+.knight { width: 112px; height: 170px; }
+.slot { width: 70px; height: 106px; }
+.slot.empty { background: rgba(0,0,0,.28); border: 1.5px dashed rgba(201,168,76,.35); box-shadow: none; display: grid; place-items: center; }
+.slot.empty span { font: 600 9px Cinzel, serif; color: rgba(232,207,135,.45); letter-spacing: .1em; text-align: center; }
+.slot.target { border: 2px solid var(--gold-l); background: rgba(232,207,135,.12); box-shadow: 0 0 18px rgba(232,207,135,.55), inset 0 0 18px rgba(232,207,135,.25); animation: none; }
+.slot.target span { color: var(--gold-l); }
+.chip { position: absolute; display: flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; border-radius: 10px; font: 700 10px Cinzel, serif; background: rgba(10,8,6,.88); border: 1px solid currentColor; white-space: nowrap; }
+.row-label { position: absolute; font: 600 9px Cinzel, serif; letter-spacing: .18em; color: rgba(232,207,135,.55); }
+
+/* ── linea di mezzo: turno e terreno ── */
+.midline { position: absolute; top: 300px; left: 12px; right: 12px; height: 40px; display: flex; align-items: center; gap: 10px; z-index: 6; }
+.turn { flex: 1; display: flex; align-items: center; gap: 8px; font: 700 13px Cinzel, serif; letter-spacing: .12em; color: var(--gold-l); text-shadow: 0 0 10px rgba(232,207,135,.5); }
+.turn::before, .turn::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--gold)); }
+.turn::after { background: linear-gradient(90deg, var(--gold), transparent); }
+.terrain { display: flex; align-items: center; gap: 7px; padding: 4px 9px 4px 4px; border-radius: 10px; background: rgba(40,6,4,.85); border: 1px solid #a8382a; font: 700 10.5px Cinzel, serif; color: #ffb4a0; box-shadow: 0 0 14px rgba(200,40,20,.35); }
+.terrain .mini { width: 24px; height: 36px; border-radius: 3px; background-size: cover; }
+.terrain small { display: block; font: italic 10px "IM Fell English", serif; color: #f0d2c4; letter-spacing: 0; }
+
+/* ── mano a ventaglio e comandi del pollice ── */
+.hand { position: absolute; left: 0; right: 96px; bottom: 0; height: 270px; z-index: 12; }
+.hand .card { position: absolute; width: 98px; height: 149px; bottom: -14px; transform-origin: 50% 140%; }
+.hand .card.up { z-index: 3; box-shadow: 0 0 0 2px var(--gold-l), 0 0 26px rgba(232,207,135,.6), 0 18px 30px rgba(0,0,0,.7); }
+.hand-count { position: absolute; left: 12px; bottom: calc(var(--safe-bottom) + 154px); font: 600 10px Cinzel, serif; color: var(--ink-2); letter-spacing: .12em; }
+.thumb { position: absolute; right: 10px; bottom: calc(var(--safe-bottom) + 6px); width: 84px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 14; }
+.coin { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; text-align: center; font: 700 11px Cinzel, serif; letter-spacing: .1em; color: var(--ink);
+  background: radial-gradient(circle at 40% 32%, #b02a22, #4a0a08 70%); border: 2px solid var(--gold); outline: 1px solid #6a1010; outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgba(192,48,32,.18), 0 10px 22px rgba(0,0,0,.7); text-shadow: 0 1px 3px #000; }
+.coin svg { width: 26px; height: 26px; stroke: var(--gold-l); display: block; margin: 0 auto 2px; }
+.coin.pressed { transform: scale(.92); box-shadow: 0 0 0 14px rgba(255,90,60,.25), 0 0 40px rgba(255,90,60,.7); }
+.end { width: 84px; padding: 8px 0; border-radius: 10px; text-align: center; font: 700 10.5px Cinzel, serif; letter-spacing: .1em; color: #f0dca8; background: linear-gradient(#4a3618, #2a1d0c); border: 1px solid var(--gold); box-shadow: 0 6px 14px rgba(0,0,0,.6); }
+.drag { position: absolute; z-index: 13; pointer-events: none; }
+.hint { position: absolute; z-index: 15; padding: 5px 10px; border-radius: 9px; background: rgba(10,8,6,.9); border: 1px solid var(--line); font: italic 12px "IM Fell English", serif; color: var(--ink); white-space: nowrap; }
+.toast { position: absolute; left: 50%; transform: translateX(-50%); z-index: 15; padding: 6px 12px; border-radius: 10px; background: rgba(10,8,6,.92); border: 1px solid var(--line); font: 13px "IM Fell English", serif; white-space: nowrap; }
+
+/* ── cassetto del registro (chiuso: solo la linguetta) ── */
+.tab { position: absolute; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(232,207,135,.4); z-index: 16; }
+
+/* ── anteprima della carta ── */
+.dim { position: absolute; inset: 0; z-index: 20; background: rgba(5,4,3,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.sheet { position: absolute; left: 0; right: 0; z-index: 21; display: flex; flex-direction: column; align-items: center; }
+.big { width: 246px; height: 374px; border-radius: 12px; background-size: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 40px rgba(232,207,135,.35), 0 26px 50px rgba(0,0,0,.8); }
+.title { font: 700 21px Cinzel, serif; color: var(--gold-l); letter-spacing: .03em; text-shadow: 0 0 14px rgba(232,207,135,.4); text-align: center; }
+.sub { font: italic 13px "IM Fell English", serif; color: var(--ink-2); text-align: center; }
+.effect { width: 340px; padding: 10px 14px; border-radius: 12px; background: rgba(20,14,9,.9); border: 1px solid var(--line); font: 16px/1.35 "IM Fell English", serif; text-align: center; }
+.effect b { font: 700 12px Cinzel, serif; color: #ffcf8a; letter-spacing: .08em; display: block; margin-bottom: 2px; }
+.meta { display: flex; gap: 8px; }
+.pill { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; background: rgba(20,14,9,.9); border: 1px solid var(--line); font: 600 11.5px Cinzel, serif; color: var(--ink); }
+.btn { width: 340px; padding: 14px 0; border-radius: 14px; text-align: center; font: 700 14px Cinzel, serif; letter-spacing: .12em; }
+.btn.primary { color: #1a1006; background: linear-gradient(#f2d98e, #c9a84c 55%, #9a7a2a); box-shadow: 0 8px 20px rgba(0,0,0,.6), 0 0 18px rgba(232,207,135,.35); }
+.btn.ghost { color: var(--ink); background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+
+/* ── attacco ── */
+.dmg { position: absolute; z-index: 18; font: 900 64px Cinzel, serif; color: var(--red); text-shadow: 0 0 18px rgba(255,60,40,.9), 0 3px 0 #400, 0 0 2px #000; }
+.slash { position: absolute; z-index: 17; pointer-events: none; }
+.vign { position: absolute; inset: 0; z-index: 9; background: radial-gradient(90% 70% at 50% 38%, transparent 45%, rgba(120,0,0,.55) 100%); }
+.calc { position: absolute; left: 50%; transform: translateX(-50%); z-index: 18; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; background: rgba(10,8,6,.92); border: 1px solid rgba(255,120,90,.6); font: 700 12px Cinzel, serif; white-space: nowrap; }
+.calc .x { color: #ff8a70; } .calc .d { color: #8fd46a; } .calc .r { color: var(--red); }
+.fall { position: absolute; z-index: 18; left: 0; right: 0; text-align: center; font: 700 20px Cinzel, serif; letter-spacing: .14em; color: #ffd2c4; text-shadow: 0 0 16px rgba(255,80,60,.8), 0 2px 0 #000; }
+
+/* ── fine partita ── */
+.end-bg { position: absolute; inset: 0; z-index: 20; background: radial-gradient(80% 50% at 50% 30%, rgba(201,168,76,.28), transparent 70%), rgba(6,4,3,.86); backdrop-filter: blur(5px); }
+.rays { position: absolute; left: 50%; top: 250px; width: 700px; height: 700px; margin: -350px 0 0 -350px; z-index: 20; background: repeating-conic-gradient(rgba(232,207,135,.10) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%); }
+.victory { font: 900 44px Cinzel, serif; letter-spacing: .16em; color: var(--gold-l); text-shadow: 0 0 30px rgba(232,207,135,.7), 0 3px 0 #3a2808; }
+.rule { width: 220px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.rewards { display: flex; gap: 10px; }
+.reward { width: 104px; padding: 10px 0 8px; border-radius: 12px; text-align: center; background: rgba(20,14,9,.92); border: 1px solid var(--line); }
+.reward .v { font: 700 20px Cinzel, serif; color: var(--gold-l); }
+.reward .l { font: italic 12px "IM Fell English", serif; color: var(--ink-2); }
+.reward svg { width: 24px; height: 24px; stroke: var(--gold-l); fill: none; stroke-width: 1.7; display: block; margin: 0 auto 2px; }
+.summary { width: 340px; display: grid; grid-template-columns: 1fr 1fr 1fr; border-radius: 12px; background: rgba(20,14,9,.92); border: 1px solid var(--line); overflow: hidden; }
+.summary div { padding: 8px 0; text-align: center; border-right: 1px solid rgba(201,168,76,.18); }
+.summary div:last-child { border: 0; }
+.summary b { display: block; font: 700 17px Cinzel, serif; }
+.summary span { font: italic 11.5px "IM Fell English", serif; color: var(--ink-2); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ 1 · PARTITA (il tuo turno) ════════════════ -->
+<section class="phone" id="partita">
+  <div class="table"></div>
+  <div class="status"><span>9:41</span><i class="notch"></i><span class="ico">▂▄▆ <i class="bat"></i></span></div>
+
+  <!-- avversario -->
+  <div class="strip enemy">
+    <div class="portrait" style="background-image:url(../../public/fate/cards/art/sm/K005.webp)"></div>
+    <div class="who">
+      <div class="name">Gorluk Spezzaossa <small>· IA difficile</small></div>
+      <div class="stats">
+        <span class="def"><svg class="i s" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span class="bar"><i style="width:100%"></i></span>8</span>
+        <span class="atk"><svg class="i s" viewBox="0 0 24 24" style="stroke:#ff8a70"><path d="M14 4h6v6L9 21l-6-6z"/></svg>7</span>
+        <span class="gems"><i class="gem"></i><i class="gem"></i></span>
+      </div>
+    </div>
+    <div class="knights"><span class="stack"><b style="left:0;top:2px"></b><b style="left:4px;top:0"></b></span>×3</div>
+    <div class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+  </div>
+
+  <!-- fila avversaria: Cavaliere a destra, rastrelliera a sinistra -->
+  <div class="row enemy">
+    <div class="card knight" style="background-image:url(cards/K005.webp)">
+      <span class="chip" style="color:var(--green);left:6px;top:-9px">☣ Piaga · 2</span>
+    </div>
+    <div class="card slot empty"><span>SLOT</span></div>
+    <div class="card slot empty"><span>SLOT</span></div>
+    <div class="card slot" style="background-image:url(cards/S028.webp)"></div>
+  </div>
+
+  <!-- linea di mezzo -->
+  <div class="midline">
+    <div class="turn">IL TUO TURNO</div>
+    <div class="terrain"><i class="mini" style="background-image:url(cards/T052.webp)"></i><span>Catene Infernali<small>2 turni · tocca per leggere</small></span></div>
+  </div>
+
+  <!-- la tua fila: Cavaliere a sinistra, rastrelliera a destra -->
+  <div class="row me">
+    <div class="card knight" style="background-image:url(cards/K007.webp)"></div>
+    <div class="card slot" style="background-image:url(cards/W023.webp)"></div>
+    <div class="card slot empty target"><span>RILASCIA<br>QUI</span></div>
+    <div class="card slot empty"><span>SLOT</span></div>
+  </div>
+
+  <!-- la tua striscia -->
+  <div class="strip me">
+    <div class="portrait" style="background-image:url(../../public/fate/cards/art/sm/K007.webp)"></div>
+    <div class="who">
+      <div class="stats" style="margin:0">
+        <span class="def"><svg class="i s" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span class="bar"><i style="width:80%"></i></span>8<small style="font:11px 'IM Fell English';color:var(--ink-2)">/10</small></span>
+        <span class="atk"><svg class="i s" viewBox="0 0 24 24" style="stroke:#ff8a70"><path d="M14 4h6v6L9 21l-6-6z"/></svg>14</span>
+        <span class="gems"><i class="gem"></i><i class="gem"></i><i class="gem"></i><i class="gem off"></i></span>
+      </div>
+    </div>
+    <div class="knights"><span class="stack"><b style="left:0;top:2px"></b><b style="left:4px;top:0"></b></span>×4</div>
+  </div>
+
+  <!-- trascinamento: freccia dalla carta sollevata allo slot libero -->
+  <svg class="drag" width="390" height="844" viewBox="0 0 390 844" style="left:0;top:0">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8cf87"/></marker></defs>
+    <path d="M150 640 C 150 600, 190 600, 212 470" stroke="#e8cf87" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#ah)" opacity=".9"/>
+  </svg>
+  <div class="hint" style="left:150px;top:588px">Trascina sullo slot · 1 PA</div>
+
+  <!-- mano a ventaglio -->
+  <div class="hand">
+    <div class="card" style="left:4px;transform:rotate(-15deg) translateY(36px);background-image:url(cards/I037.webp)"></div>
+    <div class="card" style="left:52px;transform:rotate(-7deg) translateY(16px);background-image:url(cards/S030.webp)"></div>
+    <div class="card up" style="left:104px;transform:rotate(0deg) translateY(-58px) scale(1.08);background-image:url(cards/I064.webp)"></div>
+    <div class="card" style="left:156px;transform:rotate(8deg) translateY(16px);background-image:url(cards/W017.webp)"></div>
+    <div class="card" style="left:200px;transform:rotate(15deg) translateY(36px);background-image:url(cards/I067.webp)"></div>
+  </div>
+
+  <!-- comandi del pollice -->
+  <div class="thumb">
+    <div class="coin"><span><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6z M5 13l6 6"/></svg>ATTACCA</span></div>
+    <div class="end">FINE TURNO</div>
+  </div>
+  <div class="tab" style="bottom:8px"></div>
+</section>
+
+<!-- ════════════════ 2 · CARTA INGRANDITA (tocco lungo) ════════════════ -->
+<section class="phone" id="carta">
+  <div class="table"></div>
+  <div class="status"><span>9:41</span><i class="notch"></i><span class="ico">▂▄▆ <i class="bat"></i></span></div>
+  <div class="row enemy" style="opacity:.8">
+    <div class="card knight" style="background-image:url(cards/K005.webp)"></div>
+    <div class="card slot empty"></div><div class="card slot empty"></div>
+    <div class="card slot" style="background-image:url(cards/S028.webp)"></div>
+  </div>
+  <div class="row me" style="opacity:.8">
+    <div class="card knight" style="background-image:url(cards/K007.webp)"></div>
+    <div class="card slot" style="background-image:url(cards/W023.webp)"></div>
+    <div class="card slot empty"></div><div class="card slot empty"></div>
+  </div>
+  <div class="dim"></div>
+  <div class="sheet" style="top:62px;gap:12px">
+    <div class="sub" style="font-size:12px;opacity:.8">Tieni premuto una carta per vederla · scorri giù per chiudere</div>
+    <div class="big" style="background-image:url(cards/I064.webp)"></div>
+    <div>
+      <div class="title">Tossina del Drago</div>
+      <div class="sub">Oggetto · Rara · si gioca dalla mano</div>
+    </div>
+    <div class="effect"><b>VELENO</b>Il nemico perde 2 DEF in ognuno dei suoi prossimi 3 turni.</div>
+    <div class="meta">
+      <span class="pill"><span class="gems"><i class="gem"></i></span>Costo 1 PA</span>
+      <span class="pill" style="color:var(--green)">Bersaglio: Gorluk</span>
+    </div>
+    <div class="btn primary" style="margin-top:4px">GIOCA LA CARTA</div>
+    <div class="btn ghost">CHIUDI</div>
+  </div>
+</section>
+
+<!-- ════════════════ 3 · ATTACCO ════════════════ -->
+<section class="phone" id="attacco">
+  <div class="table"></div>
+  <div class="vign"></div>
+  <div class="status"><span>9:41</span><i class="notch"></i><span class="ico">▂▄▆ <i class="bat"></i></span></div>
+  <div class="strip enemy" style="border-color:rgba(255,90,72,.7);box-shadow:0 0 22px rgba(255,60,40,.45)">
+    <div class="portrait" style="background-image:url(../../public/fate/cards/art/sm/K005.webp);filter:grayscale(.6) brightness(.8)"></div>
+    <div class="who">
+      <div class="name">Gorluk Spezzaossa <small>· IA difficile</small></div>
+      <div class="stats">
+        <span class="def"><svg class="i s" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span class="bar"><i style="width:0%"></i></span><span style="color:var(--red)">0</span></span>
+        <span class="atk"><svg class="i s" viewBox="0 0 24 24" style="stroke:#ff8a70"><path d="M14 4h6v6L9 21l-6-6z"/></svg>7</span>
+        <span class="gems"><i class="gem"></i><i class="gem"></i></span>
+      </div>
+    </div>
+    <div class="knights" style="color:#ffb4a0"><span class="stack"><b style="left:2px;top:1px"></b></span>×2</div>
+    <div class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+  </div>
+  <div class="row enemy">
+    <div class="card knight" style="background-image:url(cards/K005.webp);transform:rotate(7deg) translate(4px,-4px);filter:brightness(1.25) saturate(.6) sepia(.2)"></div>
+    <div class="card slot empty"></div><div class="card slot empty"></div>
+    <div class="card slot" style="background-image:url(cards/S028.webp)"></div>
+  </div>
+  <!-- fendente -->
+  <svg class="slash" width="390" height="844" viewBox="0 0 390 844" style="left:0;top:0">
+    <defs><linearGradient id="sl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#ff6a40" stop-opacity="0"/></linearGradient></defs>
+    <path d="M232 128 Q 300 210 370 268" stroke="url(#sl)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M246 118 Q 314 196 380 248" stroke="#ffb090" stroke-width="2" fill="none" opacity=".7"/>
+    <g fill="#ffd27a">
+      <circle cx="300" cy="200" r="2.5"/><circle cx="318" cy="186" r="1.8"/><circle cx="286" cy="226" r="2"/><circle cx="330" cy="230" r="1.6"/><circle cx="276" cy="190" r="1.4"/><circle cx="342" cy="206" r="2.2"/>
+    </g>
+  </svg>
+  <div class="dmg" style="left:206px;top:150px">−14</div>
+  <div class="fall" style="top:294px">GORLUK CADE</div>
+  <div class="calc" style="top:324px"><span class="x">ATK 14</span><span>contro</span><span class="d">DEF 8</span><span>→</span><span class="r">sconfitto</span></div>
+  <div class="row me">
+    <div class="card knight" style="background-image:url(cards/K007.webp);transform:translate(10px,-8px) rotate(-3deg) scale(1.04);box-shadow:0 0 0 2px #ffb090,0 0 30px rgba(255,120,80,.7),0 20px 30px rgba(0,0,0,.7)"></div>
+    <div class="card slot" style="background-image:url(cards/W023.webp)"></div>
+    <div class="card slot empty"></div>
+    <div class="card slot empty"></div>
+  </div>
+  <div class="strip me">
+    <div class="portrait" style="background-image:url(../../public/fate/cards/art/sm/K007.webp)"></div>
+    <div class="who"><div class="stats" style="margin:0">
+      <span class="def"><svg class="i s" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span class="bar"><i style="width:80%"></i></span>8<small style="font:11px 'IM Fell English';color:var(--ink-2)">/10</small></span>
+      <span class="atk"><svg class="i s" viewBox="0 0 24 24" style="stroke:#ff8a70"><path d="M14 4h6v6L9 21l-6-6z"/></svg>14</span>
+      <span class="gems"><i class="gem"></i><i class="gem"></i><i class="gem"></i><i class="gem off"></i></span>
+    </div></div>
+    <div class="knights"><span class="stack"><b style="left:0;top:2px"></b><b style="left:4px;top:0"></b></span>×4</div>
+  </div>
+  <div class="hand" style="opacity:.55;filter:saturate(.6)">
+    <div class="card" style="left:20px;transform:rotate(-12deg) translateY(70px);background-image:url(cards/I037.webp)"></div>
+    <div class="card" style="left:80px;transform:rotate(-4deg) translateY(56px);background-image:url(cards/S030.webp)"></div>
+    <div class="card" style="left:140px;transform:rotate(4deg) translateY(56px);background-image:url(cards/W017.webp)"></div>
+    <div class="card" style="left:196px;transform:rotate(12deg) translateY(70px);background-image:url(cards/I067.webp)"></div>
+  </div>
+  <div class="thumb">
+    <div class="coin pressed"><span><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6z M5 13l6 6"/></svg>FATTO</span></div>
+    <div class="end" style="box-shadow:0 0 16px rgba(232,207,135,.6)">FINE TURNO</div>
+  </div>
+  <div class="toast" style="bottom:214px">Il nemico schiera il prossimo Cavaliere</div>
+</section>
+
+<!-- ════════════════ 4 · FINE PARTITA ════════════════ -->
+<section class="phone" id="fine">
+  <div class="table"></div>
+  <div class="status"><span>9:41</span><i class="notch"></i><span class="ico">▂▄▆ <i class="bat"></i></span></div>
+  <div class="end-bg"></div>
+  <div class="rays"></div>
+  <div class="sheet" style="top:76px;gap:12px">
+    <div class="victory">VITTORIA</div>
+    <div class="rule"></div>
+    <div class="sub" style="font-size:15px">Hai sconfitto il Signore delle Ceneri al turno 9</div>
+    <div class="card" style="width:150px;height:228px;margin:6px 0;background-image:url(cards/K007.webp);box-shadow:0 0 0 2px var(--gold),0 0 40px rgba(232,207,135,.55),0 20px 40px rgba(0,0,0,.8)"></div>
+    <div class="sub" style="margin-top:-4px">Morbus Plagamorte resta in piedi con 8 DEF</div>
+    <div class="rewards">
+      <div class="reward"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M9 10h5a2 2 0 010 4H9"/></svg><div class="v">+10</div><div class="l">oro</div></div>
+      <div class="reward"><svg viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 01-12 0zM12 14v4M8 20h8M6 6H3a3 3 0 003 4M18 6h3a3 3 0 01-3 4"/></svg><div class="v">+6</div><div class="l">ELO · 1 216</div></div>
+      <div class="reward"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg><div class="v">1</div><div class="l">pacchetto</div></div>
+    </div>
+    <div class="summary"><div><b>9</b><span>turni</span></div><div><b>41</b><span>danni inflitti</span></div><div><b>12</b><span>carte giocate</span></div></div>
+    <div class="btn primary" style="margin-top:6px">RIVINCITA</div>
+    <div class="btn ghost">TORNA AL MENU</div>
+  </div>
+</section>
+
+<script>
+  const id = location.hash.slice(1);
+  if (id) { document.body.className = 'one'; document.getElementById(id)?.classList.add('show'); }
+  else document.body.className = 'all';
+</script>
+</body>
+</html>

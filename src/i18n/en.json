@@ -1817,5 +1817,26 @@
     "devastate": "Devastation",
     "legendary": "Legendary",
     "skip": "Click to skip"
+  },
+  "phone": {
+    "log": "Log",
+    "menu": "Menu",
+    "cost": "costs {n} AP",
+    "use": "Use · {n} AP",
+    "useFree": "Use",
+    "replace": "Replace",
+    "replaceFree": "Replace (free redraw)",
+    "close": "Close",
+    "dragHint": "You can also drag the card up onto the table to use it.",
+    "ui": "Interface",
+    "ui_auto": "Automatic",
+    "ui_phone": "Phone",
+    "ui_desktop": "Computer",
+    "haptics": "Vibration",
+    "rotate": "Turn your phone",
+    "rotateSub": "The phone table is played in portrait.",
+    "confirm": "Confirm",
+    "confirmEnd": "You still have cards to use: tap End turn again to pass.",
+    "confirmEndAttack": "You have not attacked yet: tap End turn again to pass."
   }
 }

@@ -25,11 +25,15 @@ import CardArt, { NoArtIcon } from './CardArt';
 import TypeEmblem from './TypeEmblem';
 import FxCanvas from './pack/FxCanvas';
 import { t } from '../i18n';
+import { getFxSettings, reducedMotion } from '../fate/scene/cine/settings';
 
 const PackChest3D = lazy(() => import('./pack/PackChest3D'));
 const SITE = { site: true };
 const sfx = (name, opts) => { try { play(name, { ...SITE, ...opts }); } catch { /* audio non disponibile */ } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/* "Animazioni rapide" o "meno movimento" del sistema: pause più corte (le carte volano comunque per intero) */
+const pace = () => (getFxSettings().fast || reducedMotion() ? 0.55 : 1);
+const paced = (ms) => wait(ms * pace());
 
 /* ── Rarità ───────────────────────────────────────── */
 const RARITY = {
@@ -180,7 +184,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
     if (r.tension > 0) {
       setCard(i, 'tense');
       if (r.rank >= 2) sfx('packWhoosh', { volume: 0.6 });
-      await wait(r.tension * 1000);
+      await paced(r.tension * 1000);
       if (!alive.current) return;
     }
     reveal(i);
@@ -196,16 +200,16 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
     /* 1 — il sigillo si crepa, poi si spezza (0,55 s) */
     setPhase('break');
     sfx('packCrack');
-    await wait(550);
+    await paced(550);
     sfx('packShatter');
     sfx('packShatter', { delay: 0.06, volume: 0.7 });
-    await wait(650);
+    await paced(650);
     if (!alive.current) return;
     /* 2 — il coperchio si spalanca, fumo e braci */
     setPhase('open');
     sfx('chestOpen');
     sfx('packWhoosh', { delay: 0.15 });
-    await wait(1700);
+    await paced(1700);
     if (!alive.current) return;
     /* 3 — le carte escono una alla volta */
     setPhase('emerge');
@@ -218,7 +222,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
       if (!alive.current || skipped.current) return;
       if (live.current[i] !== 'down') continue;
       await tenseThenReveal(i);
-      await wait(rar(rolled[i]).hold * 1000);
+      await paced(rar(rolled[i]).hold * 1000);
     }
     if (!alive.current || skipped.current) return;
     await wait(400);
