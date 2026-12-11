@@ -144,6 +144,9 @@ const LabelLayer = memo(function LabelLayer({ data, index, detail, showCoords })
 });
 
 /* ═══════════════ Componente ═══════════════ */
+/** Ingrandimento massimo rispetto alla vista iniziale: circa uno scatto di rotella */
+const MAX_ZOOM_IN = 1.2;
+
 const KingdomMap = forwardRef(function KingdomMap({
   data,
   index,
@@ -282,10 +285,11 @@ const KingdomMap = forwardRef(function KingdomMap({
       const r = box.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const kMin = Math.min(r.width / W, r.height / H);
-      // massimo: la mappa nasce a 1344 px (portata a 8K), oltre ~4,5× la vista intera non aggiunge dettaglio
-      const kMax = Math.max(kMin * 4.5, 0.5);
-      const prev = size.current;
       const kFit = Math.min(Math.max(r.width / W, r.height / H), kMin * 2);   // come fit(): riempie il riquadro
+      /* ingrandimento: al massimo uno scatto di rotella oltre la vista iniziale (MAX_ZOOM_IN), poi si
+         blocca; anche pinch e pulsanti si fermano lì. Indietro si può sempre tornare alla mappa intera. */
+      const kMax = kFit * MAX_ZOOM_IN;
+      const prev = size.current;
       size.current = { w: r.width, h: r.height, kMin, kMax, kFit };
       if (first) { first = false; fit(false); return; }
       // mantiene il centro della vista quando cambia la finestra

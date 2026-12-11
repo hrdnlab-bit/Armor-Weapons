@@ -9,7 +9,7 @@
  * Il contenitore padre deve essere `relative`.
  */
 import { useEffect, useState } from 'react';
-import { loadArtManifest, artUrl, artFocus, artReady, onArtReady } from '../services/cardArt';
+import { loadArtManifest, artUrl, artFocus, artReady, onArtReady, artSrcSet } from '../services/cardArt';
 
 /** URL dell'illustrazione (null finché manca o il manifest non è caricato) */
 export function useCardArt(catalogId) {
@@ -54,11 +54,12 @@ export function ArtImage({ catalogId, url, eager = false, sizes, className = '',
   return (
     <img
       src={url}
+      srcSet={catalogId && url && url.startsWith('/fate/cards/art/') ? artSrcSet(catalogId) : undefined}
       alt=""
       decoding="async"
       draggable={false}
       loading={eager ? 'eager' : 'lazy'}
-      sizes={sizes}
+      sizes={sizes ?? '(max-width: 768px) 45vw, 280px'}
       onError={onError}
       className={`absolute inset-0 w-full h-full object-cover ${className}`}
       style={{ objectPosition: origin, transformOrigin: origin, transform: zoom > 1 ? `scale(${zoom})` : undefined, ...style }}
@@ -66,14 +67,14 @@ export function ArtImage({ catalogId, url, eager = false, sizes, className = '',
   );
 }
 
-export default function CardArt({ catalogId, fallback = null, shade = true, dim = false, className = '' }) {
+export default function CardArt({ catalogId, fallback = null, shade = true, dim = false, className = '', sizes }) {
   const url = useCardArt(catalogId);
   const [broken, setBroken] = useState(false);
   if (!url || broken) return fallback;
   return (
     <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`} aria-hidden="true"
       style={dim ? { filter: 'grayscale(0.8) brightness(0.5)' } : undefined}>
-      <ArtImage catalogId={catalogId} url={url} onError={() => setBroken(true)} />
+      <ArtImage catalogId={catalogId} url={url} sizes={sizes} onError={() => setBroken(true)} />
       {shade && (
         <div
           className="absolute inset-0"

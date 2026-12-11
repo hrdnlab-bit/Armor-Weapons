@@ -12,6 +12,7 @@ import {
   getAudioSettings, setAudioSettings, onAudioSettings, startMusic, stopMusic, play, CATEGORIES, CATEGORY_LABEL,
 } from '../fate/audio/fateAudio';
 import { t } from '../i18n';
+import { getFxSettings, setFxSettings, onFxSettings } from '../fate/scene/cine/settings';
 
 const GOLD = '#c9a84c';
 const TITLE = '"Cinzel", Georgia, serif';
@@ -67,6 +68,8 @@ function Toggle({ label, on, onChange }) {
 export function AudioSettingsPanel({ onClose, style }) {
   const cfg = useAudioSettings();
   const [detail, setDetail] = useState(false);
+  const [fx, setFx] = useState(getFxSettings);
+  useEffect(() => onFxSettings(setFx), []);
   return (
     <div role="dialog" aria-label={t('audio.aria')} style={{ ...panelStyle, width: 290, padding: '8px 12px 10px', display: 'grid', gap: 8, ...style }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -90,6 +93,8 @@ export function AudioSettingsPanel({ onClose, style }) {
       <div style={{ height: 1, background: '#c9a84c33', margin: '2px 0' }} />
       <Toggle label={t('audio.musicOn')} on={cfg.musicOn !== false} onChange={(on) => setAudioSettings({ musicOn: on })} />
       <Toggle label={t('audio.mute')} on={!!cfg.muted} onChange={(m) => setAudioSettings({ muted: m })} />
+      {/* animazioni delle carte più brevi (sequenze cinematiche a metà durata, senza rallentatore) */}
+      <Toggle label={t('audio.fastFx')} on={!!fx.fast} onChange={(on) => setFxSettings({ fast: on })} />
     </div>
   );
 }

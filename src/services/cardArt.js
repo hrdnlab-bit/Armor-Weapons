@@ -8,11 +8,17 @@
 
 const state = { ids: new Set(), focus: {}, versions: {}, ready: false };
 
-/** Percorso del file; con ?v=<impronta> dal manifest, così un'immagine reimportata non resta in cache. */
-export const artPath = (catalogId) => {
+/**
+ * Percorso del file; con ?v=<impronta> dal manifest, così un'immagine reimportata non resta in cache.
+ * Due misure (ingrandite con Real-ESRGAN): 'full' 1536 px e 'sm' 768 px (griglie, telefono, tavolo 3D).
+ */
+export const artPath = (catalogId, size = 'full') => {
   const v = state.versions[catalogId];
-  return `/fate/cards/art/${catalogId}.webp${v ? `?v=${v}` : ''}`;
+  return `/fate/cards/art/${size === 'sm' ? 'sm/' : ''}${catalogId}.webp${v ? `?v=${v}` : ''}`;
 };
+
+/** srcset con le due misure: il browser sceglie in base allo spazio occupato e alla densità dello schermo */
+export const artSrcSet = (catalogId) => `${artPath(catalogId, 'sm')} 768w, ${artPath(catalogId)} 1536w`;
 let loading = null;
 const listeners = new Set();
 

@@ -188,22 +188,22 @@ describe('terreni', () => {
     expect(attack(st, 1).damage).toBe(4);
   });
 
-  it('Sonno: ATK −5', () => {
+  it('Sonno: ATK −4', () => {
     const s = setup({ k1: K(7, 10), k2: K(3, 12) });
     s.activeTerrain = { id: 'sonno', turns: 3, owner: 1 };
-    expect(attack(s, 1).damage).toBe(2);
+    expect(attack(s, 1).damage).toBe(3);
   });
 
   it('Riflesso: alla scadenza il Cavaliere torna se stesso ma i danni restano', () => {
     const s = setup({ k1: K(6, 12), k2: K(2, 9), top1: [T('riflesso'), W(1), W(1), W(1)] });
     let st = drawWeapons(s, 1).state;
     expect(st.p2.activeCard.atk).toBe(6);
-    st = attack(st, 1).state;                  // clone: 12 − 6 = 6 DEF
+    st = attack(st, 1).state;                  // clone (v2.1): DEF min(12, 9) = 9 − 6 = 3
     for (let i = 0; i < 6; i++) st = endTurn(st, st.turn).state;
     expect(st.activeTerrain).toBeNull();
     expect(st.p2.activeCard.isCloned).toBe(false);
     expect(st.p2.activeCard.atk).toBe(2);
-    expect(st.p2.activeCard.def).toBe(6);      // min(9 originale, 6 attuale)
+    expect(st.p2.activeCard.def).toBe(3);      // min(9 originale, 3 attuale)
   });
 
   it('Pioggia: +2 DEF a entrambi a ogni turno del proprietario', () => {
@@ -218,10 +218,10 @@ describe('terreni', () => {
 });
 
 describe('oggetti', () => {
-  it('Sangue: −5 DEF al nemico e niente aumenti di DEF per 2 suoi turni', () => {
+  it('Sangue: −4 DEF al nemico e niente aumenti di DEF per 2 suoi turni', () => {
     const s = setup({ k2: K(3, 10), extra1: [I('sangue')], extra2: [S(3), I('ampolla'), null] });
     let st = equip(s, 1, 0).state;
-    expect(st.p2.activeCard.def).toBe(5);
+    expect(st.p2.activeCard.def).toBe(6);
     st = endTurn(st, 1).state;                 // 1° turno nemico
     expect(equip(st, 2, 0).reason).toBe('no-def-boost');
     expect(equip(st, 2, 1).reason).toBe('no-def-boost');
@@ -233,18 +233,18 @@ describe('oggetti', () => {
     expect(equip(st, 2, 0).ok).toBe(true);
   });
 
-  it('Sangue non uccide da solo: DEF minima 0, il Cavaliere resta in campo', () => {
+  it('Sangue non uccide da solo: DEF minima 1, il Cavaliere resta in campo', () => {
     const s = setup({ k2: K(3, 4), extra1: [I('sangue')] });
     const st = equip(s, 1, 0).state;
-    expect(st.p2.activeCard.def).toBe(0);
+    expect(st.p2.activeCard.def).toBe(1);
     expect(st.p2.activeCard).not.toBeNull();
     expect(st.gameOver).toBe(false);
   });
 
-  it('Sabbia: dimezza l\'ATK, blocca l\'attacco e poi lo restituisce', () => {
-    const s = setup({ k2: K(7, 10), extra1: [I('sabbia', 2)] });
+  it('Sabbia: il nemico non può attaccare nel suo prossimo turno (ATK intatto)', () => {
+    const s = setup({ k2: K(7, 10), extra1: [I('sabbia', 1)] });
     let st = equip(s, 1, 0).state;
-    expect(st.p2.activeCard.atk).toBe(3);
+    expect(st.p2.activeCard.atk).toBe(7);
     st = endTurn(st, 1).state;
     expect(attack(st, 2).reason).toBe('blocked');
     st = endTurn(st, 2).state;
@@ -253,10 +253,10 @@ describe('oggetti', () => {
     expect(attack(st, 2).ok).toBe(true);
   });
 
-  it('Sacrificio: 15/15, PA 0, distrugge gli altri slot, niente pesca', () => {
+  it('Sacrificio: 11/11, PA 0, distrugge gli altri slot, niente pesca', () => {
     const s = setup({ extra1: [I('sacrificio', 0), W(1), S(1)] });
     const r = equip(s, 1, 0);
-    expect(r.state.p1.activeCard).toMatchObject({ atk: 15, def: 15, pa: 0 });
+    expect(r.state.p1.activeCard).toMatchObject({ atk: 11, def: 11, pa: 0 });
     expect(r.state.p1.weaponSlots.every((x) => x === null)).toBe(true);
     expect(drawWeapons(r.state, 1).reason).toBe('no-draw');
   });

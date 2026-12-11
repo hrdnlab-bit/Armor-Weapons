@@ -63,7 +63,7 @@ export function loadCardAssets(onProgress) {
       progress.total = 3 + EMBLEM_TYPES.length + ids.length; emit();
       images.focus = m.focus;
       await Promise.all(ids.map(async (id) => {
-        const img = await loadImage(artPath(id));
+        const img = await loadImage(artPath(id, 'sm'));
         if (img) images.art.set(id, img);
         tick();
       }));
@@ -217,7 +217,9 @@ function paint(card, stats, extra = {}) {
 
   drawArt(ctx, card, type);
   band(ctx, z(ZONES.name), 0.8);
-  const hasText = (type === 'oggetto' || type === 'terreno') && (card.desc || cat?.desc);
+  /* v2: ogni carta ha un effetto (Cavalieri: tratto); il testo del catalogo è già nella lingua scelta */
+  const desc = cat?.desc ?? card.desc;
+  const hasText = !!desc;
   if (hasText) band(ctx, z(ZONES.text), 0.78);
   band(ctx, { x: z(ZONES.window).x, y: (ZONES.stats.y - ZONES.stats.r - 20) * S, w: z(ZONES.window).w, h: (ZONES.stats.r * 2 + 40) * S }, 0.55);
   if (images.front) ctx.drawImage(images.front, 0, 0, TEX_W, TEX_H);
@@ -270,7 +272,7 @@ function paint(card, stats, extra = {}) {
     let lines;
     do {
       ctx.font = `${size}px Georgia, serif`;
-      lines = wrap(ctx, card.desc ?? cat.desc, tz.w - 16);
+      lines = wrap(ctx, desc, tz.w - 16);
       size -= 1;
     } while (lines.length * (size + 5) > tz.h && size > 11);
     const lh = size + 5;

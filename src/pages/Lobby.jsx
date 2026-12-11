@@ -211,7 +211,7 @@ export default function Lobby() {
                 <h2 className="font-display font-bold text-white text-xl">{t('lobby.firstTitle')}</h2>
                 <p className="text-fantasy-silver text-sm mt-1">{t('lobby.firstBody')}</p>
               </div>
-              <Link to="/play" state={{ mode: 'pve' }} className="shrink-0 px-7 py-3 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold tracking-wider hover:brightness-110 transition">
+              <Link to="/fate" className="shrink-0 px-7 py-3 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold tracking-wider hover:brightness-110 transition">
                 {t('lobby.firstCta')}
               </Link>
             </div>
@@ -270,8 +270,7 @@ export default function Lobby() {
           {/* ── Pulsanti Gioca ──────────────────────────── */}
           <div className="mt-10 flex flex-col items-center gap-4">
             <Link
-              to="/play"
-              state={{ mode: 'pve' }}
+              to="/fate"
               className="inline-block px-14 py-4 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-xl tracking-wider hover:brightness-110 hover:shadow-[0_0_50px_rgba(201,168,76,0.3)] transition-all duration-300"
             >
               <GameIcon name="swords" size={22} tone="#1a1206" className="mr-2" />{t('lobby.playAi')}

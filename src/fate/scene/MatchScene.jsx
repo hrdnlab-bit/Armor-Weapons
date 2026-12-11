@@ -16,7 +16,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
-import useMatchStore from '../match/matchStore';
+import useMatchStore, { DEAL_GAP, INTRO_DEAL_DELAY } from '../match/matchStore';
 import { getEffectiveStats, OFFENSIVE_ITEMS, attackBlockReason } from '../../engine';
 import PlayCard, { PC_W, PC_H, cardGeometry } from './PlayCard';
 import Effects from './Effects';
@@ -26,6 +26,11 @@ import OpponentModel from './OpponentModel';
 import { t } from '../../i18n';
 import { PLAY_ANIM } from '../config';
 import GameIcon from '../../components/GameIcon';
+import CineDirector, { landedKnights, suppressedStains } from './cine/CineDirector';
+import PostFX from './cine/PostFX';
+import { CINE, onCineSkip } from './cine/runtime';
+import { cineFor, cineDuration } from './cine/timing';
+import { cardStain } from './cine/fxMeshes';
 
 const damp = THREE.MathUtils.damp;
 
@@ -33,7 +38,8 @@ const damp = THREE.MathUtils.damp;
 export const LAYOUT = {
   knight: { 1: [0, 0, 0.64], 2: [0, 0, -1.0] },
   knightScale: 1.5,
-  terrain: [2.3, 0, -0.25],
+  /* terreno attivo: dalla parte di chi l'ha giocato (tu a sinistra, l'avversario a destra) */
+  terrain: { 1: [-2.3, 0, -0.25], 2: [2.3, 0, -0.25] },
   knightDeck: { 1: [-2.0, 0, 1.25], 2: [2.5, 0, -1.4] },
   equipDeck: { 1: [-2.85, 0, 1.25], 2: [3.35, 0, -1.4] },
   grave: { 1: [-3.75, 0, 1.25], 2: [4.2, 0, -1.4] },
@@ -48,7 +54,16 @@ const TERRAIN_LIGHT = {
 };
 
 // icona incisa + tono per ogni effetto attivo sul cavaliere
-const BUFF_ICON = { sabbia: ['eyeOff', 'gold'], noAttack: ['noSword', 'crimson'], veleno: ['skull', 'emerald'], lacrima: ['drop', 'silver'], noDefBoost: ['drop', 'crimson'], noDraw: ['flame', 'crimson'], riflesso: ['mirror', 'silver'] };
+/* maledizioni in rosso/verde, protezioni e potenziamenti in oro/argento; tra parentesi i turni rimasti */
+const BUFF_ICON = {
+  noAttack: ['eyeOff', 'crimson'], sottraiLock: ['noSword', 'crimson'], noDefBoost: ['drop', 'crimson'], noDraw: ['flame', 'crimson'],
+  tetano: ['skull', 'crimson'], tossina: ['flask', 'emerald'], terrore: ['skull', '#b07cff'], polvere: ['eyeOff', 'silver'],
+  cenere: ['flame', 'silver'], noShield: ['shield', 'crimson'], avvinghia: ['chain', 'crimson'], fumo: ['cards', 'emerald'],
+  chiodi: ['shield', 'crimson'], balsamo: ['heart', 'crimson'], berserk: ['flask', 'emerald'], sete: ['drop', 'crimson'],
+  esecuzione: ['swords', 'gold'], mietitura: ['urn', 'gold'], furia: ['swords', 'crimson'], saldo: ['shield', 'silver'],
+  assorbe: ['shield', '#8a7cff'], smorza: ['shield', 'silver'], spine: ['shield', 'crimson'], scaglie: ['seal', 'gold'],
+  fiala: ['sparkle', 'silver'], essenza: ['urn', 'emerald'], riflesso: ['mirror', 'silver'],
+};
 const BUFF_LABEL = Object.fromEntries(Object.keys(BUFF_ICON).map((id) => [id, t(`game.buffs.${id}`)]));
 
 /* Camera: seduto al tavolo, sguardo inclinato verso il piano; l'avversario occupa la parte alta */
@@ -61,14 +76,34 @@ function CameraRig() {
   const terrainId = useMatchStore((s) => s.match?.battle.activeTerrain?.id);
   const terrainKey = useMatchStore((s) => s.match?.battle.activeTerrain && `${s.match.battle.activeTerrain.id}-${s.match.battle.activeTerrain.owner}-${s.match.battle.activeTerrain.turns}`);
   useEffect(() => { if (terrainId === 'terremoto') shake.current = 0.8; }, [terrainKey, terrainId]);
+  const base = useRef(new THREE.Vector3(...CAM.pos));
+  const look = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
     shake.current = Math.max(0, shake.current - dt);
-    const s = shake.current * 0.06;
-    camera.position.x = damp(camera.position.x, pointer.x * 0.18, 2, dt) + Math.sin(t * 50) * s;
-    camera.position.y = damp(camera.position.y, CAM.pos[1] + pointer.y * 0.08 + Math.sin(t * 0.6) * 0.02, 2, dt) + Math.cos(t * 43) * s;
-    camera.position.z = CAM.pos[2];
-    camera.lookAt(CAM.look[0], CAM.look[1], CAM.look[2]);
+    const c = CINE.ch;
+    /* scossa: terremoto + regia (rumore morbido a più frequenze, non a scatti) */
+    const hz = CINE.shakeHz;
+    const s = shake.current * 0.06 + c.shake * 0.07;
+    const b = base.current;
+    b.x = damp(b.x, pointer.x * 0.18, 2, dt);
+    b.y = damp(b.y, CAM.pos[1] + pointer.y * 0.08 + Math.sin(t * 0.6) * 0.02, 2, dt);
+    b.z = CAM.pos[2];
+    /* avvicinamento al punto inquadrato dalla regia */
+    const push = Math.min(0.6, c.push);
+    camera.position.copy(b).lerp(CINE.focus, push);
+    camera.position.x += (Math.sin(t * 50 * hz) + 0.5 * Math.sin(t * 77 * hz + 1.3)) * s;
+    camera.position.y += (Math.cos(t * 43 * hz) + 0.5 * Math.sin(t * 61 * hz + 0.7)) * s;
+    look.set(CAM.look[0], CAM.look[1], CAM.look[2]).lerp(CINE.focus, Math.min(1, push * 2.4));
+    camera.lookAt(look);
+    if (!Number.isFinite(camera.position.x + camera.position.y + look.x)) {
+      /* non deve succedere: se un valore della regia diventa NaN si torna alla posa normale */
+      if (import.meta.env.DEV) console.error('cine: camera NaN', { focus: CINE.focus.toArray(), push });
+      CINE.focus.set(...CAM.look); camera.position.set(...CAM.pos); camera.lookAt(...CAM.look);
+    }
+    if (c.roll) camera.rotateZ(c.roll);
+    const fov = CAM.fov - c.zoom;
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   });
   return null;
 }
@@ -204,16 +239,19 @@ function Knight({ p }) {
     return () => clearTimeout(id);
   }, [lastHit, p]);
 
-  const stats = useMemo(() => (card ? getEffectiveStats(card, terrain) : null), [card, terrain]);
-  if (!card) return null;
+  const foe = battle[p === 1 ? 'p2' : 'p1'].activeCard;
+  const stats = useMemo(() => (card ? getEffectiveStats(card, terrain, foe) : null), [card, terrain, foe]);
+  const entering = useMatchStore((s) => (card ? s.entering.includes(card.id) : false));
+  if (!card || entering) return null;
   const base = LAYOUT.knight[p];
+  const landed = landedKnights.has(card.id);
   const pos = lunge ? [base[0], 0.5, base[2] + (p === 1 ? -0.9 : 0.9)] : base;
   return (
     <Card
       key={`kn-${p}-${card.id}`}
       card={card}
       stats={stats}
-      from={LAYOUT.knightDeck[p].map((v, i) => (i === 1 ? 0.4 : v))}
+      from={landed ? base : LAYOUT.knightDeck[p].map((v, i) => (i === 1 ? 0.4 : v))}
       position={pos}
       scale={LAYOUT.knightScale}
       flashId={lastHit?.target === p ? lastHit.id : null}
@@ -228,6 +266,7 @@ function Knight({ p }) {
 /** Buff attivi e numero del danno sopra un Cavaliere */
 function KnightOverlay({ p }) {
   const side = useMatchStore((s) => s.match.battle[p === 1 ? 'p1' : 'p2']);
+  const entering = useMatchStore((s) => (side.activeCard ? s.entering.includes(side.activeCard.id) : false));
   const lastHit = useMatchStore((s) => s.lastHit);
   const [hit, setHit] = useState(null);
   useEffect(() => {
@@ -236,7 +275,7 @@ function KnightOverlay({ p }) {
     const id = setTimeout(() => setHit(null), 1300);
     return () => clearTimeout(id);
   }, [lastHit, p]);
-  if (!side.activeCard) return null;
+  if (!side.activeCard || entering) return null;
   const base = LAYOUT.knight[p];
   const buffs = side.buffs.filter((b) => BUFF_LABEL[b.id]);
   if (side.hiddenOriginalCard) buffs.push({ id: 'riflesso', turns: '' });
@@ -266,11 +305,28 @@ function KnightOverlay({ p }) {
 /* ═══════ Mano del giocatore a ventaglio ═══════ */
 function Hand() {
   const slots = useMatchStore((s) => s.match.battle.p1.weaponSlots);
+  const intro = useMatchStore((s) => s.intro);
+  /* carte appena arrivate: partono dal mazzo una alla volta, allo stesso ritmo dei suoni (DEAL_GAP) */
+  const known = useRef(null);
+  const delays = useRef(new Map());
+  const waiting = intro && !intro.done;
+  if (!waiting) {
+    const first = known.current === null;
+    if (first) known.current = new Set();
+    let k = 0;
+    for (const c of slots) {
+      if (!c || known.current.has(c.id)) continue;
+      known.current.add(c.id);
+      /* prima vista: distribuzione iniziale (in ritardo sul mescolare) oppure partita ripresa (subito, tutte) */
+      delays.current.set(c.id, first ? (intro?.done ? INTRO_DEAL_DELAY + k++ * DEAL_GAP : 0) : k++ * DEAL_GAP);
+    }
+  }
   const canAct = useMatchStore((s) => s.canAct());
   const command = useMatchStore((s) => s.command);
   const blockReason = useMatchStore((s) => s.blockReason);
   const H = LAYOUT.hand;
   const n = slots.length;
+  if (waiting) return null;      // la schermata di caricamento è ancora su: niente carte, niente suoni
   return slots.map((card, i) => {
     if (!card) return null;
     const o = i - (n - 1) / 2;
@@ -294,9 +350,38 @@ function Hand() {
         onContextMenu={canAct ? () => command({ type: 'discard', slot: i }) : undefined}
         cursor={canAct && !playable ? 'no' : 'hand'}
         speed={9}
+        delay={delays.current.get(card.id) ?? 0}
       />
     );
   });
+}
+
+/* ═══════ Segni dei veleni sulla carta: ruggine del Tetano, vene della Tossina ═══════
+   Restano finché dura la maledizione; si nascondono mentre una sequenza disegna la sua. */
+const STAIN_OF = { tetano: 'rust', tossina: 'toxic' };
+function BuffStains({ p }) {
+  const side = useMatchStore((s) => s.match.battle[p === 1 ? 'p1' : 'p2']);
+  const entering = useMatchStore((s) => (side.activeCard ? s.entering.includes(side.activeCard.id) : false));
+  if (!side.activeCard || entering) return null;
+  const ids = [...new Set(side.buffs.map((b) => b.id).filter((id) => STAIN_OF[id]))];
+  return ids.map((id) => <Stain key={`${side.activeCard.id}-${id}`} p={p} id={id} />);
+}
+function Stain({ p, id }) {
+  const fx = useMemo(() => cardStain({ mode: STAIN_OF[id], origin: [0.5, 0.5] }), [id]);
+  useEffect(() => () => fx.dispose(), [fx]);
+  const a = useRef(0);
+  useFrame(({ clock }, dt) => {
+    const hidden = suppressedStains.has(`${p}:${id}`);
+    a.current = damp(a.current, hidden ? 0 : 1, hidden ? 30 : 4, dt);
+    fx.u.uAlpha.value = a.current * (id === 'tetano' ? 1 : 0.8);
+    fx.u.uGrow.value = 1;
+    fx.u.uTime.value = clock.elapsedTime;
+    /* la tossina pulsa lenta, come un battito */
+    if (id === 'tossina') fx.u.uPulse.value = Math.pow(0.5 + 0.5 * Math.sin(clock.elapsedTime * 2.2), 4);
+    fx.obj.visible = a.current > 0.01;
+  });
+  const k = LAYOUT.knight[p];
+  return <primitive object={fx.obj} position={[k[0], 0.03, k[2]]} />;
 }
 
 /* ═══════ Terreno attivo ═══════ */
@@ -314,7 +399,7 @@ function Terrain() {
       key={`terrain-${t.card.id}-${t.owner}`}
       card={t.card}
       extra={extra}
-      position={LAYOUT.terrain}
+      position={LAYOUT.terrain[t.owner === 2 ? 2 : 1]}
       scale={TERRAIN_SCALE}
       yaw={t.owner === 2 ? Math.PI : 0}
       speed={5}
@@ -343,7 +428,8 @@ function ShowcaseCard({ show }) {
     /* arrivo: negli scarti (sopra l'ultima carta visibile) o nello slot Terreno */
     let to; let toYaw = 0; let toScale = 0.95;
     if (show.dest === 'terrain') {
-      to = [LAYOUT.terrain[0], 0.012, LAYOUT.terrain[2]];
+      const tp = LAYOUT.terrain[show.by === 2 ? 2 : 1];
+      to = [tp[0], 0.012, tp[2]];
       toYaw = show.by === 2 ? Math.PI : 0;
       toScale = TERRAIN_SCALE;
     } else {
@@ -357,25 +443,37 @@ function ShowcaseCard({ show }) {
     g.rotation.set(fromTilt, 0, faceDown ? Math.PI : 0);
     g.scale.setScalar(fromScale);
     const done = () => useMatchStore.getState().showDone(show.id);
+    /* carta con sequenza cinematica: la pausa al centro dura quanto la sequenza */
+    const hold = Math.max(PLAY_ANIM.hold, cineDuration(show.card.catalogId));
     useMatchStore.getState().showStarted(show.id);
     const tl = gsap.timeline({ onComplete: done });
     tl.to(g.position, { x: S.position[0], y: S.position[1], z: S.position[2], duration: PLAY_ANIM.in, ease: 'power3.out' }, 0)
       .to(g.rotation, { x: S.tilt, z: 0, duration: PLAY_ANIM.in, ease: 'power2.out' }, 0)
       .to(g.scale, { x: S.scale, y: S.scale, z: S.scale, duration: PLAY_ANIM.in, ease: 'back.out(1.4)' }, 0)
       /* pausa di lettura: un respiro appena percettibile, niente movimento che distragga */
-      .to(g.position, { y: S.position[1] + 0.04, duration: PLAY_ANIM.hold, ease: 'sine.inOut' }, PLAY_ANIM.in)
-      .addLabel('out', PLAY_ANIM.in + PLAY_ANIM.hold)
+      .to(g.position, { y: S.position[1] + (hold > PLAY_ANIM.hold ? 0 : 0.04), duration: hold > PLAY_ANIM.hold ? 0.01 : hold, ease: 'sine.inOut' }, PLAY_ANIM.in)
+      .addLabel('out', PLAY_ANIM.in + hold)
       .to(g.position, { x: to[0], z: to[2], duration: PLAY_ANIM.out, ease: 'power2.inOut' }, 'out')
       .to(g.position, { keyframes: [{ y: Math.max(to[1] + 0.6, 1.2), duration: PLAY_ANIM.out * 0.45, ease: 'sine.out' }, { y: to[1], duration: PLAY_ANIM.out * 0.55, ease: 'power2.in' }] }, 'out')
       .to(g.rotation, { x: 0, y: toYaw, duration: PLAY_ANIM.out, ease: 'power2.inOut' }, 'out')
       .to(g.scale, { x: toScale, y: toScale, z: toScale, duration: PLAY_ANIM.out, ease: 'power2.inOut' }, 'out');
+    /* sequenza cinematica: dopo un attimo di lettura la carta si fa da parte e lascia vedere il bersaglio */
+    if (hold > PLAY_ANIM.hold) {
+      const side = show.by === 1 ? -1 : 1;
+      tl.to(g.position, { x: side * 2.5, y: 2.55, z: 1.25, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25)
+        .to(g.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25)
+        .to(g.rotation, { y: -side * 0.25, duration: 0.4, ease: 'power2.inOut' }, PLAY_ANIM.in + 0.25);
+    }
     /* scheda nascosta: requestAnimationFrame si ferma, quindi si salta alla fine */
     const onHide = () => { if (document.hidden) tl.progress(1); };
+    /* clic durante la sequenza: la carta riparte subito verso gli scarti */
+    const offSkip = onCineSkip(() => { if (tl.time() < tl.labels.out) tl.seek('out'); });
     document.addEventListener('visibilitychange', onHide);
     /* smontata a metà (uscita, nuova partita): la coda non deve restare ferma */
     alive.current = true;
     return () => {
       document.removeEventListener('visibilitychange', onHide);
+      offSkip();
       tl.kill();
       alive.current = false;
       setTimeout(() => { if (!alive.current) done(); }, 0);   // non in StrictMode (smonta e rimonta subito)
@@ -395,7 +493,7 @@ function ShowcaseCard({ show }) {
 
 function Showcase() {
   const show = useMatchStore((s) => s.showcase);
-  if (!show) return null;
+  if (!show || show.dest === 'entrance') return null;
   return <ShowcaseCard key={`sc-${show.id}`} show={show} />;
 }
 
@@ -406,7 +504,7 @@ function Projectile() {
   const light = useRef();
   const st = useRef(null);
   useEffect(() => {
-    if (!show || cardType(show.card) === 'terreno') { st.current = null; return; }
+    if (!show || show.dest === 'entrance' || cardType(show.card) === 'terreno' || cineFor(show.card.catalogId)) { st.current = null; return; }
     const offensive = cardType(show.card) === 'oggetto' && OFFENSIVE_ITEMS.includes(show.card.itemId);
     const targetP = offensive ? (show.by === 1 ? 2 : 1) : show.by;
     const color = cardType(show.card) === 'arma' ? '#ff6a3a' : cardType(show.card) === 'scudo' ? '#6aff9a' : offensive ? '#c040ff' : '#ffd86a';
@@ -492,6 +590,9 @@ function World() {
           <Showcase />
           <Projectile />
           <Effects knightPos={LAYOUT.knight} />
+          <BuffStains p={1} />
+          <BuffStains p={2} />
+          <CineDirector layout={LAYOUT} />
           <Pile position={LAYOUT.knightDeck[1]} count={b.p1.cardsLeft} label={t('game.pileKnights')} />
           <Pile position={LAYOUT.equipDeck[1]} count={b.p1.weaponsLeft} label={t('game.pileRack')} />
           <Pile position={LAYOUT.knightDeck[2]} count={b.p2.cardsLeft} label={t('game.pileKnights')} />
@@ -516,6 +617,7 @@ export default function MatchScene({ warmKey, onWarmProgress, onWarmReady, warmQ
       style={{ position: 'absolute', inset: 0 }}
     >
       <World />
+      <PostFX />
       <Warmup warmKey={warmKey} onProgress={onWarmProgress} onReady={onWarmReady} quietMs={warmQuietMs} />
     </Canvas>
   );

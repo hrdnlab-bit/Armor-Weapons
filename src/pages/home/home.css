@@ -149,6 +149,10 @@
   .aw-btn::after { display: none; }
 }
 /* cavaliere della hero: sul computer più piccolo e ancorato in basso a destra, così si vede il castello */
+/* hero: zoom lentissimo avanti e indietro (40 s), fermo con "riduci movimento" */
+.aw-hero-drift { transform-origin: 60% 40%; animation: aw-hero-drift 40s ease-in-out infinite alternate; will-change: transform; }
+@keyframes aw-hero-drift { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .aw-hero-drift { animation: none; } }
 .aw-hero-knight { transform-origin: 86% 100%; }
 @media (min-width: 768px) { .aw-hero-knight { transform: scale(0.8); } }
 @media (min-width: 1600px) { .aw-hero-knight { transform: scale(0.74); } }

@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import Navbar from '../components/layout/Navbar';
 import { CARD_CATALOG, TYPE_LABELS_IT, RARITIES } from '../game/data/cardCatalog';
 import { useAuth } from '../context/AuthContext';
-import { getCollectionMap, getNewCards, markCardSeen } from '../services/collection';
+import { getCollectionMap, getNewCards, markCardSeen, markAllCardsSeen } from '../services/collection';
 import { playMedievalSound } from '../game/data/medievalAudio';
 import SmartFilter from '../components/SmartFilter';
 import CardArt, { NoArtIcon } from '../components/CardArt';
@@ -146,7 +146,7 @@ function CardZoom({ card, owned, isNew, getSlot, closing, onClosed, onRequestClo
 
         {/* Area artwork */}
         <div className="relative aspect-[3/4] bg-black flex items-center justify-center p-6">
-          <CardArt catalogId={card.catalogId} shade={false} fallback={<TypeEmblem type={card.type} size={128} className="opacity-90" />} />
+          <CardArt catalogId={card.catalogId} shade={false} sizes="(max-width: 768px) 90vw, 440px" fallback={<TypeEmblem type={card.type} size={128} className="opacity-90" />} />
         </div>
 
         {/* Informazioni (compaiono a carta aperta, spariscono prima del ritorno) */}
@@ -220,6 +220,14 @@ export default function Collection() {
     getNewCards(user.id).then(setNewCards);
     loadCampaign(user.id);
   }, [user, loadCampaign]);
+
+  /* "Segna tutte come viste": toglie subito i pallini, li rimette se la scrittura fallisce */
+  const markAllSeen = useCallback(async () => {
+    playMedievalSound('click');
+    const prev = newCards;
+    setNewCards(new Set());
+    if (user && !(await markAllCardsSeen(user.id))) setNewCards(prev);
+  }, [newCards, user]);
 
   // Apri zoom — nessun effetto collaterale qui
   const handleZoom = useCallback((card) => {
@@ -324,11 +332,32 @@ export default function Collection() {
                     </span>
                   </div>
                 </div>
+                {newCards.size > 0 && (
+                  <button
+                    type="button"
+                    onClick={markAllSeen}
+                    className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-md border border-fantasy-gold/30 px-2 py-1.5 text-[11px] font-display uppercase tracking-wider text-fantasy-silver hover:text-fantasy-gold hover:border-fantasy-gold/60 transition"
+                  >
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500" aria-hidden="true" />
+                    {t('collection.markAllSeen', { count: newCards.size })}
+                  </button>
+                )}
               </div>
             </aside>
 
             {/* ── Contenuto principale ── */}
             <div className="flex-1 min-w-0">
+              {/* telefono e tablet: la barra laterale non c'è, il tasto sta sopra la ricerca */}
+              {newCards.size > 0 && (
+                <button
+                  type="button"
+                  onClick={markAllSeen}
+                  className="lg:hidden mb-3 w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-fantasy-gold/40 bg-fantasy-card px-4 py-2.5 text-xs font-display uppercase tracking-wider text-fantasy-silver active:text-fantasy-gold hover:text-fantasy-gold hover:border-fantasy-gold/70 transition"
+                >
+                  <span className="inline-block w-2 h-2 rounded-full bg-red-500" aria-hidden="true" />
+                  {t('collection.markAllSeen', { count: newCards.size })}
+                </button>
+              )}
               <div className="flex flex-col sm:flex-row gap-3 mb-6">
                 <input
                   type="text"
@@ -386,7 +415,7 @@ export default function Collection() {
                       {card.type === 'knight' && `${S('atk')}:${card.baseAtk} ${S('def')}:${card.baseDef} ${S('pa')}:${card.basePa}`}
                       {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
                       {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
-                      {(card.type === 'item' || card.type === 'terrain') && card.desc}
+                      {card.desc}
                     </div>
                   </div>
                   {/* Badge quantità */}

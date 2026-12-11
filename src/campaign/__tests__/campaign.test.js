@@ -257,7 +257,7 @@ describe('battaglie della mappa', () => {
   it('passo: Frattura Tellurica dal primo turno, poi scade', () => {
     const mods = battleMods(battle('passo'), rng);
     let st = createBattle({}, { rng, mods, firstTurn: 1 });
-    expect(st.activeTerrain.id).toBe('terremoto');
+    expect(st.activeTerrain.id).toBe('frattura');
     for (let i = 0; i < 8; i++) st = endTurn(st, st.turn).state;
     expect(st.activeTerrain).toBe(null);
   });

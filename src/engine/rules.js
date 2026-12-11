@@ -29,11 +29,11 @@ export const EQUIP_DECK_BLOCKS = [
 export const WEAPON_SLOTS = 3;
 export const TERRAIN_DURATION = 3;
 
-/** Oggetti che richiedono un Cavaliere nemico in campo */
-export const OFFENSIVE_ITEMS = ['sabbia', 'afferra', 'sottrai', 'sangue'];
+/** Oggetti che colpiscono il nemico: richiedono un Cavaliere nemico in campo */
+export const OFFENSIVE_ITEMS = ['sabbia', 'afferra', 'sangue', 'sottrai', 'polvere', 'cenere', 'uncino', 'tossina'];
 
-/** Carte che aumentano la DEF del proprio Cavaliere (bloccate da "Difesa bloccata") */
-export const DEF_BOOST_ITEMS = ['ampolla', 'lacrima'];
+/** Oggetti che servono solo ad aumentare la DEF (bloccati da "Difesa bloccata") */
+export const DEF_BOOST_ITEMS = ['ampolla', 'lacrima', 'balsamo'];
 
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const other = (playerNum) => (playerNum === 1 ? 2 : 1);
@@ -48,25 +48,27 @@ export function isDefBlocked(player) {
   return hasBuff(player, 'noDefBoost');
 }
 
-/** Il giocatore non può attaccare (Sabbia o Sottrai) */
+/** Il giocatore non può attaccare (Sabbia negli Occhi, prezzo di Sottrai) */
 export function isAttackBlocked(player) {
-  return hasBuff(player, 'noAttack') || hasBuff(player, 'sabbia');
+  return hasBuff(player, 'noAttack') || hasBuff(player, 'sottraiLock') || hasBuff(player, 'sabbia');
 }
 
 /**
  * Statistiche effettive: quelle usate per mostrare, attaccare e verificare la morte.
- * Catene → tetto ai valori base · Sonno → ATK −5 · Terremoto → ATK e DEF dimezzate.
+ * Ombra Gemella → ATK scambiato con quello di `foe` (l'altro Cavaliere in campo) ·
+ * Catene → tetto ai valori base · Sonno → ATK −4 · Terremoto → ATK e DEF dimezzate.
  */
-export function getEffectiveStats(card, activeTerrain) {
+export function getEffectiveStats(card, activeTerrain, foe = null) {
   if (!card) return { atk: 0, def: 0, pa: 0 };
   let { atk, def, pa } = card;
   const t = activeTerrain?.id;
+  if (t === 'ombra' && foe) atk = foe.atk;
   if (t === 'catene') {
     atk = Math.min(atk, card.baseAtk);
     def = Math.min(def, card.baseDef);
     pa = Math.min(pa, card.basePa);
   }
-  if (t === 'sonno') atk = Math.max(0, atk - 5);
+  if (t === 'sonno') atk = Math.max(0, atk - 4);
   if (t === 'terremoto') {
     atk = Math.floor(atk / 2);
     def = Math.floor(def / 2);
@@ -78,22 +80,60 @@ export function getEffectiveStats(card, activeTerrain) {
   };
 }
 
+/** Statistiche effettive del Cavaliere in campo di `playerNum` (con l'avversario per Ombra Gemella) */
+export function knightStats(state, playerNum) {
+  const k = state[pKey(playerNum)].activeCard;
+  return getEffectiveStats(k, state.activeTerrain, state[pKey(other(playerNum))].activeCard);
+}
+
 /**
- * Danno inflitto da un attacco: ATK effettivo, raddoppiato con il Terremoto
- * (come nel prototipo: ATK dimezzato × 2).
+ * Danno base di un attacco: ATK effettivo, raddoppiato con il Terremoto
+ * (come nel prototipo: ATK dimezzato × 2). Gli altri modificatori sono in battle.js.
  */
-export function computeDamage(attackerCard, activeTerrain) {
-  const { atk } = getEffectiveStats(attackerCard, activeTerrain);
+export function computeDamage(attackerCard, activeTerrain, foe = null) {
+  const { atk } = getEffectiveStats(attackerCard, activeTerrain, foe);
   return activeTerrain?.id === 'terremoto' ? atk * 2 : atk;
 }
 
 /**
- * Costo in PA di una carta: `equipDiscount` (fortificazione Forgia della campagna)
- * toglie PA al primo equipaggiamento giocato.
+ * Costo in PA di una carta per il giocatore. Con `state` e `playerNum` tiene conto anche del
+ * terreno (Fossa dell'Oblio, Torpore Glaciale). Sconti: `equipDiscount` (Forgia della campagna,
+ * primo equipaggiamento), Spada di Ferro Nero (gratis come prima arma), Muro di Tark (primo scudo del turno).
  */
-export function equipCost(player, card) {
-  return Math.max(0, (card?.cu ?? 0) - (player?.equipDiscount ?? 0));
+export function equipCost(player, card, state = null, playerNum = null) {
+  let c = card?.cu ?? 0;
+  const k = player?.activeCard;
+  if (card?.catalogId === 'W016' && k && !(k.weaponsUsed > 0)) c = 0;
+  if (card?.type === 'scudo' && k?.catalogId === 'K004' && !player.tarkUsed) c -= 1;
+  const t = state?.activeTerrain;
+  if (t?.id === 'fossa' && card?.type === 'oggetto') c += 1;
+  if (t?.id === 'torpore' && playerNum != null && t.owner !== playerNum) c += 1;
+  c -= player?.equipDiscount ?? 0;
+  return Math.max(0, c);
 }
+
+/**
+ * Come paga il Cavaliere: { pa, def } (null se non può). Kaelen il Dannato (Patto) può coprire
+ * 1 PA mancante con 2 DEF, purché gli resti almeno 1 DEF.
+ */
+export function paymentFor(state, playerNum, card) {
+  const p = state[pKey(playerNum)];
+  const k = p.activeCard;
+  if (!k) return null;
+  const cost = equipCost(p, card, state, playerNum);
+  if (k.pa >= cost) return { pa: cost, def: 0 };
+  if (k.catalogId === 'K011' && cost - k.pa === 1 && k.def > 2) return { pa: k.pa, def: 2 };
+  return null;
+}
+
+/** Slot bloccato dalla Trappola del Ragno (il terzo slot dell'avversario di chi l'ha giocata) */
+export function isSlotLocked(state, playerNum, slotIdx) {
+  const t = state.activeTerrain;
+  return t?.id === 'ragno' && t.owner !== playerNum && slotIdx === 2;
+}
+
+/** Attacchi concessi in questo turno (Furia Sanguinaria: due) */
+export const attacksAllowed = (player) => (hasBuff(player, 'furia') ? 2 : 1);
 
 /** Verifica se una carta può essere equipaggiata. Ritorna null se sì, altrimenti il motivo. */
 export function equipBlockReason(state, playerNum, slotIdx) {
@@ -104,10 +144,14 @@ export function equipBlockReason(state, playerNum, slotIdx) {
   if (state.turn !== playerNum) return 'not-your-turn';
   if (!card) return 'empty-slot';
   if (!p.activeCard) return 'no-knight';
-  if (p.activeCard.pa < equipCost(p, card)) return 'no-pa';
-  const raisesDef = card.type === 'scudo' || (card.type === 'oggetto' && DEF_BOOST_ITEMS.includes(card.itemId));
+  if (isSlotLocked(state, playerNum, slotIdx)) return 'slot-locked';
+  if (!paymentFor(state, playerNum, card)) return 'no-pa';
+  if (card.type === 'scudo' && hasBuff(p, 'noShield')) return 'no-shield';
+  const raisesDef = (card.type === 'scudo' && card.catalogId !== 'S036')
+    || (card.type === 'oggetto' && DEF_BOOST_ITEMS.includes(card.itemId));
   if (raisesDef && isDefBlocked(p)) return 'no-def-boost';
   if (card.type === 'oggetto' && OFFENSIVE_ITEMS.includes(card.itemId) && !enemy.activeCard) return 'no-enemy-knight';
+  if (card.type === 'oggetto' && card.itemId === 'mano' && !enemy.weaponSlots.some(Boolean)) return 'no-enemy-cards';
   return null;
 }
 
@@ -117,9 +161,9 @@ export function attackBlockReason(state, playerNum) {
   const enemy = state[pKey(other(playerNum))];
   if (state.gameOver) return 'game-over';
   if (state.turn !== playerNum) return 'not-your-turn';
-  if (state.hasAttacked) return 'already-attacked';
   if (!p.activeCard) return 'no-knight';
-  if (!enemy.activeCard) return 'no-enemy-knight';
+  if ((state.attacks ?? (state.hasAttacked ? 1 : 0)) >= attacksAllowed(p)) return 'already-attacked';
+  if (!enemy.activeCard || enemy.activeCard.def <= 0) return 'no-enemy-knight';
   if (isAttackBlocked(p)) return 'blocked';
   return null;
 }

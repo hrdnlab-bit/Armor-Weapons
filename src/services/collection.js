@@ -89,6 +89,21 @@ export async function getNewCards(userId) {
 }
 
 /**
+ * Segna tutte le carte nuove dell'utente come viste (pulsante sotto "Progresso" in Collezione).
+ * @returns {Promise<boolean>} true se la scrittura è riuscita
+ */
+export async function markAllCardsSeen(userId) {
+  if (!supabase || !userId) return false;
+  const { error } = await supabase
+    .from('user_collection')
+    .update({ is_new: false })
+    .eq('user_id', userId)
+    .eq('is_new', true);
+  if (error) { console.error('markAllCardsSeen error:', error); return false; }
+  return true;
+}
+
+/**
  * Segna una carta come vista (is_new = false).
  */
 export async function markCardSeen(userId, catalogId) {

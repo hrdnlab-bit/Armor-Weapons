@@ -31,6 +31,8 @@ const EVENTS = {
   weapon: { cat: 'combat', vol: 0.32, pitch: 0.06, files: range('combat/drawKnife', 1, 3) },
   shield: { cat: 'combat', vol: 0.3, pitch: 0.06, files: range('combat/impactMetal_light_', 0, 4, 3) },
   item: { cat: 'combat', vol: 0.35, pitch: 0.06, files: ['combat/handleSmallLeather.ogg', 'combat/handleSmallLeather2.ogg'] },
+  /* pergamena / tela che si sposta: aprire un pannello del sito */
+  parchment: { cat: 'ui', vol: 0.22, pitch: 0.06, rate: 1.15, files: range('combat/cloth', 1, 4) },
   terrain: { cat: 'combat', vol: 0.3, pitch: 0.05, files: range('combat/cloth', 1, 4) },
   quake: { cat: 'combat', vol: 0.4, pitch: 0.04, files: range('combat/impactMining_', 0, 2, 3) },
   /* combattimento (Kenney Impact Sounds: colpi su piastre d'armatura) */
@@ -39,6 +41,8 @@ const EVENTS = {
   fall: { cat: 'combat', vol: 0.55, pitch: 0.03, files: range('combat/impactMetal_heavy_', 0, 4, 3) },
   /* cambio turno: un colpo leggero di nocche sul legno del tavolo */
   turn: { cat: 'combat', vol: 0.28, pitch: 0.06, files: range('combat/impactWood_light_', 0, 4, 3) },
+  /* moneta sul tavolo: tintinnio breve di metallo leggero, intonato in alto (varianti casuali) */
+  coinClink: { cat: 'combat', vol: 0.22, pitch: 0.12, rate: 2.3, files: range('combat/impactMetal_light_', 0, 4, 3) },
   coins: { cat: 'combat', vol: 0.35, pitch: 0.03, files: ['combat/handleCoins.ogg', 'combat/handleCoins2.ogg'] },
   defeat: { cat: 'combat', vol: 0.4, pitch: 0.02, files: ['combat/impactBell_heavy_000.ogg', 'combat/impactBell_heavy_001.ogg'] },
   /* interfaccia: solo clic minimali (Kenney Interface Sounds) */
@@ -47,10 +51,32 @@ const EVENTS = {
   deny: { cat: 'ui', vol: 0.4, pitch: 0.05, files: range('combat/impactSoft_medium_', 0, 2, 3) },
   /* forziere: apertura (scatto della serratura + legno, rallentati = cigolio pesante)
      e apparizione del contenuto (campana alta e leggera = rintocco cristallino) */
-  chestUnlock: { cat: 'ui', vol: 0.4, pitch: 0.02, rate: 0.8, files: ['combat/impactMetal_light_002.ogg', 'combat/impactMetal_light_004.ogg'] },
-  chestOpen: { cat: 'ui', vol: 0.5, pitch: 0.02, rate: 0.55, files: ['combat/impactWood_light_001.ogg', 'combat/impactWood_light_003.ogg'] },
+  chestUnlock: { cat: 'ui', vol: 0.45, pitch: 0.03, rate: 0.9, files: ['combat/metalLatch.ogg', 'combat/metalClick.ogg'] },
+  chestOpen: { cat: 'ui', vol: 0.5, pitch: 0.03, rate: 0.85, files: range('combat/creak', 1, 3) },
   chestReveal: { cat: 'ui', vol: 0.22, pitch: 0.01, rate: 1.9, files: ['combat/impactBell_heavy_000.ogg'] },
-  cardReveal: { cat: 'cards', vol: 0.35, pitch: 0.08, files: range('cards/card-place-', 1, 4) },
+  /* apertura dei pacchetti (Kenney Impact Sounds e RPG Audio, CC0: vedi docs/ASSET-FATE.md) */
+  packCrack: { cat: 'ui', vol: 0.26, pitch: 0.06, rate: 1.5, files: range('combat/impactGlass_medium_', 0, 4, 3) },
+  packShatter: { cat: 'ui', vol: 0.36, pitch: 0.06, rate: 1.25, files: range('combat/impactGlass_heavy_', 0, 4, 3) },
+  packWhoosh: { cat: 'ui', vol: 0.34, pitch: 0.05, rate: 0.55, files: range('combat/cloth', 1, 4) },
+  packRare: { cat: 'ui', vol: 0.22, pitch: 0.04, rate: 1.6, files: range('combat/impactTin_medium_', 0, 4, 3) },
+  packEpic: { cat: 'ui', vol: 0.26, pitch: 0.02, rate: 1.5, files: range('combat/impactBell_heavy_', 2, 4, 3) },
+  packLegend: { cat: 'ui', vol: 0.5, pitch: 0.01, rate: 0.82, files: ['combat/impactBell_heavy_000.ogg', 'combat/impactBell_heavy_001.ogg'] },
+  packBoom: { cat: 'ui', vol: 0.42, pitch: 0.02, rate: 0.6, files: range('combat/impactWood_heavy_', 0, 4, 3) },
+  cardReveal: { cat: 'cards', vol: 0.35, pitch: 0.08, rate: 1.1, files: range('combat/bookFlip', 1, 3) },
+  /* sequenze cinematiche delle carte (Kenney, CC0) */
+  glass: { cat: 'combat', vol: 0.4, pitch: 0.06, files: range('combat/impactGlass_heavy_', 0, 4, 3) },
+  glassLight: { cat: 'combat', vol: 0.3, pitch: 0.08, files: range('combat/impactGlass_medium_', 0, 4, 3) },
+  slice: { cat: 'combat', vol: 0.4, pitch: 0.06, files: ['combat/knifeSlice.ogg', 'combat/knifeSlice2.ogg'] },
+  chop: { cat: 'combat', vol: 0.45, pitch: 0.06, files: ['combat/chop.ogg'] },
+  latch: { cat: 'combat', vol: 0.4, pitch: 0.05, files: ['combat/metalLatch.ogg', 'combat/metalClick.ogg'] },
+  metalMid: { cat: 'combat', vol: 0.45, pitch: 0.05, files: range('combat/impactMetal_medium_', 0, 4, 3) },
+  woodHeavy: { cat: 'combat', vol: 0.5, pitch: 0.04, files: range('combat/impactWood_heavy_', 0, 4, 3) },
+  punch: { cat: 'combat', vol: 0.5, pitch: 0.05, files: range('combat/impactPunch_heavy_', 0, 4, 3) },
+  thud: { cat: 'combat', vol: 0.45, pitch: 0.05, files: range('combat/impactSoft_heavy_', 0, 4, 3) },
+  bell: { cat: 'combat', vol: 0.35, pitch: 0.02, files: range('combat/impactBell_heavy_', 0, 4, 3) },
+  pot: { cat: 'combat', vol: 0.35, pitch: 0.06, files: range('combat/metalPot', 1, 3) },
+  leather: { cat: 'combat', vol: 0.35, pitch: 0.06, files: ['combat/dropLeather.ogg', 'combat/beltHandle1.ogg', 'combat/beltHandle2.ogg'] },
+  bookPlace: { cat: 'cards', vol: 0.4, pitch: 0.06, files: range('combat/bookPlace', 1, 3) },
 };
 
 /** Musica di sottofondo (CC0, vedi docs/ASSET-FATE.md): un loop senza stacchi */
@@ -171,8 +197,8 @@ export function play(name, opts = {}) {
 }
 
 /** Più carte distribuite una dopo l'altra (es. 3 a inizio mano, +1/+2) */
-export function playDeal(count, gap = 0.11) {
-  for (let i = 0; i < Math.min(count, 6); i++) play('deal', { delay: i * gap, volume: 1 - i * 0.05 });
+export function playDeal(count, gap = 0.22, delay = 0, volume = 1) {
+  for (let i = 0; i < Math.min(count, 6); i++) play('deal', { delay: delay + i * gap, volume: volume * (1 - i * 0.04) });
 }
 
 /* ═══════ Impostazioni ═══════ */
@@ -239,4 +265,14 @@ export const isMusicPlaying = () => !!music;
 /** Volume effettivo degli effetti (per i suoni sintetizzati del sito, fuori da questo mixer) */
 export function sfxLevel() {
   return settings.muted ? 0 : settings.master * settings.sfx;
+}
+
+/**
+ * Uscita per i suoni sintetizzati delle sequenze cinematiche (fate/audio/cineSynth.js):
+ * contesto audio e bus della categoria, così rispettano volumi e silenzio del mixer.
+ */
+export function audioBus(cat = 'combat') {
+  const c = ensureContext();
+  if (!c || settings.muted) return null;
+  return { ctx: c, out: buses[cat] };
 }

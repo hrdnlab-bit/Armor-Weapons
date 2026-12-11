@@ -156,3 +156,11 @@ Nota: models/brass_candleholders e models/brass_goblets non sono più usati in s
 
 
 **Emblemi dei tipi di carta (08/12/2026):** `public/emblems/` (knight, weapon, shield, item, terrain). Immagini generate da Manuel (originali in `Downloads/Carte/Simboli/`); scontornate e ridotte con `docs/assets-src/emblemi/make_emblems.py`: medaglione 512 e 256 px (WebP, PNG 512) e versione piccola `-sm` (solo disco centrale, contrasto alzato) per 18–32 px. Si usano col componente `src/components/TypeEmblem.jsx`.
+
+**Suoni e texture Kenney per le animazioni delle carte (11/12/2026).** Manuel ha approvato il download l'11/12/2026. I file sono scaricati dal sito ufficiale kenney.nl, dove il pulsante Download dà un link firmato. Licenza CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/); il `License.txt` di ogni zip lo conferma. Nel progetto ho messo solo i file usati.
+
+| File nel progetto | Fonte | Autore | Licenza | Zip originale | Data |
+|---|---|---|---|---|---|
+| `audio/combat/` impactGlass_heavy_000–004, impactGlass_medium_000–004, impactMetal_medium_000–004, impactWood_heavy_000–004, impactWood_medium_000–004, impactPunch_heavy_000–004, impactSoft_heavy_000–004, impactTin_medium_000–004, impactBell_heavy_002–004 (OGG) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | impact-sounds.zip, 782 KB | 11/12/2026 |
+| `audio/combat/` chop, knifeSlice, knifeSlice2, metalLatch, metalClick, creak1–3, bookFlip1–3, bookPlace1–3, dropLeather, beltHandle1–2, metalPot1–3 (OGG) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | rpg-audio.zip, 942 KB | 11/12/2026 |
+| `textures/fx/kenney-particles.webp` (atlante 1024², 8×8 celle da 128 px, 62 forme in scala di grigi: fumo, scintille, fiamme, magia, cerchi, luci, bruciature, fendenti, vortici, scie, stelle, simboli, terra, bagliore, graffio) + `kenney-particles.json` (nomi delle celle) | https://kenney.nl/assets/particle-pack | Kenney | CC0 | particle-pack.zip, 14,3 MB (nel progetto 45 KB) | 11/12/2026 |

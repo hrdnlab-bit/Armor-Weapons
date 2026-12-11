@@ -115,7 +115,7 @@ export function dispatch(match, actor, cmd) {
       card = b[pKey(actor)].weaponSlots[cmd.slot];
       res = flow.discardCard(b, actor, cmd.slot);
       break;
-    case 'attack': res = flow.strike(b, actor); break;
+    case 'attack': res = flow.strike(b, actor, { rng }); break;
     case 'endTurn': res = flow.passTurn(b, actor); break;
     case 'drawKnight': res = drawKnight(b, actor); break;
     case 'drawWeapons': res = drawWeapons(b, actor); break;
@@ -135,7 +135,9 @@ export function dispatch(match, actor, cmd) {
   }
   return {
     ok: true, match: m, events: res.events ?? [], card: card ? clone(card) : null,
-    damage: res.damage, knightDied: !!res.knightDied, effectType: res.effectType,
+    damage: res.damage, missed: !!res.missed, effectType: res.effectType,
+    /* un Cavaliere a 0 DEF (colpo, veleno, terreno…): chi chiama mostra la caduta e manda resolveFall */
+    knightDied: flow.fallenKnights(res.state).length > 0,
   };
 }
 
@@ -170,7 +172,35 @@ export function evaluateBattle(b, p) {
     else s -= st.atk * 1.1 + st.def;
     if (isAttackBlocked(en)) s += 4;
   } else s += 10;
+  s += buffValue(me) - buffValue(en);
   return s;
+}
+
+/** Valore dei buff e delle maledizioni di un giocatore (positivo = lo aiutano) */
+function buffValue(pl) {
+  if (!pl.activeCard) return 0;
+  let v = 0;
+  for (const b of pl.buffs) {
+    const t = b.turns ?? 1;
+    switch (b.id) {
+      case 'tetano': v -= 1 * t; break;
+      case 'tossina': v -= 2 * t; break;
+      case 'balsamo': v += 1 * t; break;
+      case 'noDefBoost': v -= 1.5; break;
+      case 'noShield': case 'avvinghia': case 'fumo': case 'chiodi': v -= 1.5; break;
+      case 'saldo': v += 1; break;
+      case 'assorbe': v += 3; break;
+      case 'smorza': v += 2 * t; break;
+      case 'spine': v += 2 * t; break;
+      case 'scaglie': v += 2.5; break;
+      case 'fiala': v += 2.5; break;
+      case 'essenza': v += 3; break;
+      case 'furia': case 'esecuzione': case 'sete': case 'mietitura': v += 1.5; break;
+      default: break;
+    }
+  }
+  if (pl.activeCard.eredita) v += 1.5;
+  return v;
 }
 
 /** Difficile: prova ogni carta in mano sul motore e gioca quella che migliora di più la posizione */

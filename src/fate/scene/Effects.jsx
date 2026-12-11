@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import useMatchStore from '../match/matchStore';
 import { OFFENSIVE_ITEMS } from '../../engine';
 import { cardType } from './cardFaces';
+import { cineFor } from './cine/timing';
 
 const MAX = 700;
 
@@ -134,7 +135,8 @@ export default function Effects({ knightPos }) {
 
   /* carta giocata: l'effetto parte quando la carta arriva al centro */
   useEffect(() => {
-    if (!show) return;
+    /* le carte con una sequenza cinematica propria (cine/sequences.js) non usano le ricette generiche */
+    if (!show || show.dest === 'entrance' || cineFor(show.card.catalogId)) return;
     const { target, list } = recipesFor(show.card, show.by);
     for (const name of list) {
       const r = RECIPES[name];

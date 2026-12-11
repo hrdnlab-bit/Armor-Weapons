@@ -277,287 +277,324 @@
   },
   "cards": {
     "K000": {
-      "name": "Gothmog the Scourge"
+      "name": "Gothmog the Scourge",
+      "desc": "Scourge: every hit also takes 2 AP from the enemy"
     },
     "K001": {
-      "name": "Kull the Martyr"
+      "name": "Kull the Martyr",
+      "desc": "Martyrdom: when it falls, the enemy loses 2 DEF"
     },
     "K002": {
-      "name": "Dark Vanguard"
+      "name": "Dark Vanguard",
+      "desc": "Discipline: +1 AP at the start of each of your turns"
     },
     "K003": {
-      "name": "Draken the Red"
+      "name": "Draken the Red",
+      "desc": "Fury: +2 ATK each time it survives a hit (max +4)"
     },
     "K004": {
-      "name": "Tark the Defender"
+      "name": "Tark the Defender",
+      "desc": "Wall: the first Shield each turn costs 1 AP less"
     },
     "K005": {
-      "name": "Gorluk Bonebreaker"
+      "name": "Gorluk Bonebreaker",
+      "desc": "Bonebreaker: whoever it hits cannot use Shields next turn"
     },
     "K006": {
-      "name": "Azrael the Silent"
+      "name": "Azrael the Silent",
+      "desc": "Silent: immune to blinding and ATK loss from enemy Items"
     },
     "K007": {
-      "name": "Morbus Plaguebringer"
+      "name": "Morbus Plaguebringer",
+      "desc": "Plague: the enemy loses 1 DEF at the start of each of its turns"
     },
     "K008": {
-      "name": "Vornik the Brutal"
+      "name": "Vornik the Brutal",
+      "desc": "Coup de grâce: +2 damage if the enemy has less DEF than its ATK"
     },
     "K009": {
-      "name": "Zarak Blackgloom"
+      "name": "Zarak Blackgloom",
+      "desc": "Shadow: the first time it would fall, it stays at 1 DEF but skips its next attack"
     },
     "K010": {
-      "name": "Ragnar the Grim"
+      "name": "Ragnar the Grim",
+      "desc": "Terror: on entering, the enemy has −2 ATK for 2 turns"
     },
     "K011": {
-      "name": "Kaelen the Damned"
+      "name": "Kaelen the Damned",
+      "desc": "Pact: if 1 AP is missing, it pays it with 2 DEF"
     },
     "K012": {
-      "name": "Sardeth the Black King"
+      "name": "Sardeth the Black King",
+      "desc": "Crown: every Weapon gives it +1 extra ATK"
     },
     "K013": {
-      "name": "Velkan the Destroyer"
+      "name": "Velkan the Destroyer",
+      "desc": "Devastation: its first attack destroys an enemy card"
     },
     "K014": {
-      "name": "Mortharion the Spectral"
+      "name": "Mortharion the Spectral",
+      "desc": "Incorporeal: the first hit it takes on the field deals 2 less"
     },
     "W015": {
-      "name": "Rusted Dagger"
+      "name": "Rusted Dagger",
+      "desc": "Tetanus: the enemy loses 1 DEF over its next 2 turns"
     },
     "W016": {
-      "name": "Blackiron Sword"
+      "name": "Blackiron Sword",
+      "desc": "First blade: costs 0 AP if it is the first Weapon"
     },
     "W017": {
-      "name": "Spiked Mace"
+      "name": "Spiked Mace",
+      "desc": "Spikes: the enemy's next Shield gives 2 less DEF"
     },
     "W018": {
-      "name": "Headsman's Axe"
+      "name": "Headsman's Axe",
+      "desc": "Execution: +3 damage this turn against 4 DEF or less"
     },
     "W019": {
-      "name": "Bloodthirsty Blade"
+      "name": "Bloodthirsty Blade",
+      "desc": "Thirst: your next hit heals you 2 DEF"
     },
     "W020": {
-      "name": "Greatsword of Torment"
+      "name": "Greatsword of Torment",
+      "desc": "Weight: your Knight loses 1 DEF"
     },
     "W021": {
-      "name": "Chain Flail"
+      "name": "Chain Flail",
+      "desc": "Bind: the enemy cannot Refill next turn"
     },
     "W022": {
-      "name": "Soulreaper Scythe"
+      "name": "Soulreaper Scythe",
+      "desc": "Reaping: if you kill this turn, +2 AP"
     },
     "W023": {
-      "name": "Twilight Hammer"
+      "name": "Twilight Hammer",
+      "desc": "Shatter: removes up to 3 DEF given by enemy Shields"
     },
     "W024": {
-      "name": "Voidshadow Blade"
+      "name": "Voidshadow Blade",
+      "desc": "Void: cancels the active terrain"
     },
     "W025": {
-      "name": "Royal Ruinmace"
+      "name": "Royal Ruinmace",
+      "desc": "Stun: the enemy loses 2 AP"
     },
     "W026": {
-      "name": "Greatsword of Elder Blood"
+      "name": "Greatsword of Elder Blood",
+      "desc": "Ancient blood: +1 ATK for each of your fallen Knights (max +3)"
     },
     "S027": {
-      "name": "Rotwood Shield"
+      "name": "Rotwood Shield",
+      "desc": "Makeshift: costs 0 AP"
     },
     "S028": {
-      "name": "Iron Shield"
+      "name": "Iron Shield",
+      "desc": "Steady: the next hit you take deals 1 less"
     },
     "S029": {
-      "name": "Stone Bulwark"
+      "name": "Stone Bulwark",
+      "desc": "Trench: +1 DEF if you have not attacked this turn"
     },
     "S030": {
-      "name": "Dragon Shield"
+      "name": "Dragon Shield",
+      "desc": "Scales: cancels the next enemy Item played against you"
     },
     "S031": {
-      "name": "Dark Aegis"
+      "name": "Dark Aegis",
+      "desc": "Dampen: for 2 turns no hit takes more than 6 DEF"
     },
     "S032": {
-      "name": "Thorned Shield"
+      "name": "Thorned Shield",
+      "desc": "Thorns: for 2 turns attackers take 2 damage"
     },
     "S033": {
-      "name": "Abyssal Barrier"
+      "name": "Abyssal Barrier",
+      "desc": "Absorb: the next hit you take is halved"
     },
     "S034": {
-      "name": "Shield of the Damned"
+      "name": "Shield of the Damned",
+      "desc": "Cursed: your Knight loses 1 ATK"
     },
     "S035": {
-      "name": "Aegis of the Dead King"
+      "name": "Aegis of the Dead King",
+      "desc": "Legacy: if it falls, the next Knight enters with +3 DEF"
     },
     "S036": {
-      "name": "Everlasting Shield"
+      "name": "Everlasting Shield",
+      "desc": "Purity: removes every curse from your Knight"
     },
     "I037": {
       "name": "Healing Flask",
-      "desc": "+5 DEF"
+      "desc": "+4 DEF"
     },
     "I038": {
       "name": "Warrior's Cider",
-      "desc": "+3 AP"
+      "desc": "+2 AP"
     },
     "I039": {
       "name": "Sand in the Eyes",
-      "desc": "Blinds the enemy (2T), ½ ATK"
+      "desc": "The enemy cannot attack on its next turn"
     },
     "I040": {
       "name": "Disarm",
-      "desc": "Strips the enemy's last ATK bonus"
+      "desc": "Remove the ATK the enemy gained from Weapons last turn"
     },
     "I041": {
       "name": "Berserker Venom",
-      "desc": "+1 ATK/-1 DEF (3T)"
+      "desc": "+3 ATK and −2 DEF; the extra ATK fades after 2 turns"
     },
     "I042": {
       "name": "Angel's Tear",
-      "desc": "+1 DEF/-1 ATK (3T)"
+      "desc": "Restore your Knight's DEF to its base value"
     },
     "I043": {
       "name": "Bloodletting",
-      "desc": "-5 DEF, locks the enemy's DEF"
+      "desc": "−4 DEF to the enemy; it cannot raise DEF for 2 turns"
     },
     "I044": {
       "name": "Liquid Luck",
-      "desc": "Draw 1 extra card"
+      "desc": "Draw 1 card"
     },
     "I045": {
       "name": "Sacrifice",
-      "desc": "ATK/DEF 15, AP 0, no draw (3T)"
+      "desc": "ATK and DEF 11, AP 0, no draw for 3 turns, destroy your other slots"
     },
     "I046": {
       "name": "Pilfer",
-      "desc": "Destroy an enemy card, no attack for 1T"
+      "desc": "Destroy every card in the enemy slots; you cannot attack"
     },
     "I047": {
       "name": "Vial of Mist",
-      "desc": "Mystic mist: draw 1 extra card"
+      "desc": "The next enemy attack has a 50% chance to miss"
     },
     "I048": {
       "name": "Dark Dust",
-      "desc": "Toxic fury: +1 ATK, -1 DEF for 3 turns"
+      "desc": "The enemy has −3 ATK for 2 turns"
     },
     "I049": {
       "name": "Essence of the Grave",
-      "desc": "Spectral ward: +1 DEF/-1 ATK (3T)"
+      "desc": "If you fall on the next enemy turn, you return with 3 DEF"
     },
     "T050": {
       "name": "Earthquake",
-      "desc": "Halves ATK and DEF (3T)"
+      "desc": "ATK and DEF halved, damage doubled"
     },
     "T051": {
       "name": "Divine Rain",
-      "desc": "Heals +2 DEF every turn (3T)"
+      "desc": "+2 DEF to both Knights every turn"
     },
     "T052": {
       "name": "Infernal Chains",
-      "desc": "Cancels all boosts (3T)"
+      "desc": "ATK, DEF and AP cannot exceed base values"
     },
     "T053": {
       "name": "Deep Slumber",
-      "desc": "Slow Battle, -5 ATK (3T)"
+      "desc": "−4 ATK to both Knights"
     },
     "T054": {
       "name": "Dark Reflection",
-      "desc": "The enemy becomes a clone of your knight (3T)"
+      "desc": "For 2 turns the enemy Knight becomes a clone of yours (but keeps its own DEF and AP if lower)"
     },
     "T055": {
       "name": "Mist of the Dead",
-      "desc": "Healing haze: +2 DEF every turn (3T)"
+      "desc": "Every attack has a 25% chance to miss"
     },
     "T056": {
       "name": "Tectonic Rift",
-      "desc": "Tremor: ATK and DEF halved for 3 turns"
+      "desc": "Every attack deals +2 damage"
     },
     "T057": {
       "name": "Everfrost",
-      "desc": "Eternal frost: -5 ATK, slow battle (3T)"
+      "desc": "Nobody can Refill"
     },
     "T058": {
       "name": "Pit of Oblivion",
-      "desc": "Oblivion: cancels every boost (3T)"
+      "desc": "Items cost 1 more AP for both"
     },
     "T059": {
       "name": "Mirror of the Soul",
-      "desc": "Mirror: the enemy copies your knight (3T)"
+      "desc": "Whoever is hit sends back half the damage"
     },
     "I060": {
       "name": "Infernal Balm",
-      "desc": "Mends wounds: +5 defence"
+      "desc": "+2 DEF now and +1 DEF on your next 2 turns"
     },
     "I061": {
       "name": "Nectar of the Gods",
-      "desc": "Divine vigour: +3 AP this turn"
+      "desc": "+2 AP and +1 DEF"
     },
     "I062": {
       "name": "Blinding Ash",
-      "desc": "Blinds the enemy for 2 turns, halves ATK"
+      "desc": "Halve the enemy's ATK for 2 turns"
     },
     "I063": {
       "name": "Predator's Hook",
-      "desc": "Rips away a weapon: removes the enemy's ATK bonus"
+      "desc": "Steal 2 ATK from the enemy"
     },
     "I064": {
       "name": "Dragon Toxin",
-      "desc": "Draconic rage: +1 ATK/-1 DEF, lasts 3T"
+      "desc": "The enemy loses 2 DEF on each of its next 3 turns"
     },
     "I065": {
       "name": "Tears of Twilight",
-      "desc": "Angelic ward: +1 DEF, -1 ATK for 3T"
+      "desc": "Swap your Knight's ATK and DEF"
     },
     "I066": {
       "name": "Bloodfury",
-      "desc": "Curse: -5 enemy DEF, blocks healing"
+      "desc": "You can attack twice this turn"
     },
     "I067": {
       "name": "Die of Fate",
-      "desc": "Fortune: draw 1 extra card from the deck"
+      "desc": "Die: 1 −2 DEF · 2–3 draw 1 · 4–5 +2 ATK · 6 +2 AP"
     },
     "I068": {
       "name": "Martyr's Rite",
-      "desc": "Supreme power: 15 ATK/DEF, 0 AP, no draw (3T)"
+      "desc": "Lose 4 DEF (minimum 1) and gain +3 AP"
     },
     "I069": {
       "name": "Phantom Hand",
-      "desc": "Steal and destroy: removes an enemy card, skip attack 1T"
+      "desc": "Steal a random card from the enemy slots"
     },
     "I070": {
       "name": "Storm Elixir",
-      "desc": "Regeneration: restores 5 defence points"
+      "desc": "+3 DEF and the enemy loses 1 AP"
     },
     "I071": {
       "name": "Toxic Smoke",
-      "desc": "Blinding cloud: the enemy attacks at half strength (2T)"
+      "desc": "The enemy's next Refill fills only 1 slot"
     },
     "T072": {
       "name": "Dark Avalanche",
-      "desc": "Devastation: halves everyone's ATK/DEF (3T)"
+      "desc": "On arrival, 4 damage to both Knights"
     },
     "T073": {
       "name": "Sacred Spring",
-      "desc": "Blessed water: regenerates +2 DEF per turn (3T)"
+      "desc": "Your Knight recovers 2 DEF on each of your turns"
     },
     "T074": {
       "name": "Prison of Thorns",
-      "desc": "Thorns: blocks boosts for 3 turns"
+      "desc": "Whoever equips a Weapon loses 1 DEF"
     },
     "T075": {
       "name": "Glacial Torpor",
-      "desc": "Hibernation: slows and cuts ATK by 5 (3T)"
+      "desc": "Your opponent's equipment costs 1 more AP"
     },
     "T076": {
       "name": "Twin Shadow",
-      "desc": "Doppelgänger: the enemy becomes your knight (3T)"
+      "desc": "The two Knights swap ATK"
     },
     "T077": {
       "name": "Quicksand",
-      "desc": "Unstable ground: ATK and DEF reduced by 50% (3T)"
+      "desc": "Whoever ends the turn without attacking loses 2 DEF"
     },
     "T078": {
       "name": "Healing Mist",
-      "desc": "Sacred vapour: +2 DEF per turn, lasts 3 turns"
+      "desc": "+1 AP to both Knights every turn"
     },
     "T079": {
       "name": "Spider's Snare",
-      "desc": "Web: boosts are cancelled (3T)"
+      "desc": "Your opponent can use only 2 slots"
     }
   },
   "profile": {
@@ -976,7 +1013,11 @@
     "progress": "Progress",
     "total": "Total",
     "search": "Search cards…",
-    "empty": "No cards found."
+    "empty": "No cards found.",
+    "markAllSeen": {
+      "one": "Mark as seen (1)",
+      "other": "Mark all as seen ({count})"
+    }
   },
   "deck": {
     "howMany": "How many copies do you want to field?",
@@ -1130,7 +1171,13 @@
       "already-attacked": "You've already attacked this turn.",
       "blocked": "Your Knight is blinded or bound: it can't attack.",
       "empty-slot": "There's no card in this slot.",
-      "game-over": "The match is over."
+      "game-over": "The match is over.",
+      "bound": "Your deck is bound in chains: no Refill this turn.",
+      "frozen": "Everlasting Ice freezes the decks: nobody can Refill.",
+      "no-draw": "The Sacrifice prevents you from drawing.",
+      "no-shield": "Bonebreaker: you cannot use Shields this turn.",
+      "slot-locked": "This slot is locked by the Spider Trap.",
+      "no-enemy-cards": "The enemy has no cards in its slots to steal."
     },
     "notPossible": "Move not possible ({reason}).",
     "log": {
@@ -1144,7 +1191,8 @@
       "felled": " — Knight slain!",
       "turn": "{name}'s turn",
       "wins": "{name} wins",
-      "draw": "Draw"
+      "draw": "Draw",
+      "fell": "{k} falls!"
     },
     "you": "You",
     "challenger": "Challenger",
@@ -1231,8 +1279,31 @@
       "veleno": "Poison",
       "lacrima": "Tear",
       "noDefBoost": "DEF locked",
-      "noDraw": "Sacrifice",
-      "riflesso": "Reflection"
+      "noDraw": "No draw",
+      "riflesso": "Reflection",
+      "tetano": "Tetanus",
+      "tossina": "Toxin",
+      "balsamo": "Balm",
+      "terrore": "Terror",
+      "polvere": "Dust",
+      "cenere": "Ash",
+      "noShield": "No shields",
+      "avvinghia": "Bound",
+      "fumo": "Smoke",
+      "chiodi": "Spikes",
+      "berserk": "Berserk",
+      "sete": "Thirst",
+      "esecuzione": "Execution",
+      "mietitura": "Reaping",
+      "furia": "Fury ×2",
+      "saldo": "Steady",
+      "assorbe": "Absorb",
+      "smorza": "Dampen",
+      "spine": "Thorns",
+      "scaglie": "Scales",
+      "fiala": "Mist",
+      "essenza": "Essence",
+      "sottraiLock": "No attack"
     },
     "logYou": {
       "coin": "Coin toss: you go first",
@@ -1242,6 +1313,98 @@
       "attack": "You attack: {dmg} damage",
       "turn": "Your turn",
       "wins": "You win"
+    },
+    "coinEgg": {
+      "title": "The treasurer is awake",
+      "body": "A hundred clinks woke the king's treasurer. He tosses you a coin to make you stop."
+    },
+    "hud": {
+      "turn": "Taking turn",
+      "noKnight": "No Knight on the field"
+    },
+    "fx": {
+      "firstDef": "{k} enters with +{n} DEF",
+      "pact": "Pact: {k} pays 1 AP with {n} DEF",
+      "smoked": "Toxic Smoke: {k} refills a single slot",
+      "scourge": "Scourge: {k} loses {n} AP",
+      "bonebreak": "Bonebreaker: {k} cannot use Shields next turn",
+      "rage": "Fury: {k} survives and gains +{n} ATK",
+      "drink": "Thirst: {k} heals {n} DEF",
+      "mirror": "{card}: {k} takes {n} damage back",
+      "prick": "Thorns: {k} takes {n} damage",
+      "harvest": "Reaping: {k} gains +{n} AP",
+      "devastate": "Devastation: {tc} is shattered",
+      "miss": "Missed! {card}'s blow cuts through empty air",
+      "sink": "Quicksand: {k} loses {n} DEF",
+      "shadow": "Shadow: {k} reforms at 1 DEF",
+      "revive": "Essence of the Tomb: {k} rises again with {n} DEF",
+      "legacy": "Legacy: the next Knight will enter with +{n} DEF",
+      "martyr": "Martyrdom: {k} loses {n} DEF",
+      "end_terrore": "Terror fades: {k} recovers {n} ATK",
+      "end_polvere": "The Dark Dust clears: {k} recovers {n} ATK",
+      "end_cenere": "The Ash settles: {k} recovers {n} ATK",
+      "end_berserk": "The Venom's fury fades: {k} loses {n} ATK",
+      "tick_tetano": "Tetanus: {k} loses {n} DEF ({turns} turns left)",
+      "tick_tossina": "Dragon Toxin: {k} loses {n} DEF ({turns} turns left)",
+      "tick_balsamo": "Infernal Balm: {k} recovers {n} DEF ({turns} turns left)",
+      "plague": "Plague: {k} loses {n} DEF",
+      "discipline": "Discipline: {k} recovers {n} AP",
+      "bruma": "Healing Mist: {k} recovers {n} AP",
+      "avalanche": "{card}: {k} takes {n} damage",
+      "spring": "{card}: {k} recovers {n} DEF",
+      "terror": "Terror: {k} has −{n} ATK for {turns} turns",
+      "ancient": "Ancient blood: +{n} ATK for the fallen Knights",
+      "crown": "Crown: {k} gains +{n} extra ATK",
+      "briars": "Thorn Prison: {k} loses {n} DEF",
+      "tetanus": "{card}: {k} will lose {n} DEF over the next {turns} turns",
+      "spikes": "{card}: {k}'s next Shield will give {n} less DEF",
+      "execution": "{card}: +{n} damage against a foe with 4 DEF or less",
+      "thirst": "{card}: the next hit heals {n} DEF",
+      "weight": "{card}: {k} bends under the weight and loses {n} DEF",
+      "bind": "{card}: {k} cannot Refill next turn",
+      "reap": "{card}: if {k} kills this turn, +{n} AP",
+      "smash": "{card}: {k} loses {n} DEF granted by Shields",
+      "void": "{card}: the {terrain} terrain is voided",
+      "stun": "{card}: {k} is stunned and loses {n} AP",
+      "purify": "{card}: {n} curses burned away",
+      "nailed": "Spikes: {k}'s Shield gives {n} less DEF",
+      "trench": "{card}: +{n} DEF dug in",
+      "steady": "{card}: the next blow to {k} is reduced by {n}",
+      "scales": "{card}: the scales will repel the next enemy Item",
+      "dampen": "{card}: for {turns} turns no blow deals more than {n}",
+      "thorns": "{card}: for {turns} turns whoever attacks {k} takes {n} damage",
+      "absorb": "{card}: the next blow to {k} will be halved",
+      "cursed": "{card}: {k} loses {n} ATK",
+      "heir": "{card}: if {k} falls, the next one enters with +{n} DEF",
+      "warded": "Scales: {card} is repelled",
+      "immune": "Silent: {k} ignores {card}",
+      "heal": "{card}: {k} recovers {n} DEF",
+      "pa": "{card}: {k} gains +{n} AP",
+      "blind": "{card}: {k} cannot attack next turn",
+      "disarm": "{card}: {k} loses {n} ATK from Weapons",
+      "berserk": "{card}: {k} +{n} ATK and −{m} DEF for {turns} turns",
+      "bleed": "{card}: {k} loses {n} DEF and cannot heal for {turns} turns",
+      "draw": "{card}: draw {n} card",
+      "sacrifice": "{card}: {k} burns with black fire (15/15, 0 AP)",
+      "wipe": "{card}: {n} enemy cards swept away",
+      "mist": "{card}: the next attack against {k} may miss",
+      "weaken": "{card}: {k} has −{n} ATK for {turns} turns",
+      "grave": "{card}: if {k} falls next turn, it returns with {n} DEF",
+      "balm": "{card}: {k} +{n} DEF and +1 DEF for {turns} turns",
+      "nectar": "{card}: {k} +{n} AP and +{m} DEF",
+      "ash": "{card}: {k} loses {n} ATK for {turns} turns",
+      "hook": "{card}: {n} ATK torn from {k}",
+      "toxin": "{card}: {k} will lose {n} DEF for {turns} turns",
+      "swap": "{card}: {k} now has ATK {n} and DEF {m}",
+      "fury": "{card}: {k} can attack twice",
+      "dice1": "Die of Destiny: {roll}! {k} loses {n} DEF",
+      "dice2": "Die of Destiny: {roll}! Draw {n} card",
+      "dice4": "Die of Destiny: {roll}! {k} +{n} ATK",
+      "dice6": "Die of Destiny: {roll}! {k} +{n} AP",
+      "rite": "{card}: {k} sheds {m} DEF and gains +{n} AP",
+      "steal": "{card}: {tc} stolen",
+      "drain": "{card}: {k} loses {n} AP",
+      "smoke": "{card}: {k}'s next Refill will fill only 1 slot"
     }
   },
   "audio": {
@@ -1258,7 +1421,8 @@
     },
     "musicOn": "Background music",
     "mute": "Mute all",
-    "settings": "Settings"
+    "settings": "Settings",
+    "fastFx": "Fast animations"
   },
   "kingdom": {
     "title": "Kingdom map",
@@ -1362,12 +1526,12 @@
       "none": "No special rule: a regular battle.",
       "palude": {
         "name": "Marsh",
-        "desc": "Mist of the Dead is always active: whenever it expires it returns. +2 DEF to every Knight in play on each enemy turn.",
+        "desc": "Mist of the Dead always active: it returns every time it expires. Every attack has a 25% chance to miss.",
         "short": "Marsh: Mist of the Dead always active"
       },
       "passo": {
         "name": "Pass",
-        "desc": "Earth Rift from turn one: ATK and DEF halved, double damage, for 3 turns.",
+        "desc": "Earth Rift from the first turn: every attack deals +2 damage, for 3 turns.",
         "short": "Pass: Earth Rift from turn one"
       },
       "fortezza": {
@@ -1636,11 +1800,22 @@
       "notEnough": "You need {n} more Relics."
     },
     "tipsRule": {
-      "palude": "In the marsh the Mist heals everyone on each enemy turn: strike when the enemy is low, don't wait.",
-      "passo": "In the pass the Earth Rift doubles damage: whoever hits hard first wins the clash.",
+      "palude": "In the marsh one blow in four misses: bring high-DEF Knights and lasting cards (Toxin, Tetanus, Plague), which never miss.",
+      "passo": "In the pass every blow deals +2 damage: clashes are short, strike first and keep Shields and heals ready.",
       "fortezza": "Walls call for strong weapons: enemy Knights have +2 DEF. The Forge helps you equip them sooner.",
       "necropoli": "In the necropolis the enemy plays traps: don't stack boosts the Chains cancel, strike at once.",
       "cattedrale": "The champion comes first: keep shields and heals to weather their blows, the other Knights are ordinary."
     }
+  },
+  "cine": {
+    "tetanus": "Tetanus",
+    "tetanusSub": "−1 DEF for 2 turns",
+    "toxin": "Dragon Toxin",
+    "toxinSub": "−2 DEF for 3 turns",
+    "terror": "Terror",
+    "terrorSub": "−2 ATK for 2 turns",
+    "devastate": "Devastation",
+    "legendary": "Legendary",
+    "skip": "Click to skip"
   }
 }

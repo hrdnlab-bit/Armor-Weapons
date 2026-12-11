@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { t } from '../../i18n';
-import { artPath } from '../../services/cardArt';
+import { artPath, artSrcSet } from '../../services/cardArt';
 import TypeEmblem from '../../components/TypeEmblem';
 import { prefersReducedMotion } from './motion';
 
@@ -66,7 +66,7 @@ export function GameModes({ user }) {
               <>
                 <div className="relative h-44 md:h-56">
                   <div className="absolute inset-0 overflow-hidden rounded-t-[1.25rem]">
-                    <img data-mode-art src={artPath(m.art)} alt="" loading="lazy" decoding="async" className="absolute inset-x-0 -top-[12%] w-full h-[124%] object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105" />
+                    <img data-mode-art src={artPath(m.art, 'sm')} srcSet={artSrcSet(m.art)} sizes="(max-width: 768px) 90vw, 33vw" alt="" loading="lazy" decoding="async" className="absolute inset-x-0 -top-[12%] w-full h-[124%] object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,6,10,0.1), rgba(12,10,9,0.96))' }} />
                   </div>
                   <TypeEmblem type={m.emblem} size={64} className="absolute left-5 bottom-[-18px] drop-shadow-[0_8px_16px_rgba(0,0,0,0.9)]" decorative />
@@ -131,7 +131,7 @@ export function Lore({ user }) {
               className={`relative overflow-hidden min-h-[420px] md:min-h-[560px] flex items-end ${i === 0 ? 'rounded-2xl md:rounded-r-none' : 'rounded-2xl md:rounded-l-none'}`}
               style={{ boxShadow: `inset 0 0 0 1px rgba(${s.tint},0.25)` }}
             >
-              <img data-lore-art src={artPath(s.art)} alt="" loading="lazy" decoding="async" className="absolute inset-x-0 -top-[12%] w-full h-[124%] object-cover" style={{ objectPosition: '50% 25%' }} />
+              <img data-lore-art src={artPath(s.art, 'sm')} srcSet={artSrcSet(s.art)} sizes="(max-width: 768px) 90vw, 33vw" alt="" loading="lazy" decoding="async" className="absolute inset-x-0 -top-[12%] w-full h-[124%] object-cover" style={{ objectPosition: '50% 25%' }} />
               <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgba(7,6,10,0.05) 20%, rgba(7,6,10,0.92) 78%), radial-gradient(80% 60% at 50% 100%, rgba(${s.tint},0.18), transparent 70%)` }} />
               <div className={`relative p-7 sm:p-10 ${i === 1 ? 'md:text-right' : ''}`}>
                 <h3 className="font-display font-black text-3xl sm:text-4xl" style={{ color: `rgb(${s.tint})` }}>{t(`home.lore.${s.key}.name`)}</h3>

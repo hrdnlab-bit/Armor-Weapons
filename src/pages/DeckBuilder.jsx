@@ -630,7 +630,7 @@ export default function DeckBuilder() {
                           <div className="text-[8px] text-fantasy-silver">
                             {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
                             {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
-                            {(card.type === 'item' || card.type === 'terrain') && card.desc}
+                            {card.desc}
                           </div>
                         </div>
                         <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold"

@@ -691,7 +691,11 @@
     "progress": "Progresso",
     "total": "Totale",
     "search": "Cerca carta…",
-    "empty": "Nessuna carta trovata."
+    "empty": "Nessuna carta trovata.",
+    "markAllSeen": {
+      "one": "Segna come vista (1)",
+      "other": "Segna tutte come viste ({count})"
+    }
   },
   "deck": {
     "howMany": "Quante copie vuoi schierare?",
@@ -845,7 +849,13 @@
       "already-attacked": "Hai già attaccato in questo turno.",
       "blocked": "Il tuo Cavaliere è accecato o bloccato: non può attaccare.",
       "empty-slot": "Nessuna carta in questo spazio.",
-      "game-over": "La partita è finita."
+      "game-over": "La partita è finita.",
+      "bound": "Il tuo mazzo è avvinghiato dalle catene: niente Rifornimento in questo turno.",
+      "frozen": "Il Ghiaccio Perenne congela i mazzi: nessuno può Rifornire.",
+      "no-draw": "Il Sacrificio ti impedisce di pescare.",
+      "no-shield": "Spezzaossa: in questo turno non puoi usare Scudi.",
+      "slot-locked": "Questo slot è bloccato dalla Trappola del Ragno.",
+      "no-enemy-cards": "Il nemico non ha carte negli slot da rubare."
     },
     "notPossible": "Mossa non possibile ({reason}).",
     "log": {
@@ -859,7 +869,8 @@
       "felled": " — Cavaliere abbattuto!",
       "turn": "Tocca a {name}",
       "wins": "{name} vince",
-      "draw": "Pareggio"
+      "draw": "Pareggio",
+      "fell": "{k} cade!"
     },
     "you": "Tu",
     "challenger": "Sfidante",
@@ -946,8 +957,31 @@
       "veleno": "Veleno",
       "lacrima": "Lacrima",
       "noDefBoost": "DEF bloccata",
-      "noDraw": "Sacrificio",
-      "riflesso": "Riflesso"
+      "noDraw": "Niente pesca",
+      "riflesso": "Riflesso",
+      "tetano": "Tetano",
+      "tossina": "Tossina",
+      "balsamo": "Balsamo",
+      "terrore": "Terrore",
+      "polvere": "Polvere",
+      "cenere": "Cenere",
+      "noShield": "Niente scudi",
+      "avvinghia": "Avvinghiato",
+      "fumo": "Fumo",
+      "chiodi": "Chiodi",
+      "berserk": "Berserk",
+      "sete": "Sete",
+      "esecuzione": "Esecuzione",
+      "mietitura": "Mietitura",
+      "furia": "Furia ×2",
+      "saldo": "Saldo",
+      "assorbe": "Assorbe",
+      "smorza": "Smorza",
+      "spine": "Spine",
+      "scaglie": "Scaglie",
+      "fiala": "Nebbia",
+      "essenza": "Essenza",
+      "sottraiLock": "Niente attacco"
     },
     "logYou": {
       "coin": "Moneta: inizi tu",
@@ -957,6 +991,98 @@
       "attack": "Attacchi: {dmg} danni",
       "turn": "Tocca a te",
       "wins": "Hai vinto"
+    },
+    "coinEgg": {
+      "title": "Il tesoriere si è svegliato",
+      "body": "Cento tintinnii hanno svegliato il tesoriere del re. Ti lancia una moneta perché tu la smetta."
+    },
+    "hud": {
+      "turn": "Di turno",
+      "noKnight": "Nessun Cavaliere in campo"
+    },
+    "fx": {
+      "firstDef": "{k} entra con +{n} DEF",
+      "pact": "Patto: {k} paga 1 PA con {n} DEF",
+      "smoked": "Fumo Tossico: {k} rifornisce un solo slot",
+      "scourge": "Flagello: {k} perde {n} PA",
+      "bonebreak": "Spezzaossa: {k} non può usare Scudi nel prossimo turno",
+      "rage": "Furia: {k} sopravvive e guadagna +{n} ATK",
+      "drink": "Sete: {k} si cura di {n} DEF",
+      "mirror": "{card}: {k} subisce {n} danni di ritorno",
+      "prick": "Spine: {k} subisce {n} danni",
+      "harvest": "Mietitura: {k} ottiene +{n} PA",
+      "devastate": "Devastazione: {tc} va in pezzi",
+      "miss": "Mancato! Il colpo di {card} fende il vuoto",
+      "sink": "Sabbie Mobili: {k} perde {n} DEF",
+      "shadow": "Ombra: {k} si ricompone a 1 DEF",
+      "revive": "Essenza della Tomba: {k} si rialza con {n} DEF",
+      "legacy": "Eredità: il prossimo Cavaliere entrerà con +{n} DEF",
+      "martyr": "Martirio: {k} perde {n} DEF",
+      "end_terrore": "Il Terrore svanisce: {k} recupera {n} ATK",
+      "end_polvere": "La Polvere Oscura si dirada: {k} recupera {n} ATK",
+      "end_cenere": "La Cenere si posa: {k} recupera {n} ATK",
+      "end_berserk": "La furia del Veleno svanisce: {k} perde {n} ATK",
+      "tick_tetano": "Tetano: {k} perde {n} DEF ({turns} turni rimasti)",
+      "tick_tossina": "Tossina del Drago: {k} perde {n} DEF ({turns} turni rimasti)",
+      "tick_balsamo": "Balsamo Infernale: {k} recupera {n} DEF ({turns} turni rimasti)",
+      "plague": "Piaga: {k} perde {n} DEF",
+      "discipline": "Disciplina: {k} recupera {n} PA",
+      "bruma": "Bruma Guaritrice: {k} recupera {n} PA",
+      "avalanche": "{card}: {k} subisce {n} danni",
+      "spring": "{card}: {k} recupera {n} DEF",
+      "terror": "Terrore: {k} ha −{n} ATK per {turns} turni",
+      "ancient": "Sangue antico: +{n} ATK per i Cavalieri caduti",
+      "crown": "Corona: {k} guadagna +{n} ATK in più",
+      "briars": "Prigione di Spine: {k} perde {n} DEF",
+      "tetanus": "{card}: {k} perderà {n} DEF nei prossimi {turns} turni",
+      "spikes": "{card}: il prossimo Scudo di {k} darà {n} DEF in meno",
+      "execution": "{card}: +{n} danni contro un nemico con 4 DEF o meno",
+      "thirst": "{card}: il prossimo colpo a segno cura {n} DEF",
+      "weight": "{card}: {k} si piega e perde {n} DEF",
+      "bind": "{card}: {k} non potrà Rifornire nel prossimo turno",
+      "reap": "{card}: se {k} uccide in questo turno, +{n} PA",
+      "smash": "{card}: {k} perde {n} DEF data dagli Scudi",
+      "void": "{card}: il terreno {terrain} è annullato",
+      "stun": "{card}: {k} è stordito e perde {n} PA",
+      "purify": "{card}: {n} maledizioni bruciate",
+      "nailed": "Chiodi: lo Scudo di {k} dà {n} DEF in meno",
+      "trench": "{card}: +{n} DEF in trincea",
+      "steady": "{card}: il prossimo colpo a {k} sarà ridotto di {n}",
+      "scales": "{card}: le scaglie respingeranno il prossimo Oggetto nemico",
+      "dampen": "{card}: per {turns} turni nessun colpo toglie più di {n} DEF",
+      "thorns": "{card}: per {turns} turni chi attacca {k} subisce {n} danni",
+      "absorb": "{card}: il prossimo colpo a {k} sarà dimezzato",
+      "cursed": "{card}: {k} perde {n} ATK",
+      "heir": "{card}: se {k} cade, il prossimo entra con +{n} DEF",
+      "warded": "Scaglie: {card} è respinto",
+      "immune": "Silente: {k} ignora {card}",
+      "heal": "{card}: {k} recupera {n} DEF",
+      "pa": "{card}: {k} ottiene +{n} PA",
+      "blind": "{card}: {k} non potrà attaccare nel prossimo turno",
+      "disarm": "{card}: {k} perde {n} ATK delle Armi",
+      "berserk": "{card}: {k} +{n} ATK e −{m} DEF per {turns} turni",
+      "bleed": "{card}: {k} perde {n} DEF e non può curarsi per {turns} turni",
+      "draw": "{card}: peschi {n} carta",
+      "sacrifice": "{card}: {k} brucia di fuoco nero (15/15, PA 0)",
+      "wipe": "{card}: {n} carte nemiche spazzate via",
+      "mist": "{card}: il prossimo attacco contro {k} può mancare",
+      "weaken": "{card}: {k} ha −{n} ATK per {turns} turni",
+      "grave": "{card}: se {k} cade nel prossimo turno, torna con {n} DEF",
+      "balm": "{card}: {k} +{n} DEF e +1 DEF per {turns} turni",
+      "nectar": "{card}: {k} +{n} PA e +{m} DEF",
+      "ash": "{card}: {k} perde {n} ATK per {turns} turni",
+      "hook": "{card}: strappati {n} ATK a {k}",
+      "toxin": "{card}: {k} perderà {n} DEF per {turns} turni",
+      "swap": "{card}: {k} ora ha ATK {n} e DEF {m}",
+      "fury": "{card}: {k} può attaccare due volte",
+      "dice1": "Dado del Destino: {roll}! {k} perde {n} DEF",
+      "dice2": "Dado del Destino: {roll}! Peschi {n} carta",
+      "dice4": "Dado del Destino: {roll}! {k} +{n} ATK",
+      "dice6": "Dado del Destino: {roll}! {k} +{n} PA",
+      "rite": "{card}: {k} versa {m} DEF e ottiene +{n} PA",
+      "steal": "{card}: rubata {tc}",
+      "drain": "{card}: {k} perde {n} PA",
+      "smoke": "{card}: il prossimo Rifornimento di {k} riempirà 1 solo slot"
     }
   },
   "audio": {
@@ -973,7 +1099,8 @@
     },
     "musicOn": "Musica di sottofondo",
     "mute": "Silenzia tutto",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "fastFx": "Animazioni rapide"
   },
   "kingdom": {
     "title": "Mappa del regno",
@@ -1077,12 +1204,12 @@
       "none": "Nessuna regola speciale: si combatte come al solito.",
       "palude": {
         "name": "Palude",
-        "desc": "Nebbia dei Morti sempre attiva: ogni volta che scade torna. +2 DEF a ogni Cavaliere in campo, a ogni turno nemico.",
+        "desc": "Nebbia dei Morti sempre attiva: ogni volta che scade torna. Ogni attacco ha il 25% di probabilità di mancare.",
         "short": "Palude: Nebbia dei Morti sempre attiva"
       },
       "passo": {
         "name": "Passo",
-        "desc": "Frattura Tellurica dal primo turno: ATK e DEF dimezzati, colpi doppi, per 3 turni.",
+        "desc": "Frattura Tellurica dal primo turno: ogni attacco infligge +2 danni, per 3 turni.",
         "short": "Passo: Frattura Tellurica dal primo turno"
       },
       "fortezza": {
@@ -1351,11 +1478,22 @@
       "notEnough": "Ti mancano {n} Reliquie."
     },
     "tipsRule": {
-      "palude": "In palude la Nebbia cura tutti a ogni turno nemico: attacca quando il nemico è basso, non aspettare.",
-      "passo": "Nel passo, con la Frattura Tellurica i colpi valgono doppio: il primo che colpisce forte vince lo scontro.",
+      "palude": "In palude un colpo su quattro va a vuoto: porta Cavalieri con tanta DEF e carte che durano nel tempo (Tossina, Tetano, Piaga), che non mancano mai.",
+      "passo": "Nel passo ogni colpo fa +2 danni: gli scontri durano poco, conviene colpire per primi e tenere pronti Scudi e cure.",
       "fortezza": "Contro le mura servono armi forti: i Cavalieri nemici hanno +2 DEF. La Forgia aiuta a equipaggiarle prima.",
       "necropoli": "In necropoli il nemico gioca trappole: non accumulare potenziamenti che le Catene annullano, colpisci subito.",
       "cattedrale": "Il campione scende per primo: tieni scudi e cure per reggere i suoi colpi, poi gli altri Cavalieri sono normali."
     }
+  },
+  "cine": {
+    "tetanus": "Tetano",
+    "tetanusSub": "−1 DEF per 2 turni",
+    "toxin": "Tossina del Drago",
+    "toxinSub": "−2 DEF per 3 turni",
+    "terror": "Terrore",
+    "terrorSub": "−2 ATK per 2 turni",
+    "devastate": "Devastazione",
+    "legendary": "Leggendaria",
+    "skip": "Clic per saltare"
   }
 }

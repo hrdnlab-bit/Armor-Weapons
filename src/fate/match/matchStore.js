@@ -17,6 +17,7 @@ import { createPlayer, createAiOpponent, randomCatalogDeck, isValidDeck } from '
 import { pKey } from '../../engine';
 import { play, playDeal } from '../audio/fateAudio';
 import { MATCH_TIMING, PLAY_ANIM } from '../config';
+import { cineFor, cineDuration, CINE_FX } from '../scene/cine/timing';
 
 import { t } from '../../i18n';
 
@@ -36,8 +37,16 @@ export const reasonText = (r) => {
 };
 
 /* ═══════ Registro (eventi del motore → testo) ═══════ */
-function describe(events, names) {
+/**
+ * `battles`: stati della battaglia [dopo, prima] per dare il nome al Cavaliere bersaglio degli effetti
+ * (se il Cavaliere è appena caduto si usa quello di prima).
+ */
+function describe(events, names, battles = []) {
   const who = (n) => names[n] ?? `G${n}`;
+  const knightName = (n) => {
+    for (const b of battles) { const k = b?.[n === 1 ? 'p1' : 'p2']?.activeCard; if (k) return k.name; }
+    return who(n);
+  };
   const out = [];
   for (const ev of events) {
     switch (ev.type) {
@@ -47,7 +56,16 @@ function describe(events, names) {
       case 'discardWeapon': out.push(LA('discard', ev.playerNum, { name: who(ev.playerNum) })); break;
       case 'terrainActivated': out.push(L('terrain', { card: ev.card.name })); break;
       case 'terrainExpired': if (!ev.replaced) out.push(L('terrainGone')); break;
-      case 'attack': out.push(LA('attack', ev.playerNum, { name: who(ev.playerNum), dmg: ev.damage }) + (ev.knightDied ? L('felled') : '')); break;
+      case 'attack': if (!ev.missed) out.push(LA('attack', ev.playerNum, { name: who(ev.playerNum), dmg: ev.damage }) + (ev.knightDied ? L('felled') : '')); break;
+      case 'knightDeath':
+        if (!events.some((e) => e.type === 'attack' && e.knightDied && e.enemyNum === ev.playerNum)) out.push(L('fell', { k: ev.name ?? knightName(ev.playerNum) }));
+        break;
+      case 'fx': {
+        const vars = { card: ev.card ?? '', k: knightName(ev.target), n: ev.n ?? 0, m: ev.m ?? 0, turns: ev.turns ?? 0, roll: ev.roll ?? '', terrain: ev.terrain ?? '', tc: ev.target_card ?? '' };
+        const line = t(`game.fx.${ev.key}`, vars);
+        if (!line.startsWith('game.fx.')) out.push(line);
+        break;
+      }
       case 'endTurn': out.push(LA('turn', ev.to, { name: who(ev.to) })); break;
       case 'gameOver': out.push(ev.outcome === 'win' ? LA('wins', 1, { name: who(1) }) : ev.outcome === 'loss' ? L('wins', { name: who(2) }) : L('draw')); break;
       default: break;
@@ -60,20 +78,32 @@ const SOUND_FOR = { arma: 'weapon', scudo: 'shield', oggetto: 'item', terreno: '
 const sound = (name, opts) => { try { play(name, opts); } catch { /* audio non disponibile */ } };
 const handCount = (m, p) => (m?.battle?.[p === 1 ? 'p1' : 'p2']?.weaponSlots ?? []).filter(Boolean).length;
 
+/**
+ * Distribuzione: un suono per ogni carta, allo stesso ritmo dell'animazione della mano
+ * (MatchScene usa DEAL_GAP per far partire le carte una dopo l'altra). Prima le carte del
+ * giocatore, poi, dopo una piccola pausa, quelle dell'avversario.
+ */
+export const DEAL_GAP = 0.22;
+const DEAL_PAUSE = 0.25;
+function dealCards(mine, theirs, delay = 0) {
+  try {
+    if (mine > 0) playDeal(mine, DEAL_GAP, delay);
+    if (theirs > 0) playDeal(theirs, DEAL_GAP, delay + (mine > 0 ? mine * DEAL_GAP + DEAL_PAUSE : 0), 0.8);
+  } catch { /* audio non disponibile */ }
+  return (mine * DEAL_GAP) + (theirs > 0 ? DEAL_PAUSE + theirs * DEAL_GAP : 0);
+}
 /** Carte arrivate in mano dopo un comando (3 a inizio turno, +1/+2 dagli effetti) */
 function dealSounds(before, after) {
-  const mine = handCount(after, 1) - handCount(before, 1);
-  const theirs = handCount(after, 2) - handCount(before, 2);
-  try {
-    if (mine > 0) playDeal(mine);
-    if (theirs > 0) setTimeout(() => playDeal(theirs, 0.13), mine > 0 ? 350 : 0);
-  } catch { /* audio non disponibile */ }
+  dealCards(Math.max(0, handCount(after, 1) - handCount(before, 1)), Math.max(0, handCount(after, 2) - handCount(before, 2)));
 }
+/** Pausa tra il mescolare e la prima carta della distribuzione iniziale (secondi) */
+export const INTRO_DEAL_DELAY = 0.55;
 
 let token = 0;            // sessione della partita: invalida timer vecchi (nuova partita, uscita)
 let aiToken = 0;          // invalida i turni IA vecchi
 let showcaseTimer = null;  // sicurezza: se la scena non chiude l'animazione, la coda avanza da sola
 let showSeq = 0;
+let fxSeq = 0;
 let playQueue = [];         // carte da mostrare in sequenza: { id, card, by, effectType, dest: 'grave'|'terrain', from }
 let idleWaiters = [];
 const SHOW_TOTAL_MS = (PLAY_ANIM.in + PLAY_ANIM.hold + PLAY_ANIM.out) * 1000;
@@ -109,13 +139,28 @@ const useMatchStore = create((set, get) => {
       return;
     }
     set({ showcase: item, ...queueState() });
-    showcaseTimer = setTimeout(() => finishShow(item.id), SHOW_TOTAL_MS + 1500);
+    /* sicurezza: il doppio della durata prevista (il rallentatore allunga le sequenze) */
+    showcaseTimer = setTimeout(() => {
+      if (item.dest === 'entrance') set((st) => ({ entering: st.entering.filter((id) => id !== item.card.id) }));
+      finishShow(item.id);
+    }, showMs(item) * 2 + 1500);
   }
   function finishShow(id) {
     if (playQueue[0]?.id !== id) return;
     const done = playQueue.shift();
     if (done.dest === 'terrain') set({ landedTerrain: done.terrain });
     nextShow();
+  }
+  /** Durata prevista dell'animazione di una voce della coda (ms) */
+  function showMs(item) {
+    const cine = cineDuration(item.card?.catalogId) * 1000;
+    if (item.dest === 'entrance') return cine;
+    return SHOW_TOTAL_MS + Math.max(0, cine - PLAY_ANIM.hold * 1000);
+  }
+  /** Cavaliere con una sequenza d'ingresso: resta nascosto finché la sequenza non lo posa */
+  function entrance(card, p) {
+    set((st) => ({ entering: [...st.entering, card.id] }));
+    showcase(card, p, 'knight', 'entrance');
   }
   /** Mette in coda una carta da mostrare; parte subito se la coda era vuota */
   function showcase(card, by, effectType, dest = 'grave', extra = {}) {
@@ -141,6 +186,9 @@ const useMatchStore = create((set, get) => {
     apply(0, { type: 'resolveFall', target });
     set({ fallen: null });
     persist();
+    /* un'altra caduta in coda (Valanga su entrambi, Martirio, Spine…) */
+    const next = get().match && pendingFall(get().match);
+    if (next && get().match.status === 'playing') handleFall(next);
   }
 
   /** Applica un comando e aggiorna effetti, suoni, registro. Ritorna il risultato. */
@@ -148,8 +196,11 @@ const useMatchStore = create((set, get) => {
     const before = get().match;
     const res = dispatch(before, actor, cmd);
     if (!res.ok) return res;
-    const lines = describe(res.events, names());
+    const lines = describe(res.events, names(), [res.match.battle, before.battle]);
     const patch = { match: res.match, notice: null };
+    /* effetti con una piccola sequenza propria (tick dei veleni, Devastazione) */
+    const cfx = res.events.filter((e) => e.type === 'fx' && CINE_FX[e.key]);
+    if (cfx.length) patch.cineFx = { list: cfx, id: ++fxSeq };
     if (lines.length) patch.log = [...get().log, ...lines].slice(-LOG_MAX);
 
     if (cmd.type === 'play' && res.card) {
@@ -185,8 +236,14 @@ const useMatchStore = create((set, get) => {
     if (cmd.type === 'resolveFall' || cmd.type === 'drawKnight') sound('place', { volume: 0.8 });
     dealSounds(before, res.match);
     set(patch);
+    /* Cavalieri nuovi in campo con un ingresso cinematico */
+    for (const k of ['p1', 'p2']) {
+      const was = before.battle[k].activeCard;
+      const now = res.match.battle[k].activeCard;
+      if (now && now.id !== was?.id && cineFor(now.catalogId)?.kind === 'entrance') entrance(now, k === 'p1' ? 1 : 2);
+    }
     persist();
-    if (res.knightDied) handleFall(cmd.type === 'attack' ? (actor === 1 ? 2 : 1) : pendingFall(res.match));
+    if (res.knightDied && cmd.type !== 'resolveFall' && !get().fallen) handleFall(pendingFall(res.match));
     if (res.match.status === 'over' && before.status !== 'over') sound(res.match.outcome === 'win' ? 'coins' : 'defeat', { delay: 0.6 });
     return res;
   }
@@ -207,6 +264,14 @@ const useMatchStore = create((set, get) => {
     aiBusy: false,
     lastHit: null,
     showcase: null,             // carta in animazione adesso (testa della coda)
+    entering: [],               // Cavalieri (id) nascosti in attesa della loro sequenza d'ingresso
+    cineFx: null,               // ultimi effetti del motore con una sequenza: { list, id }
+
+    /** La sequenza d'ingresso del Cavaliere `cardId` è finita: compare e la coda avanza */
+    entranceDone: (id, cardId) => {
+      set((st) => ({ entering: st.entering.filter((x) => x !== cardId) }));
+      finishShow(id);
+    },
     inFlight: [],               // carte dirette agli scarti ma non ancora arrivate (gli scarti le nascondono)
     terrainPending: 0,          // terreni in volo verso lo slot
     landedTerrain: null,        // ultimo terreno arrivato nello slot (si vede finché il nuovo è in volo)
@@ -235,7 +300,7 @@ const useMatchStore = create((set, get) => {
       set({
         userId, match, graves: match ? data.graves ?? { 1: [], 2: [] } : { 1: [], 2: [] },
         log: match ? data.log ?? [] : [], fallen: null, aiBusy: false, lastHit: null,
-        showcase: null, inFlight: [], terrainPending: 0, landedTerrain: null, notice: null, preview: null, coin: null,
+        showcase: null, inFlight: [], terrainPending: 0, landedTerrain: null, notice: null, preview: null, coin: null, intro: null, entering: [], cineFx: null,
       });
       if (match && match.status === 'playing') {
         const f = pendingFall(match);
@@ -259,16 +324,45 @@ const useMatchStore = create((set, get) => {
       const p2 = opponent ?? createAiOpponent(Math.random, difficulty);
       const { match, events } = createMatch({ p1, p2, seed, mods, campaign });
       set({
-        match, graves: { 1: [], 2: [] }, log: describe(events, { 1: p1.name, 2: p2.name }), fallen: null,
+        match, graves: { 1: [], 2: [] }, log: describe(events, { 1: p1.name, 2: p2.name }, [match.battle]), fallen: null,
         aiBusy: false, lastHit: null, showcase: null, inFlight: [], terrainPending: 0, landedTerrain: null, notice: null, preview: null,
-        coin: { first: match.firstTurn, id: Date.now() }, deckName: deckName ?? null,
+        coin: null, deckName: deckName ?? null,
+        entering: ['p1', 'p2'].map((k) => match.battle[k].activeCard).filter((c) => c && cineFor(c.catalogId)?.kind === 'entrance').map((c) => c.id),
+        /* la distribuzione aspetta che il tavolo sia visibile (fine della schermata di caricamento): reveal() */
+        intro: { id: match.id, done: false },
       });
-      sound('shuffle');
-      sound('coins', { delay: 0.9, volume: 0.6 });
-      try { playDeal(handCount(match, 1), 0.11); } catch { /* audio non disponibile */ }
       persist();
-      setTimeout(() => set((s) => (s.coin?.first === match.firstTurn ? { coin: null } : {})), 2200);
-      if (controllerOf(match, match.battle.turn) === 'ai') setTimeout(kick, 1600);
+    },
+
+    /**
+     * Il tavolo è visibile (FatePage, fine del caricamento): mescola, distribuisce le carte
+     * (suoni e animazione insieme), poi la moneta del primo turno e, se tocca a lei, l'IA.
+     */
+    reveal: (matchId) => {
+      const { intro, match } = get();
+      if (!intro || intro.done || !match || intro.id !== matchId) return;
+      const my = token;
+      set({ intro: { ...intro, done: true, at: performance.now() } });
+      sound('shuffle');
+      const dealt = dealCards(handCount(match, 1), handCount(match, 2), INTRO_DEAL_DELAY);
+      const coinAt = (INTRO_DEAL_DELAY + dealt + 0.3) * 1000;
+      setTimeout(async () => {
+        if (my !== token) return;
+        /* ingressi cinematici dei primi Cavalieri, poi la moneta. Chi colpisce l'altro entrando
+           (Ragnar: Terrore) va per ultimo, così il bersaglio è già sul tavolo */
+        const waiting = get().entering;
+        const order = ['p1', 'p2'].sort((a, b) => (get().match?.battle[a].activeCard?.catalogId === 'K010') - (get().match?.battle[b].activeCard?.catalogId === 'K010'));
+        for (const k of order) {
+          const c = get().match?.battle[k].activeCard;
+          if (c && waiting.includes(c.id)) showcase(c, k === 'p1' ? 1 : 2, 'knight', 'entrance');
+        }
+        if (waiting.length) { await showsIdle(); await wait(250); }
+        if (my !== token) return;
+        set({ coin: { first: match.firstTurn, id: Date.now() } });
+        sound('coins', { volume: 0.6 });
+        setTimeout(() => set((s) => (s.coin?.first === match.firstTurn ? { coin: null } : {})), 2200);
+        if (controllerOf(match, match.battle.turn) === 'ai') setTimeout(() => { if (my === token) kick(); }, 1600);
+      }, coinAt);
     },
 
     /** Rivincita con un nuovo avversario e lo stesso mazzo */
@@ -280,7 +374,7 @@ const useMatchStore = create((set, get) => {
     leave: () => {
       token++;
       clearShows();
-      set({ inFlight: [], terrainPending: 0, landedTerrain: null, match: null, graves: { 1: [], 2: [] }, log: [], fallen: null, aiBusy: false, showcase: null, preview: null });
+      set({ inFlight: [], terrainPending: 0, landedTerrain: null, match: null, graves: { 1: [], 2: [] }, log: [], fallen: null, aiBusy: false, showcase: null, preview: null, entering: [], cineFx: null });
       persist();
     },
 
@@ -340,6 +434,9 @@ const useMatchStore = create((set, get) => {
     },
   };
 });
+
+/* solo in sviluppo: il browser di prova pilota la partita da qui (stesso modulo dell'app, anche dopo un HMR) */
+if (import.meta.env.DEV && typeof window !== 'undefined') window.__matchStore = useMatchStore;
 
 export { pKey };
 export default useMatchStore;

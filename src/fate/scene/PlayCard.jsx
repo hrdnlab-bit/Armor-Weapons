@@ -105,11 +105,13 @@ export default function PlayCard({
   front, position, tilt = 0, yaw = 0, faceUp = true, scale = 1, highlight = false, dim = false,
   from, onClick, onContextMenu, onHover, onDragPlay, hoverLift = 0, hoverScale = 1.06, speed = 8,
   castShadow = true, flashId = null, fade = false, renderOrder = 0, cursor = 'hand',
+  delay = 0,          // secondi prima di partire da `from` (distribuzione: una carta dopo l'altra)
 }) {
   const group = useRef();
   const [hover, setHover] = useState(false);
   const flip = useRef(faceUp ? 0 : Math.PI);
   const started = useRef(false);
+  const wait = useRef(delay);
   const flash = useRef(0);
   const drag = useRef(null);          // { x0, y0, dx, dy, active }
   const opacity = useRef(1);
@@ -143,6 +145,12 @@ export default function PlayCard({
       const p = from ?? position;
       g.position.set(p[0], p[1], p[2]);
       g.scale.setScalar(from ? scale * 0.8 : scale);
+      if (from && wait.current > 0) g.visible = false;
+    }
+    if (wait.current > 0) {
+      wait.current -= dt;
+      if (wait.current > 0) return;
+      g.visible = true;
     }
     const d = Math.min(dt, 0.05);
     const lifting = hover && hoverLift && !anyDragging;

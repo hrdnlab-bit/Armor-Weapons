@@ -131,7 +131,10 @@ function MatchMode() {
     navigate(location.pathname, { replace: true, state: null });
   }, [ready, campaignReq, user?.id, navigate, location.pathname]);
 
-  const onWarmReady = useCallback(() => { setWarmed(warmKey); setRevealed(true); markReveal(); }, [warmKey]);
+  const onWarmReady = useCallback(() => {
+    setWarmed(warmKey); setRevealed(true); markReveal();
+    useMatchStore.getState().reveal(warmKey);     // ora si vede il tavolo: parte la distribuzione
+  }, [warmKey]);
   const first = !revealed;
   const warming = ready && warmed !== warmKey && (first || warmKey !== 'idle');
   /* nuova partita: velo breve mentre si compilano carte e cavalieri (non quando si torna al menu) */

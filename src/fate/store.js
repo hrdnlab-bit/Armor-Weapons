@@ -102,6 +102,15 @@ const useFateStore = create((set, get) => {
     await wait(FALL_MS);
     if (token !== aiToken || get().fallen !== target || !get().battle) return;
     applyBattle(flow.replaceFallen(get().battle, target), { fallen: null });
+    checkFalls();
+  }
+
+  /** Cadute fuori dagli attacchi (veleni, terreni, spine): una alla volta */
+  function checkFalls() {
+    const b = get().battle;
+    if (!b || b.gameOver || get().fallen) return;
+    const f = flow.fallenKnights(b)[0];
+    if (f) handleFall(f);
   }
 
   return {
@@ -198,12 +207,14 @@ const useFateStore = create((set, get) => {
         set({ lastHit: { target: 2, damage: res.damage, id: Date.now() } });
         if (res.knightDied) handleFall(2);
       }
+      checkFalls();
       return res;
     },
 
     endTurn: () => {
       if (!get().canAct()) return null;
       const res = applyBattle(flow.passTurn(get().battle, 1));
+      checkFalls();
       if (res?.ok) get().runAI();
       return res;
     },
@@ -228,6 +239,7 @@ const useFateStore = create((set, get) => {
             set({ lastHit: { target: 1, damage: res.damage, id: Date.now() } });
             if (res.knightDied) handleFall(1);
           }
+          checkFalls();
           if (res.done) break;
         }
       } finally {

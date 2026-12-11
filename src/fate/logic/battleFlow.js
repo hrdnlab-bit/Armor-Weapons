@@ -11,6 +11,14 @@ import {
 
 const ok = (state, events = [], extra = {}) => ({ state, events, ok: true, ...extra });
 
+/** DEF in più al primo Cavaliere di chi inizia la partita */
+export const STARTER_DEF = 2;
+
+/** Giocatori con il Cavaliere in campo a 0 DEF (caduto per un attacco, un veleno, un terreno…) */
+export function fallenKnights(state) {
+  return [1, 2].filter((p) => state[pKey(p)].activeCard && state[pKey(p)].activeCard.def <= 0);
+}
+
 /** Applica un'azione del motore solo se riesce, accumulando gli eventi */
 function chain(acc, res) {
   if (!res.ok) return acc;
@@ -30,6 +38,9 @@ export function beginTurn(state, p) {
 export function startBattle(sides, { rng = Math.random, mods = null } = {}) {
   const firstTurn = rng() < 0.5 ? 1 : 2;
   const state = createBattle({ p1: sides.p1, p2: sides.p2 }, { rng, firstTurn, mods });
+  /* chi inizia schiera il primo Cavaliere con +2 DEF (compenso: chi gioca per secondo colpisce per primo) */
+  const starter = state[pKey(firstTurn)];
+  starter.firstKnightDef = (starter.firstKnightDef ?? 0) + STARTER_DEF;
   let acc = ok(state, [{ type: 'coin', firstTurn }]);
   acc = chain(acc, drawKnight(acc.state, 1));
   acc = chain(acc, drawKnight(acc.state, 2));
@@ -41,6 +52,7 @@ export function startBattle(sides, { rng = Math.random, mods = null } = {}) {
 export function playCard(state, p, slotIdx, opts) {
   const res = equip(state, p, slotIdx, opts);
   if (!res.ok) return res;
+  if (res.state.gameOver) return res;
   let acc = ok(res.state, res.events, { card: res.card, effectType: res.effectType });
   if (res.extraDraw) acc = chain(acc, drawSingle(acc.state, p, slotIdx));
   return acc;
@@ -57,10 +69,10 @@ export function discardCard(state, p, slotIdx) {
 
 /** Attacco (non chiude il turno). Se il Cavaliere nemico cade, `knightDied` è true:
  *  chi chiama mostra la caduta e poi usa `replaceFallen`. */
-export function strike(state, p) {
-  const res = attack(state, p);
+export function strike(state, p, opts) {
+  const res = attack(state, p, opts);
   if (!res.ok) return res;
-  return ok(res.state, res.events, { damage: res.damage, knightDied: res.knightDied });
+  return ok(res.state, res.events, { damage: res.damage, knightDied: res.knightDied, missed: res.missed, attackerDied: res.attackerDied });
 }
 
 /** Rimuove il Cavaliere caduto di `p`, verifica la vittoria e, se ne restano, ne schiera un altro */
@@ -90,7 +102,7 @@ export function aiStep(state, p, opts) {
     case 'drawWeapons': res = drawWeapons(state, p); break;
     case 'discard': res = discardCard(state, p, action.slotIdx); break;
     case 'equip': res = playCard(state, p, action.slotIdx, opts); break;
-    case 'attack': res = strike(state, p); break;
+    case 'attack': res = strike(state, p, opts); break;
     default: res = null;
   }
   if (!res || !res.ok) {

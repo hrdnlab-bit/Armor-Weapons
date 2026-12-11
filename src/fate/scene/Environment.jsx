@@ -16,6 +16,7 @@ import { cosmetic } from '../logic/players';
 import { WORLD_SCALE } from './OpponentModel';
 import RealFlame from './Flame';
 import WindowLight from './WindowLight';
+import CoinPile from './CoinPile';
 
 const damp = THREE.MathUtils.damp;
 /* proporzioni vicine al panno ricamato (16:9, deformazione < 5%) */
@@ -241,7 +242,7 @@ export function Props() {
       <Suspense fallback={null}>
         {/* calice dell'avversario, la posta in monete, libri e pergamena, borsa */}
         <Model name="kit/Chalice" position={[3.0, 0, -2.6]} rotation={[0, 0.4, 0]} scale={S * 1.8} />
-        <Model name="kit/Coin_Pile_2" position={[3.95, 0, 0.55]} rotation={[0, 1.2, 0]} />
+        <CoinPile position={[3.95, 0, 0.55]} rotation={[0, 1.2, 0]} scale={S} />
         <Model name="kit/Book_Stack_1" position={[-4.1, 0, 2.05]} rotation={[0, -0.35, 0]} />
         <Model name="kit/Scroll_1" position={[-4.15, 0, 0.35]} rotation={[0, 1.4, 0]} />
         <Model name="kit/Pouch_Large" position={[-3.0, 0, -2.4]} rotation={[0, -0.5, 0]} />
