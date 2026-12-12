@@ -17,6 +17,7 @@ import { Suspense, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import ChestRig from '../chest/ChestRig';
 
 const MODEL = '/fate/models/treasure_chest/treasure_chest.gltf';
 const LID_OPEN = -1.95;
@@ -404,9 +405,9 @@ function ChestModel({ phase, phaseStart, openStart, fx }) {
   );
 }
 
-function Fx({ fx }) {
+function Fx({ fx, rig }) {
   useFrame((state, dt) => {
-    const h = state.size.height;
+    const h = rig.current.h ?? state.size.height;     // altezza del riquadro, non della tela (ChestRig)
     const d = Math.min(dt, 0.05);
     fx.smoke.update(d, h);
     fx.chips.update(d, h);
@@ -421,7 +422,8 @@ function Fx({ fx }) {
   );
 }
 
-function Scene({ phase }) {
+function Scene({ phase, frame }) {
+  const rig = useRef({});
   const phaseStart = useRef(now());
   const openStart = useRef(null);
   const last = useRef(phase);
@@ -449,22 +451,23 @@ function Scene({ phase }) {
       <Suspense fallback={null}>
         <ChestModel phase={phase} phaseStart={phaseStart} openStart={openStart} fx={fx} />
       </Suspense>
-      <Fx fx={fx} />
+      <Fx fx={fx} rig={rig} />
+      <ChestRig frame={frame} look={[0, 0.42, 0]} out={rig} />
     </>
   );
 }
 
-export default function PackChest3D({ phase, style, onClick }) {
+/** La tela copre tutto lo schermo; `frame` dice dove sta il forziere (chest/ChestRig.jsx) */
+export default function PackChest3D({ phase, style, onClick, frame }) {
   return (
     <Canvas
       shadows="percentage" dpr={[1, 2]}
       camera={{ position: [0, 1.15, 3.05], fov: 34, near: 0.05, far: 30 }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.42, 0)}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
       style={{ position: 'absolute', inset: 0, ...style }}
       onClick={onClick}
     >
-      <Scene phase={phase} />
+      <Scene phase={phase} frame={frame} />
     </Canvas>
   );
 }

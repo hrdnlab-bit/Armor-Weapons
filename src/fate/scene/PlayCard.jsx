@@ -93,6 +93,36 @@ const outlineGeo = (() => {
   g.rotateX(-Math.PI / 2);
   return g;
 })();
+/* ═══════ Ombra di contatto ═══════
+   Piccola e sfumata, spostata dalla parte opposta alla lampada: dà il peso della carta vera
+   (l'ombra della luce principale da sola, per una carta spessa un millimetro, non si vede). */
+const SHADE_PAD = 0.07;
+const SHADE_DX = 0.008;
+const SHADE_DZ = 0.014;
+const SHADE_ALPHA = 0.62;
+let shadeTex = null;
+export function shadeTexture() {
+  if (shadeTex) return shadeTex;
+  const W = 160; const H = Math.round(W * (PC_H + SHADE_PAD * 2) / (PC_W + SHADE_PAD * 2));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const px = W / (PC_W + SHADE_PAD * 2);
+  const pad = SHADE_PAD * px;
+  /* la sagoma si disegna fuori campo: nel riquadro cade solo la sua ombra sfumata */
+  x.shadowColor = '#fff'; x.shadowOffsetX = W * 2;
+  for (const [blur, a] of [[pad * 0.95, 0.75], [pad * 0.35, 0.6]]) {
+    x.globalAlpha = a; x.shadowBlur = blur; x.fillStyle = '#fff';
+    x.beginPath(); x.roundRect(pad - W * 2, pad, W - pad * 2, H - pad * 2, CORNER * px); x.fill();
+  }
+  shadeTex = new THREE.CanvasTexture(c);
+  return shadeTex;
+}
+let shadeG = null;
+export function shadeGeo() {
+  if (!shadeG) { shadeG = new THREE.PlaneGeometry(PC_W + SHADE_PAD * 2, PC_H + SHADE_PAD * 2); shadeG.rotateX(-Math.PI / 2); }
+  return shadeG;
+}
+
 const damp = THREE.MathUtils.damp;
 const DRAG_PLAY_PX = 90;     // trascinamento verso l'alto oltre questa soglia = gioca la carta
 
@@ -105,9 +135,13 @@ export default function PlayCard({
   front, position, tilt = 0, yaw = 0, faceUp = true, scale = 1, highlight = false, dim = false,
   from, onClick, onContextMenu, onHover, onDragPlay, hoverLift = 0, hoverScale = 1.06, speed = 8,
   castShadow = true, flashId = null, fade = false, renderOrder = 0, cursor = 'hand',
+  motion = null,      // spostamento deciso dalla regia (cine/motion.js), sommato alla posa
+  grounded = tilt === 0 && faceUp,   // carta appoggiata: piccola ombra di contatto sul piano
   delay = 0,          // secondi prima di partire da `from` (distribuzione: una carta dopo l'altra)
 }) {
   const group = useRef();
+  const inner = useRef();
+  const shade = useRef();
   const [hover, setHover] = useState(false);
   const flip = useRef(faceUp ? 0 : Math.PI);
   const started = useRef(false);
@@ -170,6 +204,24 @@ export default function PlayCard({
     g.rotation.x = damp(g.rotation.x, t, speed, d);
     g.rotation.y = damp(g.rotation.y, dr ? 0 : yaw, speed, d);
     g.rotation.z = flip.current;
+    if (motion && inner.current) {
+      /* la regia muove la carta vera in coordinate del tavolo (il gruppo è solo scalato e girato) */
+      const i = inner.current;
+      i.position.set(motion.x / sc, motion.y / sc, motion.z / sc);
+      i.rotation.set(motion.rx, motion.ry, motion.rz);
+    }
+    if (shade.current) {
+      /* ombra di contatto: stretta e scura a carta posata, larga e chiara se si alza */
+      const lift2 = Math.max(0, g.position.y - Math.max(position[1], minY)) + (motion?.y ?? 0);
+      const near = Math.exp(-lift2 * 4.5);
+      const sh = shade.current;
+      const m = sh.material;
+      sh.position.set(g.position.x + (motion?.x ?? 0) + SHADE_DX * sc + lift2 * 0.12, Math.max(0.0022, position[1] - THICK * 0.5 * sc - 0.0012), g.position.z + (motion?.z ?? 0) + SHADE_DZ * sc + lift2 * 0.1);
+      sh.rotation.y = g.rotation.y;
+      sh.scale.setScalar(sc * (1 + lift2 * 0.28));
+      m.opacity = damp(m.opacity, SHADE_ALPHA * near * (fade ? 0.2 : 1), 10, d);
+      sh.visible = m.opacity > 0.01;
+    }
     /* area sensibile ferma nella posa di riposo: sollevandosi al passaggio del mouse la carta
        non scappa più da sotto il cursore (prima uscita/entrata si alternavano e l'anteprima
        lampeggiava o spariva) */
@@ -234,7 +286,11 @@ export default function PlayCard({
   const interactive = !!onClick || !!onContextMenu || !!onHover || !!onDragPlay;
   return (
     <>
+    {grounded && <mesh ref={shade} geometry={shadeGeo()} renderOrder={0} visible={false} raycast={() => null}>
+      <meshBasicMaterial map={shadeTexture()} color="#000000" transparent opacity={0} depthWrite={false} toneMapped={false} />
+    </mesh>}
     <group ref={group} renderOrder={renderOrder}>
+      <group ref={inner}>
       <mesh
         geometry={geometry}
         material={materials}
@@ -246,6 +302,7 @@ export default function PlayCard({
       <mesh ref={glow} geometry={outlineGeo} position={[0, THICK / 2, 0]} visible={false} renderOrder={renderOrder + 1}>
         <meshBasicMaterial color="#e8c068" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
+      </group>
     </group>
     {interactive && (
       <mesh

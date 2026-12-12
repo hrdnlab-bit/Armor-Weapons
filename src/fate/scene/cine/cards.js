@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { heal, energy, hex, rage, steal, weapon, shield, terrain, entrance, burst, riseAround, sigilDive, orbitIn, orbitOut, bolt, tag, punch, V, seg, clamp01, lerp, say } from './families';
 import { ease, groundCracks, shards } from './fxMeshes';
-import { pillar, dome, runeCircle, orb, chainLoop, die3d, lightning, mirrorPane, spectralWeapon } from './kitMeshes';
+import { pillar, dome, runeCircle, orb, chainLoop, die3d, lightning, mirrorSkin, spectralWeapon } from './kitMeshes';
 import { cardText } from '../../../i18n';
 import { cardBack } from '../cardFaces';
 import { CARD_EFFECTS } from '../../../game/data/cardEffects';
@@ -527,10 +527,10 @@ const T054 = T({
     const E = api.knight(api.args.by === 1 ? 2 : 1);
     const M = api.knight(api.args.by);
     api.at(0.4, () => {
-      const m = api.add(mirrorPane({ color: '#b07cff', w: 1.0, h: 1.4 }));
-      m.obj.position.copy(E).add(V(0, 0.8, 0.35));
+      const m = api.add(mirrorSkin({ color: '#b07cff', scale: api.knightScale }));
+      m.obj.position.copy(E).setY(0.034);
       api.sound('glass', { volume: 0.4 });
-      api.anim((t) => { m.obj.lookAt(api.cameraPos()); m.u.uA.value = ease.out(clamp01(t / 0.4)) * (1 - seg(t, 1.8, 2.3)); m.u.uCrack.value = seg(t, 1.6, 1.9); return t < 2.3; });
+      api.anim((t) => { m.u.uReveal.value = ease.inOut(clamp01(t / 0.7)); m.u.uA.value = 1 - seg(t, 1.9, 2.3); m.u.uCrack.value = seg(t, 1.6, 1.9); return t < 2.3; });
     });
     bolt(api, { from: M.clone().setY(0.4), to: E.clone().setY(0.8), at: 0.9, dur: 0.5, color: '#b07cff', core: '#ffffff', size: 0.07, trail: 'k:twirl_02', onHit: (pt) => burst(api, pt, { color: '#c08aff', n: 50, ring: false }) });
     api.at(2.0, () => { api.sound('glass', { volume: 0.5 }); punch(api, { shake: 0.3, aberr: 0.6, bloom: 0.35 }); });
@@ -576,10 +576,13 @@ const T059 = T({
   color: '#d08aff', icon: 'mirror', legendary: true, drone: 44,
   weather: (api) => {
     [1, 2].forEach((p, i) => api.at(0.4 + i * 0.15, () => {
-      const m = api.add(mirrorPane({ color: '#d08aff', w: 0.9, h: 1.25 }));
-      m.obj.position.copy(api.knight(p)).add(V(0, 0.8, 0.35));
+      /* lo specchio si stende SULLA carta: stessa sagoma, stesso posto */
+      const K = api.knight(p);
+      const m = api.add(mirrorSkin({ color: '#d08aff', scale: api.knightScale }));
+      m.obj.position.copy(K).setY(0.034);
       api.sound('glassLight', { volume: 0.45 });
-      api.anim((t) => { m.obj.lookAt(api.cameraPos()); m.u.uA.value = ease.out(clamp01(t / 0.4)) * (1 - seg(t, 1.9, 2.3)); return t < 2.3; });
+      api.anim((t) => { m.u.uReveal.value = ease.inOut(clamp01(t / 0.8)); m.u.uA.value = 1 - seg(t, 1.9, 2.3); return t < 2.3; });
+      api.at(1.3 + i * 0.12, () => api.emit({ n: 26, at: K.clone().setY(0.06), spawn: 'disc', radius: 0.45, squash: 1.4, shape: 'k:star_04', color: ['#ffffff', '#d8b8ff'], alpha: 0.9, dir: V(0, 1, 0), spread: 0.25, speed: [0.2, 0.7], life: [0.6, 1.1], size: [0.05, 0.1], sizeEnd: 0.3 }));
     }));
     api.at(1.3, () => { punch(api, { shake: 0.25, aberr: 0.5, bloom: 0.3 }); api.synth('ring', { f: 587, vol: 0.04, dur: 1.4 }); });
   },

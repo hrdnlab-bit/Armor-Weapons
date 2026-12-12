@@ -19,6 +19,7 @@ import { cardFace, cardBack } from '../cardFaces';
 import { CINE } from './runtime';
 import { t as tr } from '../../../i18n';
 import { CARD_SEQUENCES } from './cards';
+import { attack } from './attack';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lerp = THREE.MathUtils.lerp;
@@ -94,7 +95,7 @@ function W015(api) {
     api.emit({ n: 48, at: top.clone().setY(0.1), shape: 'spark', color: ['#fff0c0', '#ff9a3a'], colorEnd: '#ff4a0a', dir: V(0, 1, 0), spread: 0.85, speed: [1.5, 3.4], gravity: 6, drag: 1.5, life: [0.3, 0.6], size: [0.03, 0.055] });
     api.emit({ n: 80, at: top, spawn: 'disc', radius: 0.12, layer: 'norm', shape: 'flake', color: ['#6a2e0e', '#3a1a08'], radialSpeed: [0.4, 1.2], dir: V(0, 1, 0), spread: 0.5, speed: [0.6, 1.4], gravity: 3, drag: 0.6, turb: 0.08, life: [0.9, 1.6], size: [0.025, 0.06] });
     api.emit({ n: 22, at: top, spawn: 'disc', radius: 0.15, layer: 'norm', shape: 'smoke', color: ['#5a2a10', '#3a1c0a'], alpha: 0.5, dir: V(0, 1, 0), spread: 0.8, speed: [0.2, 0.5], drag: 1.2, turb: 0.15, life: [1.0, 1.6], size: [0.18, 0.4], sizeEnd: 2.2 });
-    const stain = api.add(cardStain({ mode: 'rust', origin: [0.5, 0.5] }), { persistFade: 0.4 });
+    const stain = api.add(cardStain({ mode: 'rust', origin: [0.5, 0.5], scale: api.knightScale }), { persistFade: 0.4 });
     stain.obj.position.copy(top);
     api.anim((t) => { stain.u.uGrow.value = ease.out(clamp01(t / 0.9)); return true; });
   });
@@ -213,7 +214,7 @@ function I064(api) {
     api.emit({ n: 60, at: top, spawn: 'disc', radius: 0.42, squash: 1.4, shape: 'bubble', color: ['#c6ff7a', '#8aff3a'], alpha: 0.9, dir: V(0, 1, 0), spread: 0.15, speed: [0.12, 0.42], turb: 0.05, life: [0.7, 1.4], size: [0.05, 0.12], sizeEnd: 1.45, delay: [0, 0.6] });
     api.emit({ n: 40, at: top, spawn: 'disc', radius: 0.35, layer: 'norm', shape: 'smoke', color: ['#234d12', '#1a3a0c'], colorEnd: '#0e1a08', alpha: 0.62, radialSpeed: [0.3, 0.7], dir: V(0, 1, 0), spread: 0.4, speed: [0.05, 0.2], drag: 0.8, turb: 0.2, life: [1.4, 2.1], size: [0.3, 0.6], sizeEnd: 2.6 });
     api.emit({ n: 12, at: top.clone().setY(0.15), spawn: 'disc', radius: 0.3, color: ['#5aff2a', '#3ac81a'], alpha: 0.18, speed: [0.05, 0.2], life: [0.8, 1.2], size: [0.4, 0.7] });
-    const stain = api.add(cardStain({ mode: 'toxic', origin: [0.5, 0.5] }), { persistFade: 0.4 });
+    const stain = api.add(cardStain({ mode: 'toxic', origin: [0.5, 0.5], scale: api.knightScale }), { persistFade: 0.4 });
     stain.obj.position.copy(top);
     let pulse = 0;
     api.anim((t, dt) => {
@@ -467,4 +468,4 @@ function devastate(api) {
   });
 }
 
-export const SEQUENCES = { ...CARD_SEQUENCES, W015, I064, K010, K013, tick_tetano, tick_tossina, devastate };
+export const SEQUENCES = { ...CARD_SEQUENCES, W015, I064, K010, K013, tick_tetano, tick_tossina, devastate, attack };

@@ -76,7 +76,7 @@ const frag = /* glsl */`
       vec2 uv = (vec2(mod(cell, 8.0), floor(cell / 8.0)) + vec2(w.x, w.y)) / 8.0;
       a = min(1.0, texture2D(uAtlas, vec2(uv.x, 1.0 - uv.y)).r * 2.2);
     }
-    else if (vShape < 0.5) a = pow(1.0 - smoothstep(0.0, 1.0, r), 1.6);
+    else if (vShape < 0.5) a = pow(max(0.0, 1.0 - smoothstep(0.0, 1.0, r)), 1.6);
     else if (vShape < 1.5) {
       /* bolla: bordo lucido, interno quasi trasparente, riflesso in alto a sinistra */
       float rim = smoothstep(0.62, 0.86, r) * (1.0 - smoothstep(0.86, 1.0, r));

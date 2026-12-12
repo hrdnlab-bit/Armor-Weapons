@@ -43,6 +43,7 @@ export function ctx(api) {
     name: card ? cardText(card.catalogId, 'name', card.name) : '',
     fx: api.args.fx ?? [],
     dur: CINE_CARDS[card?.catalogId]?.dur ?? 2,
+    blocked: (api.args.fx ?? []).find((e) => e.key === 'warded' || e.key === 'immune')?.key ?? null,
   };
 }
 
@@ -94,6 +95,19 @@ export function burst(api, pos, { color = '#ffd27a', color2, n = 60, power = 1, 
 /** Scintille che salgono attorno a un Cavaliere (benedizione, guarigione) */
 export function riseAround(api, pos, { color = '#ffe08a', color2, n = 50, radius = 0.6, shape = 'k:star_04', size = [0.05, 0.11], life = [0.9, 1.5], delay = [0, 0.5], speed = [0.35, 0.8], layer = 'add' } = {}) {
   api.emit({ n, at: pos.clone().setY(0.05), spawn: 'disc', radius, squash: 1.35, layer, shape, color: [color, color2 ?? color], dir: V(0, 1, 0), spread: 0.12, speed, drag: 0.3, turb: 0.05, life, size, sizeEnd: 0.4, delay });
+}
+
+/** L'Oggetto nemico non ha effetto: cupola che lo respinge e scritta che spiega perché */
+function repelled(api, c, at, pos) {
+  api.at(at, () => {
+    const d = api.add(dome({ color: '#e8d8a0', radius: 0.95 }));
+    d.obj.position.copy(pos).setY(0.01);
+    api.sound('metalMid', { volume: 0.5 });
+    api.synth('ring', { f: 1480, vol: 0.04, dur: 0.9 });
+    burst(api, pos.clone().setY(0.35), { color: '#ffe8a8', n: 40, ring: true, light: 5 });
+    api.anim((t) => { d.u.uReveal.value = 1.05; d.u.uHit.value = 0; d.u.uA.value = 0.9 * (1 - clamp01(t / 0.6)); return t < 0.6; });
+    api.label({ pos, title: say(c.blocked === 'warded' ? ['Respinto!', 'Repelled!'] : ['Immune!', 'Immune!']), sub: say(c.blocked === 'warded' ? ['Le Scaglie annullano la carta', 'The Scales cancel the card'] : ['Azrael ignora questa carta', 'Azrael ignores this card']), color: '#ffe8a8', icon: 'shield' });
+  });
 }
 
 /** Scritta sopra il Cavaliere */
@@ -338,6 +352,7 @@ export function hex(api, P) {
     api.emit({ n: 35, at: T.clone().setY(0.2), spawn: 'disc', radius: 0.5, squash: 1.3, layer: st.layer, shape: st.shape, color: [color2, color], alpha: 0.8, dir: V(0, 1, 0), spread: 0.4, speed: [0.1, 0.4], turb: 0.12, life: [0.8, 1.3], size: [0.12, 0.24], sizeEnd: 1.5 });
     api.light({ pos: T.clone().setY(0.6), color: color2, peak: 3.5, attack: 0.1, hold: 0.4, release: 0.5 });
   });
+  if (c.blocked && T === c.en) { repelled(api, c, 0.72, T); return; }
   sigilDive(api, { at: 0.72, pos: T, icon: P.icon ?? 'skull', tone: P.sigilTone ?? color2, glow: P.sigilGlow ?? color, size: 0.7, hold: 0.42, dive: 0.24 });
   if (P.extra) P.extra(api, c, T);
   tag(api, 1.4, T, P.title, P.sub ?? c.name, P.labelColor ?? color2, P.icon ?? 'skull');
@@ -395,6 +410,7 @@ export function steal(api, P) {
   api.focus(c.en.clone().lerp(c.me, 0.35).setY(0.25));
   mood(api, { dim: 0.35, vig: 0.4, push: 0.1, hold: 1.3 });
   api.sound('item', { volume: 0.55 });
+  if (c.blocked) { repelled(api, c, 0.5, c.en); return; }
   if (mode === 'hook') {
     /* catena tesa dal mio Cavaliere al nemico: l'uncino si pianta e tira indietro l'ATK */
     const tether = api.add(lightning({ color: '#d0c0b0', width: 0.04, segs: 18 }));
@@ -651,7 +667,7 @@ export function terrain(api, P) {
   });
   if (P.weather) P.weather(api, c, C);
   if (P.legendary) api.at(0.9, () => api.banner({ title: c.name, sub: say(['Leggendaria', 'Legendary']), color }));
-  tag(api, P.legendary ? 1.6 : 0.95, C.clone().setY(0.1), P.title, P.legendary ? '' : P.sub ?? c.name, P.labelColor ?? color, P.icon ?? 'mountain');
+  tag(api, P.legendary ? 1.6 : 0.95, C.clone().setY(0.1), P.title, P.sub ?? c.name, P.labelColor ?? color, P.icon ?? 'mountain');
 }
 
 /* ═══════════════════════ ENTRANCE (Cavalieri) ═══════════════════════ */

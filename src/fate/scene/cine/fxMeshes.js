@@ -20,6 +20,7 @@ import { cardGeometry, PC_W, PC_H } from '../PlayCard';
 
 /* ═══════ GLSL comune: rumore di valore e fbm ═══════ */
 const NOISE = /* glsl */`
+  float sq(float x) { return x * x; }   /* pow() di un numero negativo dà pixel non validi */
   float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float vnoise(vec2 p) {
     vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -220,11 +221,11 @@ export function dragonEye() {
         vec2 c = uLook * vec2(0.16, 0.06);
         vec2 q = p - c;
         float r = length(q * vec2(1.0, 1.05));
-        float ang = atan(q.y, q.x);
+        vec2 rd = q / max(length(q), 1e-4);          // direzione: senza il salto di atan() a 180°
         float R = 0.4;
         float fl = uTime * 0.35;
-        float fib = vnoise(vec2(ang * 22.0, r * 3.0 - fl)) * 0.55 + vnoise(vec2(ang * 61.0, r * 9.0)) * 0.45;
-        float molten = fbm(vec2(ang * 2.2 + fl * 0.6, r * 6.0 - fl * 1.5));
+        float fib = vnoise(rd * 14.0 + vec2(r * 3.0 - fl, 7.0)) * 0.55 + vnoise(rd * 39.0 + vec2(31.0, r * 9.0)) * 0.45;
+        float molten = fbm(rd * 1.6 + vec2(fl * 0.6, r * 6.0 - fl * 1.5));
         float tr = clamp(r / R, 0.0, 1.0);
         vec3 gold = vec3(0.95, 0.55, 0.05), acid = vec3(0.22, 0.62, 0.04), deep = vec3(0.02, 0.08, 0.01);
         vec3 iris = mix(gold, acid, smoothstep(0.28, 0.78, tr + (molten - 0.5) * 0.35));
@@ -257,10 +258,10 @@ export function dragonEye() {
         /* riflesso curvo sulla cornea: una mezzaluna morbida in alto, inclinata */
         vec2 h1 = p - vec2(-0.12, 0.1) - c * 0.25;
         h1 = mat2(0.94, -0.34, 0.34, 0.94) * h1;
-        float arc = exp(-pow((length(h1 * vec2(1.0, 1.6)) - 0.13) * 40.0, 2.0)) * smoothstep(-0.02, 0.08, h1.y) * smoothstep(0.16, 0.0, abs(h1.x));
+        float arc = exp(-sq((length(h1 * vec2(1.0, 1.6)) - 0.13) * 40.0)) * smoothstep(-0.02, 0.08, h1.y) * smoothstep(0.16, 0.0, abs(h1.x));
         float win = arc * 0.55 + exp(-dot(h1 - vec2(-0.05, 0.11), h1 - vec2(-0.05, 0.11)) * 1400.0) * 0.6;
         float h2 = exp(-dot(p - vec2(0.2, -0.12), p - vec2(0.2, -0.12)) * 900.0);
-        float sheen = exp(-pow((p.y - yL - 0.05) * 18.0, 2.0)) * 0.12 * (0.6 + 0.4 * vnoise(vec2(p.x * 8.0 + uTime, 0.0)));
+        float sheen = exp(-sq((p.y - yL - 0.05) * 18.0)) * 0.12 * (0.6 + 0.4 * vnoise(vec2(p.x * 8.0 + uTime, 0.0)));
         ball += vec3(1.0) * (win * 1.1 + h2 * 0.8) * smoothstep(0.0, 0.05, yU - p.y);
         ball += vec3(0.7, 1.0, 0.6) * sheen;
 
@@ -340,8 +341,8 @@ export function shockwave({ color = '#c08aff', dark = false, radius = 2.2, dur =
       uniform float uR, uW, uA; uniform vec3 uC; varying vec2 vUv;
       void main() {
         vec2 d = vUv - 0.5; float r = length(d) * 2.0;
-        float ang = atan(d.y, d.x);
-        float jag = (vnoise(vec2(ang * 9.0, uR * 4.0)) - 0.5) * uW * 0.8;
+        vec2 rd = d / max(length(d), 1e-4);           // direzione: nessuna giuntura a 180° (metà tavolo)
+        float jag = (vnoise(rd * 6.0 + vec2(uR * 4.0, 9.0)) - 0.5) * uW * 0.8;
         float x = (r - uR - jag) / uW;
         float band = exp(-x * x * 3.0) * (x < 0.0 ? 1.0 : 0.6);
         float trail = smoothstep(-6.0, 0.0, x) * (1.0 - step(0.0, x)) * 0.18;
@@ -378,7 +379,7 @@ export function groundCracks({ size = 3.4 } = {}) {
         /* crepe radiali: settori angolari deformati dal rumore, più rami secondari */
         float ang = atan(p.y, p.x) / 6.2832 + 0.5;
         float r = length(p);
-        float w = fbm(vec2(r * 3.0, ang * 5.0)) * 0.6 + fbm(p * 7.0) * 0.15;
+        float w = fbm(p / max(r, 1e-4) * 1.3 + vec2(r * 3.0, 5.0)) * 0.6 + fbm(p * 7.0) * 0.15;
         float s = fract(ang * n + w);
         return 1.0 - smoothstep(0.0, 0.018 + 0.02 * (1.0 - r), abs(s - 0.5) * (0.6 + r));
       }

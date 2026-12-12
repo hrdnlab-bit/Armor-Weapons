@@ -242,7 +242,7 @@ async function guestMove(m) {
   const me = S;
   const cmd = cleanIntent(m.cmd);
   /* un Cavaliere sta cadendo: si aspetta che sia rimpiazzato */
-  for (let i = 0; store().fallen && i < 40; i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; store().fallen && i < 120; i++) await new Promise((r) => setTimeout(r, 100));
   if (S !== me) return;
   const res = cmd ? store().remoteCommand(cmd) : { ok: false, reason: 'unknown-command' };
   if (!res.ok) post('no', { n: m.n, reason: res.reason });

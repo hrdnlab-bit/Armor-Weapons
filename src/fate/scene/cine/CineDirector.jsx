@@ -5,7 +5,9 @@
  *  - carta giocata con una sequenza (showcase, dest 'grave'): parte quando la carta arriva al centro;
  *  - Cavaliere che entra in campo (showcase, dest 'entrance'): la sequenza lo porta nel suo slot,
  *    poi chiama showDone e il Cavaliere vero compare già al suo posto;
- *  - effetti del motore con una piccola sequenza (cineFx): non bloccano la coda.
+ *  - attacco fra Cavalieri (dest 'attack') ed effetti del motore con una piccola sequenza (dest 'fx'):
+ *    passano dalla stessa coda, quindi non si sovrappongono mai e si vedono sempre.
+ *  - ogni carta giocata e ogni Cavaliere che entra ha il fumo del colore della sua rarità.
  * Un clic durante una sequenza la salta (inviluppi chiusi in 0.18 s, oggetti tolti, carta che riparte).
  *
  * api delle sequenze (tempi in secondi della sequenza):
@@ -24,7 +26,10 @@ import useMatchStore from '../../match/matchStore';
 import { CINE, envelope, stepCine, skipCine } from './runtime';
 import { GpuParticles } from './gpuParticles';
 import { SEQUENCES } from './sequences';
-import { cineFor, CINE_CARDS, CINE_FX } from './timing';
+import { cineFor, CINE_CARDS, CINE_FX, ATTACK_DUR } from './timing';
+import { raritySmoke, rarityOf } from './attack';
+import { resetMotion } from './motion';
+import { PC_W, PC_H } from '../PlayCard';
 import { cineSpeed, reducedMotion } from './settings';
 import { isPhone } from '../../ui/device';
 import { play } from '../../audio/fateAudio';
@@ -50,7 +55,6 @@ export default function CineDirector({ layout }) {
   const [labels, setLabels] = useState([]);
   const [banner, setBanner] = useState(null);
   const show = useMatchStore((s) => s.showcase);
-  const cineFx = useMatchStore((s) => s.cineFx);
 
   useEffect(() => () => gpu.dispose(), [gpu]);
 
@@ -67,6 +71,8 @@ export default function CineDirector({ layout }) {
       fast: S < 1,
       /* tavolo per telefono (camera dall'alto, tavolo stretto): le regie lo usano per stringere i cerchi */
       phone: isPhone(),
+      knightScale: layout.knightScale,
+      impact: () => {},
       at: (t, fn) => run.cues.push({ t, fn }),
       env: (ch, peak, o = {}) => {
         if (ch === 'slow' && S < 1) return;
@@ -97,13 +103,21 @@ export default function CineDirector({ layout }) {
       sound: (name2, o) => play(name2, o),
       synth: (name2, o = {}) => synth(name2, o.at ?? 0, o),
       label: (l) => {
+        /* frase lunga al posto del nome: il nome va in grande, la frase sotto */
+        if (l.title?.length > 22 && l.sub && l.sub.length < l.title.length) l = { ...l, title: l.sub, sub: l.title };
+        /* Leggendaria: nome e spiegazione stanno già nel titolo grande, niente scritta doppia sotto */
+        if (run.banner && !l.small && l.title === run.banner.title) { setBanner((b) => (b?.id === run.id ? { ...b, text: l.sub } : b)); run.banner.text = l.sub; return; }
+        if (!l.small) run.label = l;
         const id = `${run.id}-${Math.random()}`;
-        setLabels((ls) => [...ls, { ...l, id, pos: l.pos.clone() }]);
+        setLabels((ls) => [...ls, { ...l, id, run: run.id, pos: l.pos.clone() }]);
         setTimeout(() => setLabels((ls) => ls.filter((x) => x.id !== id)), (l.small ? 1300 : 2000));
       },
       banner: (b) => {
         const id = run.id;
-        setBanner({ ...b, id });
+        const same = run.label?.title === b.title;       // la scritta è già uscita: il titolo grande la sostituisce
+        if (same) setLabels((ls) => ls.filter((x) => x.run !== id));
+        run.banner = { ...b, id, text: run.banner?.text ?? (same ? run.label.sub : undefined) };
+        setBanner(run.banner);
         setTimeout(() => setBanner((x) => (x?.id === id ? null : x)), 1800 * S);
       },
       suppress: (p, buff) => { const k = `${p}:${buff}`; suppressedStains.add(k); run.suppress.push(k); },
@@ -115,7 +129,7 @@ export default function CineDirector({ layout }) {
       cameraPos: () => camera.position.clone(),
     };
     run.api = api;
-    run.dur = name in CINE_FX ? CINE_FX[name] : (CINE_CARDS[name]?.dur ?? 1.5);
+    run.dur = name === 'attack' ? ATTACK_DUR : name in CINE_FX ? CINE_FX[name] : (CINE_CARDS[name]?.dur ?? 1.5);
     /* le battute iniziali (a tempo 0) partono subito, le altre quando arriva il loro momento */
     const runDef = () => { CINE.running++; run.started = true; def(api); };
     if (wait > 0) run.pending = runDef; else runDef();
@@ -136,6 +150,24 @@ export default function CineDirector({ layout }) {
   /* ── carta giocata o Cavaliere che entra ── */
   useEffect(() => {
     if (!show) return undefined;
+    const store = useMatchStore.getState();
+    if (show.dest === 'attack') {
+      const run = start('attack', { ...show }, {
+        wait: 0.02,
+        onEnd: () => { resetMotion(1); resetMotion(2); store.showDone(show.id); },
+      });
+      run.api.impact = () => store.attackImpact(show.id);
+      store.showStarted(show.id);
+      return () => { if (!run.done) finish(run, true); };
+    }
+    if (show.dest === 'fx') {
+      const list = show.list.filter((ev) => SEQUENCES[ev.key]);
+      let left = list.length;
+      if (!left) { store.showDone(show.id); return undefined; }
+      const own = list.map((ev) => start(ev.key, { by: ev.by, target: ev.target, n: ev.n, target_card: ev.target_card }, { onEnd: () => { if (--left === 0) store.showDone(show.id); } }));
+      store.showStarted(show.id);
+      return () => { for (const r of own) if (!r.done) finish(r, true); };
+    }
     const id = show.card?.catalogId;
     const c = cineFor(id);
     if (!c) return undefined;
@@ -146,30 +178,29 @@ export default function CineDirector({ layout }) {
           useMatchStore.getState().entranceDone(show.id, show.card.id);
         },
       });
+      /* il fumo prepara l'arrivo, poi si apre quando il Cavaliere si posa */
+      const spot = { rarity: rarityOf(show.card), center: run.api.knight(show.by), w: PC_W * layout.knightScale, h: PC_H * layout.knightScale };
+      raritySmoke(run.api, { ...spot, power: 0.55 });
+      run.api.at(run.dur * 0.55, () => raritySmoke(run.api, spot));
       useMatchStore.getState().showStarted(show.id);
       return () => { if (!run.done) finish(run, true); };
     }
     if (show.dest !== 'entrance' && c.kind === 'play') {
-      const run = start(id, { by: show.by, card: show.card, fx: show.fx ?? [], terrain: show.dest === 'terrain' }, { wait: PLAY_ANIM.in });
+      const run = start(id, { by: show.by, card: show.card, fx: show.fx ?? [], terrain: show.dest === 'terrain' }, { wait: PLAY_ANIM.in, onEnd: () => useMatchStore.getState().effectDone(show.id) });
+      run.api.at(0, () => {
+        const S = layout.showcase;
+        raritySmoke(run.api, { rarity: rarityOf(show.card), center: run.api.showcasePos().add(new THREE.Vector3(0, -0.06, -0.06)), w: PC_W * S.scale, h: PC_H * S.scale, tilt: S.tilt, flat: false, power: 0.8 });
+      });
       return () => { /* la sequenza finisce da sola: la carta può già essere in volo verso gli scarti */ void run; };
     }
     return undefined;
   }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ── effetti del motore (tick del veleno, Devastazione…) ── */
-  useEffect(() => {
-    if (!cineFx) return;
-    for (const ev of cineFx.list) {
-      if (!SEQUENCES[ev.key]) continue;
-      start(ev.key, { by: ev.by, target: ev.target, n: ev.n, target_card: ev.target_card });
-    }
-  }, [cineFx]); // eslint-disable-line react-hooks/exhaustive-deps
-
   /* ── clic: salta le sequenze in corso ── */
   useEffect(() => {
     const el = gl.domElement;
     const onDown = () => {
-      const active = runs.current.filter((r) => !r.done && r.started && !(r.name in CINE_FX));
+      const active = runs.current.filter((r) => !r.done && r.started && r.name !== 'attack' && !(r.name in CINE_FX));   // l'attacco è breve: non si salta per sbaglio
       if (!active.length) return;
       skipCine();
       for (const r of active) finish(r, true);
@@ -239,6 +270,7 @@ export default function CineDirector({ layout }) {
             <div className="cine-banner-title">{banner.title}</div>
             <div className="cine-banner-rule" />
             <div className="cine-banner-sub">{banner.sub}</div>
+            {banner.text && <div className="cine-banner-text">{banner.text}</div>}
           </div>
         </Html>
       )}

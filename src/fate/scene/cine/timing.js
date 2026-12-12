@@ -101,6 +101,12 @@ export const CINE_FX = {
   devastate: 1.4,
 };
 
+/** Attacco fra Cavalieri (s): carica → scatto → impatto → contraccolpo. Passa dalla coda come le carte giocate */
+export const ATTACK_DUR = 1.45;
+/** Durata reale (s) di un gruppo di effetti del motore (partono insieme) */
+export const fxDuration = (list) => Math.max(0, ...list.map((e) => CINE_FX[e.key] ?? 0)) * cineSpeed();
+export const attackDuration = () => ATTACK_DUR * cineSpeed();
+
 export const cineFor = (catalogId) => CINE_CARDS[catalogId] ?? null;
 
 /** Durata reale (s) della sequenza di una carta, con le animazioni rapide già applicate */

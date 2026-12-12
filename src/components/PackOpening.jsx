@@ -28,6 +28,8 @@ import { t } from '../i18n';
 import { getFxSettings, reducedMotion } from '../fate/scene/cine/settings';
 
 const PackChest3D = lazy(() => import('./pack/PackChest3D'));
+/** riquadro del forziere: tra il 26% e l'87% dell'altezza, al centro */
+const packFrame = (W, H) => ({ x: W / 2, y: H * 0.565, h: H * 0.61 });
 const SITE = { site: true };
 const sfx = (name, opts) => { try { play(name, { ...SITE, ...opts }); } catch { /* audio non disponibile */ } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -272,9 +274,10 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
       >
         <motion.div className="absolute inset-0" animate={shake}>
           {/* forziere 3D: in basso al centro, scende quando escono le carte */}
-          <div className="absolute inset-x-0 top-[26%] bottom-[13%]">
+          {/* la tela copre tutto lo schermo: coperchio, fumo e braci non hanno più bordi contro cui tagliarsi */}
+          <div className="absolute inset-0">
             <Suspense fallback={null}>
-              <PackChest3D phase={phase === 'done' ? 'emerge' : phase} onClick={phase === 'sealed' ? run : undefined} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+              <PackChest3D frame={packFrame} phase={phase === 'done' ? 'emerge' : phase} onClick={phase === 'sealed' ? run : undefined} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
             </Suspense>
           </div>
 

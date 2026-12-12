@@ -7,7 +7,7 @@
  *   la tua mano a ventaglio in basso.
  * Ogni carta scoperta sul tavolo mostra l'anteprima grande al passaggio del mouse.
  * Effetti portati da /dev-game: carta giocata mostrata al centro e poi negli scarti,
- * proiettile magico verso il bersaglio, affondo + lampo rosso + numero del danno,
+ * attacco con carica, scia e impatto (cine/attack.js), numero del danno a colpo arrivato,
  * caduta del Cavaliere, icone dei buff, terreno che cambia la luce (e scuote il tavolo).
  */
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,11 +16,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
-import useMatchStore, { DEAL_GAP, INTRO_DEAL_DELAY } from '../match/matchStore';
+import useMatchStore, { DEAL_GAP, INTRO_DEAL_DELAY, shownBattle } from '../match/matchStore';
 import { getEffectiveStats, OFFENSIVE_ITEMS, attackBlockReason } from '../../engine';
-import PlayCard, { PC_W, PC_H, cardGeometry } from './PlayCard';
+import PlayCard, { PC_W, PC_H, cardGeometry, shadeGeo, shadeTexture } from './PlayCard';
 import Effects from './Effects';
-import { cardFace, cardBack, textureUrl, cardType } from './cardFaces';
+import { cardFace, cardBack, cardType } from './cardFaces';
 import { Room, Table, Props, Opponent, RoomReflections, FLOOR_Y } from './Environment';
 import OpponentModel from './OpponentModel';
 import { t } from '../../i18n';
@@ -31,6 +31,8 @@ import PostFX from './cine/PostFX';
 import { CINE, onCineSkip } from './cine/runtime';
 import { cineFor, cineDuration } from './cine/timing';
 import { cardStain } from './cine/fxMeshes';
+import { knightMotion } from './cine/motion';
+import { setTip } from '../ui/tip';
 import { useDevice, isPhone, haptic } from '../ui/device';
 import { openCardSheet } from '../ui/phoneUi';
 
@@ -100,7 +102,6 @@ const BUFF_ICON = {
   assorbe: ['shield', '#8a7cff'], smorza: ['shield', 'silver'], spine: ['shield', 'crimson'], scaglie: ['seal', 'gold'],
   fiala: ['sparkle', 'silver'], essenza: ['urn', 'emerald'], riflesso: ['mirror', 'silver'],
 };
-const BUFF_LABEL = Object.fromEntries(Object.keys(BUFF_ICON).map((id) => [id, t(`game.buffs.${id}`)]));
 
 /* Camera: seduto al tavolo, sguardo inclinato verso il piano; l'avversario occupa la parte alta */
 export const CAM = { pos: [0, 6.6, 5.2], look: [0, 0.35, -0.7], fov: 52 };
@@ -112,8 +113,8 @@ const PHONE_CAM = { pos: [0, 13, 1.6], look: [0, 0, -0.25], fov: 24.5 };
 function CameraRig() {
   const { camera, pointer } = useThree();
   const shake = useRef(0);
-  const terrainId = useMatchStore((s) => s.match?.battle.activeTerrain?.id);
-  const terrainKey = useMatchStore((s) => s.match?.battle.activeTerrain && `${s.match.battle.activeTerrain.id}-${s.match.battle.activeTerrain.owner}-${s.match.battle.activeTerrain.turns}`);
+  const terrainId = useMatchStore((s) => shownBattle(s)?.activeTerrain?.id);
+  const terrainKey = useMatchStore((s) => { const a = shownBattle(s)?.activeTerrain; return a && `${a.id}-${a.owner}-${a.turns}`; });
   useEffect(() => { if (terrainId === 'terremoto') shake.current = 0.8; }, [terrainKey, terrainId]);
   const base = useRef(new THREE.Vector3(...CAM.pos));
   const look = useMemo(() => new THREE.Vector3(), []);
@@ -152,7 +153,7 @@ function CameraRig() {
 
 /* ═══════ Luci (il terreno attivo cambia il colore) ═══════ */
 function Lights() {
-  const terrainId = useMatchStore((s) => s.match?.battle.activeTerrain?.id);
+  const terrainId = useMatchStore((s) => shownBattle(s)?.activeTerrain?.id);
   const tint = useRef();
   const target = useMemo(() => new THREE.Color(TERRAIN_LIGHT[terrainId] ?? '#000000'), [terrainId]);
   useFrame((_, dt) => {
@@ -186,7 +187,7 @@ let previewOwners = 0;
 function usePreview(tex, title) {
   const setPreview = useMatchStore((s) => s.setPreview);
   const owner = useMemo(() => `card-${++previewOwners}`, []);
-  return useMemo(() => (on) => setPreview(on && tex ? { url: textureUrl(tex), title } : null, owner), [tex, title, setPreview, owner]);
+  return useMemo(() => (on) => setPreview(on && tex ? { canvas: tex.image, title } : null, owner), [tex, title, setPreview, owner]);
 }
 
 function Card({ card, stats, extra, sheet, ...rest }) {
@@ -195,7 +196,7 @@ function Card({ card, stats, extra, sheet, ...rest }) {
   const onHover = usePreview(rest.faceUp === false || phone ? null : tex, card.name);
   /* telefono: niente mouse sopra; un tocco apre la carta a tutto schermo */
   const onTap = phone && rest.faceUp !== false && !rest.onClick
-    ? () => { haptic('tap'); openCardSheet({ url: textureUrl(tex), title: card.name, card, ...sheet }); }
+    ? () => { haptic('tap'); openCardSheet({ canvas: tex.image, title: card.name, card, ...sheet }); }
     : undefined;
   return <PlayCard front={tex} onHover={phone ? undefined : onHover} {...rest} onClick={rest.onClick ?? onTap} />;
 }
@@ -208,6 +209,10 @@ function Pile({ position, count, label }) {
   if (count <= 0) return null;
   return (
     <group position={position} scale={LAYOUT.pileScale ?? 1}>
+      {/* ombra di contatto del mazzo: un filo più larga di quella di una carta, cresce con l'altezza */}
+      <mesh geometry={shadeGeo()} position={[0.012 + h * 0.12, 0.0024, 0.018 + h * 0.1]} scale={1.015 + h * 0.2}>
+        <meshBasicMaterial map={shadeTexture()} color="#000000" transparent opacity={0.72} depthWrite={false} toneMapped={false} />
+      </mesh>
       <mesh position={[0, h / 2, 0]} castShadow receiveShadow geometry={cardGeometry(Number(h.toFixed(3)))}>
         <meshStandardMaterial attach="material-0" color="#a8936a" roughness={0.95} />
         <meshStandardMaterial attach="material-1" color="#a8936a" />
@@ -273,45 +278,38 @@ function Grave({ p }) {
 
 /* ═══════ Cavalieri ═══════ */
 function Knight({ p }) {
-  const side = useMatchStore((s) => s.match.battle[p === 1 ? 'p1' : 'p2']);
-  const terrain = useMatchStore((s) => s.match.battle.activeTerrain);
+  /* si disegna la battaglia "mostrata": i numeri cambiano a fine animazione (matchStore) */
+  const shown = useMatchStore(shownBattle);
+  const side = shown[p === 1 ? 'p1' : 'p2'];
+  const terrain = shown.activeTerrain;
   const lastHit = useMatchStore((s) => s.lastHit);
-  const fallen = useMatchStore((s) => s.fallen);
+  const fallen = useMatchStore((s) => s.fallShown);
   const canAct = useMatchStore((s) => s.canAct());
   const battle = useMatchStore((s) => s.match.battle);
   const command = useMatchStore((s) => s.command);
-  const [lunge, setLunge] = useState(false);
   const card = side.activeCard;
   /* il Cavaliere nemico è il bersaglio: spada se puoi attaccare, X se no */
   const target = p === 2 && canAct && !isPhone();
   const canAttack = target && attackBlockReason(battle, 1) === null;
 
-  useEffect(() => {
-    if (!lastHit || lastHit.target === p) return undefined;
-    setLunge(true);
-    const id = setTimeout(() => setLunge(false), 260);
-    return () => clearTimeout(id);
-  }, [lastHit, p]);
-
-  const foe = battle[p === 1 ? 'p2' : 'p1'].activeCard;
+  const foe = shown[p === 1 ? 'p2' : 'p1'].activeCard;
   const stats = useMemo(() => (card ? getEffectiveStats(card, terrain, foe) : null), [card, terrain, foe]);
   const entering = useMatchStore((s) => (card ? s.entering.includes(card.id) : false));
   if (!card || entering) return null;
   const base = LAYOUT.knight[p];
   const landed = landedKnights.has(card.id);
-  const reach = isPhone() ? 0.55 : 0.9;
-  const pos = lunge ? [base[0], 0.5, base[2] + (p === 1 ? -reach : reach)] : base;
   return (
     <Card
       key={`kn-${p}-${card.id}`}
       card={card}
       stats={stats}
       from={landed ? base : LAYOUT.knightDeck[p].map((v, i) => (i === 1 ? 0.4 : v))}
-      position={pos}
+      position={base}
+      motion={knightMotion[p]}
       scale={LAYOUT.knightScale}
-      flashId={lastHit?.target === p ? lastHit.id : null}
+      flashId={lastHit?.target === p && !lastHit.missed && lastHit.damage > 0 ? lastHit.id : lastHit && lastHit.target !== p && lastHit.back > 0 ? `${lastHit.id}-b` : null}
       fade={fallen === p}
-      speed={lunge ? 14 : 8}
+      speed={8}
       onClick={target ? () => command({ type: 'attack' }) : undefined}
       cursor={target ? (canAttack ? 'sword' : 'no') : 'hand'}
     />
@@ -320,19 +318,23 @@ function Knight({ p }) {
 
 /** Buff attivi e numero del danno sopra un Cavaliere */
 function KnightOverlay({ p }) {
-  const side = useMatchStore((s) => s.match.battle[p === 1 ? 'p1' : 'p2']);
+  const side = useMatchStore((s) => shownBattle(s)[p === 1 ? 'p1' : 'p2']);
   const entering = useMatchStore((s) => (side.activeCard ? s.entering.includes(side.activeCard.id) : false));
   const lastHit = useMatchStore((s) => s.lastHit);
   const [hit, setHit] = useState(null);
   useEffect(() => {
-    if (!lastHit || lastHit.target !== p) return undefined;
-    setHit(lastHit);
-    const id = setTimeout(() => setHit(null), 1300);
-    return () => clearTimeout(id);
+    if (!lastHit) return undefined;
+    /* numero del danno su chi è colpito; su chi attacca solo i danni di ritorno (Specchio, Spine) */
+    const n = lastHit.target === p ? lastHit.damage : lastHit.back;
+    if (lastHit.missed || (lastHit.target !== p && !n)) return undefined;
+    const late = lastHit.target === p ? 0 : 320;
+    const on = setTimeout(() => setHit({ id: lastHit.id, damage: n, big: n >= 5 }), late);
+    const off = setTimeout(() => setHit(null), late + 1300);
+    return () => { clearTimeout(on); clearTimeout(off); };
   }, [lastHit, p]);
   if (!side.activeCard || entering) return null;
   const base = LAYOUT.knight[p];
-  const buffs = side.buffs.filter((b) => BUFF_LABEL[b.id]);
+  const buffs = side.buffs.filter((b) => BUFF_ICON[b.id]);
   if (side.hiddenOriginalCard) buffs.push({ id: 'riflesso', turns: '' });
   const z = base[2] + (p === 1 ? 1 : -1) * (PC_H * LAYOUT.knightScale) / 2;
   return (
@@ -345,11 +347,17 @@ function KnightOverlay({ p }) {
           style={{ pointerEvents: 'none' }} zIndexRange={[6, 0]}
         >
           <div style={isPhone()
-            ? { display: 'flex', flexWrap: 'wrap', gap: 3, width: 150, transform: 'translateY(-100%)', fontFamily: 'Georgia, serif', fontSize: 10 }
+            ? { display: 'flex', flexWrap: 'wrap', gap: 3, width: 150, transform: p === 2 ? 'translateY(-16px)' : 'translateY(-100%)', fontFamily: 'Georgia, serif', fontSize: 10 }
             : { display: 'grid', gap: 3, fontFamily: 'Georgia, serif', fontSize: 11 }}>
             {buffs.map((b, i) => (
-              <span key={`${b.id}-${i}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', color: '#f4e6c8', background: 'rgba(30,10,10,0.8)', border: '1px solid #c9a84c66', borderRadius: 4, padding: '1px 6px' }}>
-                <GameIcon name={BUFF_ICON[b.id][0]} tone={BUFF_ICON[b.id][1]} size={13} />{BUFF_LABEL[b.id]}{b.turns ? ` (${b.turns})` : ''}
+              <span
+                key={`${b.id}-${i}`}
+                /* spiegazione: segue il mouse finché sta sul riquadro; sul telefono si apre con un tocco (ui/tip.js) */
+                onPointerMove={(e) => { if (e.pointerType === 'mouse') setTip({ buff: b, x: e.clientX, y: e.clientY }); }}
+                onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTip(null); }}
+                onClick={(e) => { e.stopPropagation(); if (isPhone()) setTip({ buff: b, x: e.clientX, y: e.clientY, tap: true }); }}
+                style={{ pointerEvents: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', color: '#f4e6c8', background: 'rgba(30,10,10,0.8)', border: '1px solid #c9a84c66', borderRadius: 4, padding: '1px 6px' }}>
+                <GameIcon name={BUFF_ICON[b.id][0]} tone={BUFF_ICON[b.id][1]} size={13} />{t(`game.buffs.${b.id}`)}{b.turns ? ` (${b.turns})` : ''}
               </span>
             ))}
           </div>
@@ -357,7 +365,7 @@ function KnightOverlay({ p }) {
       )}
       {hit && (
         <Html key={hit.id} position={[base[0], 0.6, base[2]]} center style={{ pointerEvents: 'none' }} zIndexRange={[7, 0]}>
-          <div className="fate-dmg">−{hit.damage}</div>
+          <div className={`fate-dmg${hit.big ? ' big' : ''}`}>{hit.damage > 0 ? `−${hit.damage}` : '0'}</div>
         </Html>
       )}
     </>
@@ -368,6 +376,7 @@ function KnightOverlay({ p }) {
 function Hand() {
   const slots = useMatchStore((s) => s.match.battle.p1.weaponSlots);
   const intro = useMatchStore((s) => s.intro);
+  const arriving = useMatchStore((s) => s.arriving);     // pescate da una carta ancora in animazione
   /* carte appena arrivate: partono dal mazzo una alla volta, allo stesso ritmo dei suoni (DEAL_GAP) */
   const known = useRef(null);
   const delays = useRef(new Map());
@@ -377,7 +386,7 @@ function Hand() {
     if (first) known.current = new Set();
     let k = 0;
     for (const c of slots) {
-      if (!c || known.current.has(c.id)) continue;
+      if (!c || known.current.has(c.id) || arriving.includes(c.id)) continue;
       known.current.add(c.id);
       /* prima vista: distribuzione iniziale (in ritardo sul mescolare) oppure partita ripresa (subito, tutte) */
       delays.current.set(c.id, first ? (intro?.done ? INTRO_DEAL_DELAY + k++ * DEAL_GAP : 0) : k++ * DEAL_GAP);
@@ -391,7 +400,7 @@ function Hand() {
   const phone = isPhone();
   if (waiting) return null;      // la schermata di caricamento è ancora su: niente carte, niente suoni
   return slots.map((card, i) => {
-    if (!card) return null;
+    if (!card || arriving.includes(card.id)) return null;
     const o = i - (n - 1) / 2;
     const playable = canAct && blockReason({ type: 'play', slot: i }) === null;
     if (phone) {
@@ -409,7 +418,7 @@ function Hand() {
           dim={canAct && !playable}
           hoverScale={1}
           renderOrder={10 + i}
-          onClick={() => { haptic('lift'); openCardSheet({ url: textureUrl(cardFace(card)), title: card.name, card, slot: i }); }}
+          onClick={() => { haptic('lift'); openCardSheet({ canvas: cardFace(card).image, title: card.name, card, slot: i }); }}
           onDragPlay={canAct ? () => { haptic('play'); command({ type: 'play', slot: i }); } : undefined}
           speed={9}
           delay={delays.current.get(card.id) ?? 0}
@@ -445,7 +454,7 @@ function Hand() {
    Restano finché dura la maledizione; si nascondono mentre una sequenza disegna la sua. */
 const STAIN_OF = { tetano: 'rust', tossina: 'toxic' };
 function BuffStains({ p }) {
-  const side = useMatchStore((s) => s.match.battle[p === 1 ? 'p1' : 'p2']);
+  const side = useMatchStore((s) => shownBattle(s)[p === 1 ? 'p1' : 'p2']);
   const entering = useMatchStore((s) => (side.activeCard ? s.entering.includes(side.activeCard.id) : false));
   if (!side.activeCard || entering) return null;
   const ids = [...new Set(side.buffs.map((b) => b.id).filter((id) => STAIN_OF[id]))];
@@ -472,7 +481,7 @@ function Stain({ p, id }) {
 /* ═══════ Terreno attivo ═══════ */
 const TERRAIN_SCALE = 1.15;
 function Terrain() {
-  const active = useMatchStore((s) => s.match.battle.activeTerrain);
+  const active = useMatchStore((s) => shownBattle(s).activeTerrain);
   const pending = useMatchStore((s) => s.terrainPending);
   const landed = useMatchStore((s) => s.landedTerrain);
   /* mentre un nuovo terreno è in volo resta quello di prima; all'arrivo compare quello vero */
@@ -580,7 +589,7 @@ function ShowcaseCard({ show }) {
 
 function Showcase() {
   const show = useMatchStore((s) => s.showcase);
-  if (!show || show.dest === 'entrance') return null;
+  if (!show?.card || show.dest === 'entrance' || show.dest === 'attack') return null;
   return <ShowcaseCard key={`sc-${show.id}`} show={show} />;
 }
 
@@ -591,7 +600,7 @@ function Projectile() {
   const light = useRef();
   const st = useRef(null);
   useEffect(() => {
-    if (!show || show.dest === 'entrance' || cardType(show.card) === 'terreno' || cineFor(show.card.catalogId)) { st.current = null; return; }
+    if (!show?.card || show.dest === 'entrance' || show.dest === 'attack' || cardType(show.card) === 'terreno' || cineFor(show.card.catalogId)) { st.current = null; return; }
     const offensive = cardType(show.card) === 'oggetto' && OFFENSIVE_ITEMS.includes(show.card.itemId);
     const targetP = offensive ? (show.by === 1 ? 2 : 1) : show.by;
     const color = cardType(show.card) === 'arma' ? '#ff6a3a' : cardType(show.card) === 'scudo' ? '#6aff9a' : offensive ? '#c040ff' : '#ffd86a';
@@ -631,15 +640,14 @@ function Projectile() {
 function PhoneMidline() {
   const turn = useMatchStore((s) => s.match?.battle.turn);
   const status = useMatchStore((s) => s.match?.status);
-  const fallen = useMatchStore((s) => s.fallen);
-  const name = useMatchStore((s) => s.match?.players[2].name);
+  const fallen = useMatchStore((s) => s.fallShown);
   if (status !== 'playing') return null;
   const mine = turn === 1;
-  const label = fallen ? t('game.falling') : mine ? t('game.yourTurn') : t('game.theirTurn', { name });
+  const label = fallen ? t('game.falling') : mine ? t('game.yourTurn') : t('game.foeTurnShort');
   const z = (LAYOUT.knight[1][2] + LAYOUT.knight[2][2]) / 2;
   return (
-    <Html position={[0.25, 0.01, z]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}>
-      <div className={`ph-midline${mine ? ' mine' : ''}`}>{label}</div>
+    <Html position={[0, 0.01, z]} center style={{ pointerEvents: 'none' }} zIndexRange={[4, 0]}>
+      <div className={`ph-midline${mine ? ' mine' : ''}`}><span>{label}</span></div>
     </Html>
   );
 }
@@ -660,7 +668,7 @@ function World() {
     return () => clearTimeout(id);
   }, [lastHit]);
 
-  const b = match?.battle;
+  const b = useMatchStore(shownBattle);
   const mood = !match ? 'idle' : match.status === 'over' ? (match.outcome === 'loss' ? 'win' : 'lose') : hitMood ? 'hit' : aiBusy ? 'think' : 'idle';
   const opp = match?.players[2];
   const { mode } = useDevice();
@@ -696,11 +704,8 @@ function World() {
           <Terrain />
           <Hand />
           <Showcase />
-          <Projectile />
-          <Effects knightPos={LAYOUT.knight} />
           <BuffStains p={1} />
           <BuffStains p={2} />
-          <CineDirector layout={LAYOUT} />
           {phone && <PhoneMidline />}
           <Pile position={LAYOUT.knightDeck[1]} count={b.p1.cardsLeft} label={t('game.pileKnights')} />
           <Pile position={LAYOUT.equipDeck[1]} count={b.p1.weaponsLeft} label={t('game.pileRack')} />
@@ -710,6 +715,10 @@ function World() {
           <Grave p={2} />
         </>
       )}
+      {/* sempre montati: le loro luci contano negli shader, se comparissero con la partita tutto si ricompilerebbe */}
+      <Projectile />
+      <Effects knightPos={LAYOUT.knight} />
+      <CineDirector layout={LAYOUT} />
     </>
   );
 }

@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 
 const usePhoneUi = create((set) => ({
-  sheet: null,        // { url, title, card, slot? } — slot: carta della tua Rastrelliera (si può usare)
+  sheet: null,        // { canvas, title, card, slot? } — slot: carta della tua Rastrelliera (si può usare)
   drawer: null,       // 'log' | 'menu' | null
   openedAt: 0,
   openSheet: (sheet) => set({ sheet, drawer: null, openedAt: performance.now() }),

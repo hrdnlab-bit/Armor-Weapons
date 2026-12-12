@@ -116,7 +116,7 @@ function makeLayer(blending, sprite) {
 export default function Effects({ knightPos }) {
   const show = useMatchStore((s) => s.showcase);
   const lastHit = useMatchStore((s) => s.lastHit);
-  const fallen = useMatchStore((s) => s.fallen);
+  const fallen = useMatchStore((s) => s.fallShown);
   const sprite = useMemo(() => softSprite(), []);
   const layers = useMemo(() => ({
     glow: makeLayer(THREE.AdditiveBlending, sprite),
@@ -136,7 +136,7 @@ export default function Effects({ knightPos }) {
   /* carta giocata: l'effetto parte quando la carta arriva al centro */
   useEffect(() => {
     /* le carte con una sequenza cinematica propria (cine/sequences.js) non usano le ricette generiche */
-    if (!show || show.dest === 'entrance' || cineFor(show.card.catalogId)) return;
+    if (!show?.card || show.dest === 'entrance' || show.dest === 'attack' || cineFor(show.card.catalogId)) return;
     const { target, list } = recipesFor(show.card, show.by);
     for (const name of list) {
       const r = RECIPES[name];
@@ -148,8 +148,8 @@ export default function Effects({ knightPos }) {
 
   useEffect(() => {
     if (!lastHit) return;
-    emit('sparks', lastHit.target, null, 0.05);
-    if (lastHit.damage >= 5) emit('blood', lastHit.target, null, 0.05);
+    /* scintille e schegge le fa la sequenza dell'attacco (cine/attack.js): qui solo il sangue */
+    if (lastHit.damage >= 5 && !lastHit.missed) emit('blood', lastHit.target, null, 0.05);
   }, [lastHit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

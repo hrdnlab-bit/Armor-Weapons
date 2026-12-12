@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import useMatchStore, { reasonText } from '../match/matchStore';
+import useMatchStore, { reasonText, shownBattle } from '../match/matchStore';
 import { getEffectiveStats, attackBlockReason } from '../../engine';
 import { KNIGHTS_PER_PLAYER, PA_CAP } from '../../engine/rules';
 import { rewardFor, difficultyOf } from '../logic/difficulty';
@@ -23,6 +23,7 @@ import { play } from '../audio/fateAudio';
 import { t } from '../../i18n';
 import usePhoneUi from './phoneUi';
 import { haptic } from './device';
+import CardCanvas from './CardCanvas';
 
 const P = (k, v) => t(`phone.${k}`, v);
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -81,15 +82,17 @@ export const PHONE_CSS = `
 .ph-camp { padding: 2px 10px; border-radius: 9px; background: rgba(10,8,6,.8); border: 1px solid rgba(201,168,76,.3); font-size: 12px; line-height: 1.3; max-width: 100%; }
 .ph-camp b { font: 700 11.5px Cinzel, Georgia, serif; color: #e8cf87; }
 .ph-thinking { font-style: italic; font-size: 13px; opacity: .75; white-space: nowrap; text-shadow: 0 1px 3px #000; }
-.ph-midline { display: flex; align-items: center; gap: 8px; font: 700 12px Cinzel, Georgia, serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+/* centrata sull'asse dei Cavalieri e mai più larga dello spazio tra i mazzi: i nomi lunghi si accorciano */
+.ph-midline { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 70vw; margin: 0 auto; font: 700 12px Cinzel, Georgia, serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
   color: #ffb4a8; text-shadow: 0 0 8px #000, 0 1px 0 #000; }
 .ph-midline.mine { color: #e8cf87; text-shadow: 0 0 10px rgba(232,207,135,.55), 0 1px 0 #000; }
-.ph-midline::before, .ph-midline::after { content: ""; width: 44px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
+.ph-midline span { overflow: hidden; text-overflow: ellipsis; }
+.ph-midline::before, .ph-midline::after { content: ""; flex: none; width: 16px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
 .ph-midline::after { background: linear-gradient(90deg, currentColor, transparent); }
 /* carta a tutto schermo */
 .ph-dim { position: absolute; inset: 0; background: rgba(5,4,3,.74); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: auto; animation: fate-fade .15s ease-out; }
 .ph-sheet { position: absolute; left: 0; right: 0; top: calc(var(--st) + 14px); bottom: calc(var(--sb) + 14px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 22px; pointer-events: auto; }
-.ph-sheet img { width: min(68vw, 42vh * .66, 300px); display: block; border-radius: 10px; filter: drop-shadow(0 0 26px rgba(232,207,135,.3)) drop-shadow(0 20px 30px #000); animation: ph-pop .22s cubic-bezier(.2,.9,.3,1.2); }
+.ph-sheet canvas { width: min(68vw, 42vh * .66, 300px); display: block; border-radius: 10px; filter: drop-shadow(0 0 26px rgba(232,207,135,.3)) drop-shadow(0 20px 30px #000); animation: ph-pop .22s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes ph-pop { from { transform: scale(.82) translateY(30px); opacity: 0 } to { transform: none; opacity: 1 } }
 .ph-title { font: 700 20px Cinzel, Georgia, serif; color: #e8cf87; text-align: center; text-shadow: 0 0 14px rgba(232,207,135,.4); }
 .ph-sub { font-style: italic; font-size: 13px; color: #bfae8c; text-align: center; }
@@ -142,13 +145,13 @@ function KnightPips({ lost, field, total }) {
 function Strip({ p }) {
   const match = useMatchStore((s) => s.match);
   const openDrawer = usePhoneUi((s) => s.openDrawer);
-  const b = match.battle;
+  const b = useMatchStore(shownBattle);             // numeri a fine animazione
   const side = b[p === 1 ? 'p1' : 'p2'];
   const player = match.players[p];
   const k = side.activeCard;
   const st = k ? getEffectiveStats(k, b.activeTerrain, b[p === 1 ? 'p2' : 'p1'].activeCard) : null;
   const lost = KNIGHTS_PER_PLAYER - side.cardsLeft - (k ? 1 : 0);
-  const active = match.status === 'playing' && b.turn === p;
+  const active = match.status === 'playing' && match.battle.turn === p;
   const maxDef = k ? Math.max(k.maxDef ?? k.baseDef ?? 1, st.def, 1) : 1;
   const pct = k ? Math.max(0, Math.min(1, st.def / maxDef)) : 0;
   const col = pct > 0.5 ? '#4fb35f, #8fd46a' : pct > 0.25 ? '#b07a1a, #e2b04a' : '#8a1a14, #e2483a';
@@ -271,7 +274,7 @@ function CardSheet() {
         onPointerDown={(e) => { y0.current = e.clientY; }}
         onPointerUp={(e) => { if (y0.current != null && e.clientY - y0.current > 90) close(); y0.current = null; }}
       >
-        <img src={sheet.url} alt={sheet.title} draggable={false} />
+        <CardCanvas source={sheet.canvas} title={sheet.title} />
         <div>
           <div className="ph-title">{sheet.title}</div>
           <div className="ph-sub">
@@ -372,7 +375,7 @@ function Drawers() {
 /* ═══════ Vibrazione sugli eventi della partita ═══════ */
 function Haptics() {
   const lastHit = useMatchStore((s) => s.lastHit);
-  const fallen = useMatchStore((s) => s.fallen);
+  const fallen = useMatchStore((s) => s.fallShown);
   const outcome = useMatchStore((s) => (s.match?.status === 'over' ? s.match.outcome : null));
   useEffect(() => { if (lastHit) haptic(lastHit.target === 1 ? 'hit' : 'attack'); }, [lastHit]);
   useEffect(() => { if (fallen) haptic('fall'); }, [fallen]);

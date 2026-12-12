@@ -54,7 +54,14 @@ export function playCard(state, p, slotIdx, opts) {
   if (!res.ok) return res;
   if (res.state.gameOver) return res;
   let acc = ok(res.state, res.events, { card: res.card, effectType: res.effectType });
-  if (res.extraDraw) acc = chain(acc, drawSingle(acc.state, p, slotIdx));
+  if (res.extraDraw) {
+    const drawn = drawSingle(acc.state, p, slotIdx);
+    if (drawn.ok) acc = chain(acc, drawn);
+    /* Rastrelliera vuota o pesca bloccata: si dice, altrimenti sembra che la carta non abbia funzionato */
+    if (!drawn.ok || !drawn.card) {
+      acc = { ...acc, events: [...acc.events, { type: 'fx', key: drawn.ok || drawn.reason === 'deck-empty' ? 'nodraw' : 'nodraw_lock', by: p, target: p, card: res.card?.name }] };
+    }
+  }
   return acc;
 }
 

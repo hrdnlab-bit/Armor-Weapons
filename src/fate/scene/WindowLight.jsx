@@ -48,7 +48,7 @@ const beamFrag = /* glsl */`
     float lat = vLz.x;            // -0.5..0.5 di traverso al fascio
     float z = vLz.y;              // 0 alla finestra, 1 in fondo
     float edge = 1.0 - smoothstep(0.05, 0.5, abs(lat));
-    float along = smoothstep(0.0, 0.08, z) * pow(1.0 - z, 1.5);
+    float along = smoothstep(0.0, 0.08, z) * pow(max(0.0, 1.0 - z), 1.5);
     /* striature lente, come aria che si muove nel fascio */
     float streak = 0.8 + 0.2 * sin(lat * 21.0 + uTime * 0.25) * sin(lat * 13.0 - uTime * 0.17 + z * 5.0);
     float a = edge * along * streak * uStrength * smoothstep(0.05, 0.6, vFace);

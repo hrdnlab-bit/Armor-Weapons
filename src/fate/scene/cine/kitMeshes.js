@@ -12,11 +12,13 @@
  *  chainLoop       anello di catene vere (maglie in metallo) che si stringe attorno a una carta
  *  die3d           dado d'osso che rotola e si ferma sulla faccia giusta
  *  lightning       fulmine frastagliato che si ridisegna a ogni scatto
- *  mirrorPane      lastra di specchio scuro con riflessi che scorrono e crepe
+ *  mirrorSkin      specchio steso sulla carta, con la sua stessa sagoma
  */
 import * as THREE from 'three';
+import { PC_W, PC_H, CORNER } from '../PlayCard';
 
 const NOISE = /* glsl */`
+  float sq(float x) { return x * x; }   /* pow() di un numero negativo dà pixel non validi */
   float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float vnoise(vec2 p) {
     vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -140,7 +142,7 @@ export function spectralWeapon({ kind = 'sword', glow = '#ff8a3a', metal = '#4a4
         float dn = texture2D(uNoise, vMapUv * 2.3).r;
         if (dn < uDis) discard;
         float edge = 1.0 - smoothstep(uDis, uDis + 0.07, dn);
-        float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.2);
+        float fr = pow(max(0.0, 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)))), 2.2);
         totalEmissiveRadiance += uGlow * (edge * 3.0 + fr * uRim);`);
   };
   const metalMat = new THREE.MeshStandardMaterial({ map: tex, color: metal, metalness: 0.85, roughness: 0.38, side: THREE.DoubleSide, transparent: true });
@@ -188,8 +190,8 @@ export function pillar({ color = '#ffd27a', height = 2.6, radius = 0.42, speed =
       void main() {
         float streak = fbm(vec2(vUv.x * 14.0, vUv.y * 2.5 - uTime * uSpeed));
         streak = smoothstep(0.35, 0.85, streak);
-        float fade = smoothstep(0.0, 0.05, vUv.y) * pow(1.0 - vUv.y, 2.2);
-        float core = pow(vFr, 1.2);
+        float fade = smoothstep(0.0, 0.05, vUv.y) * pow(max(0.0, 1.0 - vUv.y), 2.2);
+        float core = pow(max(0.0, vFr), 1.2);
         float base = exp(-vUv.y * 9.0);
         float a = (0.35 * core + streak * (0.5 + 0.8 * core) + base * 0.9) * fade * uA;
         gl_FragColor = vec4(uC * (1.2 + streak * 0.9 + base), a);
@@ -206,7 +208,7 @@ export function pillar({ color = '#ffd27a', height = 2.6, radius = 0.42, speed =
 /* ═══════ Cupola di protezione ═══════ */
 export function dome({ color = '#7ad0ff', radius = 0.85, hex = 9, squash = 0.75 } = {}) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uA: { value: 1 }, uReveal: { value: 0 }, uHit: { value: -10 }, uC: { value: new THREE.Color(color) }, uHex: { value: hex } },
+    uniforms: { uTime: { value: 0 }, uA: { value: 1 }, uReveal: { value: 0 }, uHit: { value: -10 }, uC: { value: new THREE.Color(color) }, uHex: { value: hex }, uRad: { value: radius } },
     vertexShader: /* glsl */`
       varying vec3 vP; varying vec2 vUv; varying float vFr;
       void main() {
@@ -217,19 +219,19 @@ export function dome({ color = '#7ad0ff', radius = 0.85, hex = 9, squash = 0.75 
       }`,
     fragmentShader: /* glsl */`
       ${NOISE}
-      uniform float uTime, uA, uReveal, uHit, uHex; uniform vec3 uC; varying vec3 vP; varying vec2 vUv; varying float vFr;
+      uniform float uTime, uA, uReveal, uHit, uHex, uRad; uniform vec3 uC; varying vec3 vP; varying vec2 vUv; varying float vFr;
       float hexEdge(vec2 p) {
         p.x *= 1.1547; p.y += mod(floor(p.x), 2.0) * 0.5;
         vec2 f = abs(fract(p) - 0.5);
         return abs(max(f.x * 1.5 + f.y, f.y * 2.0) - 1.0);
       }
       void main() {
-        float h = vP.y / ${radius.toFixed(3)};
+        float h = vP.y / uRad;
         if (h > uReveal) discard;
         float line = 1.0 - smoothstep(0.0, 0.08, hexEdge(vec2(vUv.x * uHex * 2.0, vUv.y * uHex)));
-        float fr = pow(1.0 - vFr, 2.5);
-        float front = exp(-pow((h - uReveal) * 14.0, 2.0));
-        float ripple = exp(-pow((length(vP.xz) - (uTime - uHit) * 2.2) * 6.0, 2.0)) * step(uHit, uTime) * exp(-(uTime - uHit) * 2.0);
+        float fr = pow(max(0.0, 1.0 - vFr), 2.5);
+        float front = exp(-sq((h - uReveal) * 14.0));
+        float ripple = exp(-sq((length(vP.xz) - (uTime - uHit) * 2.2) * 6.0)) * step(uHit, uTime) * exp(-(uTime - uHit) * 2.0);
         float shimmer = 0.6 + 0.4 * fbm(vUv * 8.0 + uTime * 0.4);
         float a = (fr * 0.75 + line * 0.28 * shimmer + front * 0.9 + ripple * 0.8 + 0.04) * uA;
         gl_FragColor = vec4(uC * (1.0 + front + ripple), a);
@@ -255,13 +257,15 @@ export function runeCircle({ color = '#ffcf6a', radius = 0.9, mode = 'runes', da
       void main() {
         vec2 d = (vUv - 0.5) * 2.0; float r = length(d); if (r > 1.0) discard;
         float ang = atan(d.y, d.x);
-        float an01 = fract(ang / 6.2832 + 0.5);
-        float drawn = step(an01, uDraw);
+        /* si disegna dall'alto verso i due lati insieme, con il fronte sfumato: prima partiva da sinistra,
+           a metà tavolo, e il taglio netto sembrava un difetto */
+        float side = abs(atan(d.x, d.y)) / 3.1416;
+        float drawn = 1.0 - smoothstep(uDraw * 1.1 - 0.1, uDraw * 1.1, side);
         float a = 0.0;
         ${MODE === 0 ? `
-        float ring = exp(-pow((r - 0.92) * 70.0, 2.0)) + exp(-pow((r - 0.62) * 70.0, 2.0)) + 0.6 * exp(-pow((r - 0.98) * 120.0, 2.0));
+        float ring = exp(-sq((r - 0.92) * 70.0)) + exp(-sq((r - 0.62) * 70.0)) + 0.6 * exp(-sq((r - 0.98) * 120.0));
         float ra = ang + uTime * uSpin;
-        float cell = floor(ra / 6.2832 * 28.0);
+        float cell = mod(floor(ra / 6.2832 * 28.0), 28.0);   // la runa a cavallo dei 180° non si spezza
         float inBand = step(0.66, r) * step(r, 0.88);
         vec2 g = vec2(fract(ra / 6.2832 * 28.0), (r - 0.66) / 0.22);
         /* runa: un'asta verticale più rami obliqui o orizzontali scelti dal seme della cella */
@@ -272,22 +276,25 @@ export function runeCircle({ color = '#ffcf6a', radius = 0.9, mode = 'runes', da
         glyph = max(glyph, step(0.35, hs) * step(abs(q.y - q.x * (hs2 > 0.5 ? 1.0 : -1.0) * 0.9 - 0.12), lw) * step(abs(q.x), 0.3));
         glyph = max(glyph, step(hs, 0.6) * step(abs(q.y + 0.2 - hs2 * 0.3), lw * 0.8) * step(abs(q.x), 0.28));
         glyph = max(glyph, step(0.7, hs2) * step(abs(q.y + q.x * 0.9 + 0.15), lw) * step(abs(q.x), 0.3));
-        glyph *= step(0.15, h21(vec2(cell, 9.0)));
         float star = 0.0;
         for (int i = 0; i < 5; i++) {
           float a1 = float(i) * 1.2566 - uTime * uSpin * 0.5; float a2 = a1 + 2.5133;
           vec2 p1 = vec2(cos(a1), sin(a1)) * 0.6; vec2 p2 = vec2(cos(a2), sin(a2)) * 0.6;
           vec2 pa = d - p1; vec2 ba = p2 - p1; float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-          star += exp(-pow(length(pa - ba * hh) * 90.0, 2.0));
+          star += exp(-sq(length(pa - ba * hh) * 90.0));
         }
         a = (ring + glyph * inBand * 0.8 + star * 0.7) * drawn + (1.0 - smoothstep(0.0, 0.62, r)) * 0.08;
         ` : MODE === 1 ? `
-        float spokes = exp(-pow(sin(ang * 6.0 + 0.3) * r * 22.0, 2.0)) * step(0.05, r);
-        float spiral = exp(-pow(sin(r * 34.0 + ang * 0.6 + sin(ang * 6.0) * 0.4) * 2.2, 2.0)) * step(0.12, r);
+        float spokes = exp(-sq(sin(ang * 6.0 + 0.3) * r * 22.0)) * step(0.05, r);
+        float spiral = exp(-sq(sin(r * 34.0 + ang + sin(ang * 6.0) * 0.4) * 2.2)) * step(0.12, r);
         float sag = 0.85 + 0.15 * sin(ang * 6.0 + 1.6);
         a = (spokes * 0.9 + spiral * 0.55 * sag) * drawn * (1.0 - smoothstep(0.85, 1.0, r));
         ` : `
-        float sw = fbm(vec2(ang * 1.5 + r * 6.0 - uTime * uSpin * 3.0, r * 3.0));
+        /* vortice: il rumore si legge su coordinate avvolte attorno al centro, non sull'angolo
+           (l'angolo salta da +180° a −180° e tagliava il disegno con una riga orizzontale) */
+        float tw = r * 4.2 - uTime * uSpin * 2.0;
+        vec2 wd = mat2(cos(tw), -sin(tw), sin(tw), cos(tw)) * d;
+        float sw = fbm(wd / (0.25 + r) * 2.1 + 5.3);
         a = smoothstep(0.35, 0.9, sw) * (1.0 - smoothstep(0.6, 1.0, r)) * drawn + (1.0 - smoothstep(0.0, 0.35, r)) * 0.9;
         `}
         a *= uA;
@@ -305,7 +312,7 @@ export function runeCircle({ color = '#ffcf6a', radius = 0.9, mode = 'runes', da
 /* ═══════ Globo luminoso ═══════ */
 export function orb({ color = '#8aff3a', core = '#ffffff', alpha = 0.85, wobble = 0.25 } = {}) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uA: { value: 1 }, uC: { value: new THREE.Color(color) }, uCore: { value: new THREE.Color(core) }, uW: { value: wobble } },
+    uniforms: { uTime: { value: 0 }, uA: { value: 1 }, uC: { value: new THREE.Color(color) }, uCore: { value: new THREE.Color(core) }, uW: { value: wobble }, uBody: { value: alpha } },
     vertexShader: /* glsl */`
       uniform float uTime, uW; varying vec3 vN; varying vec3 vV;
       ${NOISE}
@@ -317,12 +324,12 @@ export function orb({ color = '#8aff3a', core = '#ffffff', alpha = 0.85, wobble 
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      uniform float uA; uniform vec3 uC, uCore; varying vec3 vN; varying vec3 vV;
+      uniform float uA, uBody; uniform vec3 uC, uCore; varying vec3 vN; varying vec3 vV;
       void main() {
         float f = pow(1.0 - max(0.0, dot(vN, vV)), 2.0);
         vec3 col = mix(uCore * 0.9, uC * 2.0, smoothstep(0.0, 0.8, f));
         float spec = pow(max(0.0, dot(reflect(-vV, vN), normalize(vec3(-0.4, 0.8, 0.5)))), 40.0);
-        gl_FragColor = vec4(col + spec * 1.5, (${alpha.toFixed(2)} + 0.15 * f) * uA);
+        gl_FragColor = vec4(col + spec * 1.5, (uBody + 0.15 * f) * uA);
       }`,
     transparent: true, depthWrite: false,
   });
@@ -408,7 +415,7 @@ export function lightning({ color = '#bfe0ff', width = 0.05, segs = 22 } = {}) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { uA: { value: 0 }, uC: { value: new THREE.Color(color) } },
     vertexShader: VUV,
-    fragmentShader: 'uniform float uA; uniform vec3 uC; varying vec2 vUv; void main(){ float c = 1.0 - abs(vUv.x - 0.5) * 2.0; gl_FragColor = vec4(mix(uC, vec3(1.0), pow(c, 3.0)) * 1.6, pow(c, 1.5) * uA); }',
+    fragmentShader: 'uniform float uA; uniform vec3 uC; varying vec2 vUv; void main(){ float c = max(0.0, 1.0 - abs(vUv.x - 0.5) * 2.0); gl_FragColor = vec4(mix(uC, vec3(1.0), pow(c, 3.0)) * 1.6, pow(c, 1.5) * uA); }',
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   });
   const m = new THREE.Mesh(geo, mat);
@@ -437,33 +444,83 @@ export function lightning({ color = '#bfe0ff', width = 0.05, segs = 22 } = {}) {
   return { obj: m, u: mat.uniforms, strike, update() { return true; }, dispose() { geo.dispose(); mat.dispose(); } };
 }
 
-/* ═══════ Lastra di specchio ═══════ */
-export function mirrorPane({ color = '#b89aff', w = 0.9, h = 1.25 } = {}) {
+/* ═══════ Specchio aderente alla carta ═══════
+   Ha la stessa sagoma del Cavaliere (angoli tondi compresi) e sta disteso sopra di lui:
+   argento scuro che sale dal basso, riflessi che scorrono, cornice che brilla, crepe. */
+export function mirrorSkin({ color = '#b89aff', scale = 1.5 } = {}) {
+  const w = PC_W * scale; const h = PC_H * scale;
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uA: { value: 0 }, uCrack: { value: 0 }, uC: { value: new THREE.Color(color) } },
+    uniforms: { uTime: { value: 0 }, uA: { value: 0 }, uReveal: { value: 0 }, uCrack: { value: 0 }, uC: { value: new THREE.Color(color) }, uSize: { value: new THREE.Vector2(w, h) }, uR: { value: CORNER * scale } },
     vertexShader: VUV,
     fragmentShader: /* glsl */`
       ${NOISE}
-      uniform float uTime, uA, uCrack; uniform vec3 uC; varying vec2 vUv;
+      uniform float uTime, uA, uReveal, uCrack, uR; uniform vec3 uC; uniform vec2 uSize; varying vec2 vUv;
       void main() {
-        vec2 p = vUv - 0.5;
-        float frame = smoothstep(0.47, 0.44, max(abs(p.x), abs(p.y) * 0.98));
-        float border = frame * (1.0 - smoothstep(0.44, 0.41, max(abs(p.x), abs(p.y) * 0.98)));
-        float sheen = exp(-pow((p.x + p.y * 0.6 - fract(uTime * 0.45) * 2.0 + 1.0) * 6.0, 2.0));
-        float depth = fbm(vUv * 3.0 + vec2(uTime * 0.1, 0.0));
-        vec3 col = mix(vec3(0.02, 0.02, 0.05), uC * 0.35, depth) + uC * sheen * 0.9 + uC * border * 1.4;
-        /* crepe a raggiera dal centro */
-        float ang = atan(p.y, p.x); float r = length(p);
-        float cr = exp(-pow(sin(ang * 7.0 + vnoise(vec2(r * 9.0, ang)) * 2.0) * r * 30.0, 2.0)) * step(r, uCrack * 0.6);
-        col += vec3(1.0) * cr * 0.9;
-        gl_FragColor = vec4(col, frame * uA * (0.85 + 0.15 * sheen));
+        vec2 p = (vUv - 0.5) * uSize;
+        /* distanza dal bordo della carta: negativa dentro, zero sul filo */
+        vec2 q = abs(p) - uSize * 0.5 + uR;
+        float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uR;
+        float aa = fwidth(box) + 1e-4;
+        float inside = 1.0 - smoothstep(-aa, 0.0, box);
+        if (inside <= 0.0) discard;
+        /* l'argento sale dal bordo vicino, con un fronte liquido */
+        float front = uReveal * 1.15 - vUv.y - (fbm(vec2(vUv.x * 4.0, uTime * 0.6)) - 0.5) * 0.12;
+        float cover = smoothstep(0.0, 0.05, front);
+        float lip = exp(-sq(front * 22.0)) * step(uReveal, 1.02);
+        float ring = smoothstep(-0.05, -0.012, box);
+        /* riflessi: due fasci obliqui che attraversano il vetro e un velo che ondeggia */
+        float s1 = exp(-sq((p.x + p.y * 0.55 + 1.1 - mod(uTime * 1.1, 2.6)) * 5.0));
+        float s2 = exp(-sq((p.x + p.y * 0.55 + 1.45 - mod(uTime * 1.1, 2.6)) * 16.0));
+        float veil = fbm(p * 3.0 + vec2(uTime * 0.12, -uTime * 0.08));
+        vec3 silver = mix(vec3(0.05, 0.05, 0.1), mix(uC, vec3(0.85, 0.88, 1.0), 0.45) * 0.55, veil);
+        vec3 col = silver + (uC * 0.6 + 0.4) * (s1 * 0.5 + s2 * 0.9) + (uC * 0.5 + 0.5) * ring * 1.1 + vec3(1.0) * lip * 1.4;
+        float ang = atan(p.y, p.x); float r = length(p) / uSize.x;
+        float cr = exp(-sq(sin(ang * 7.0 + vnoise(p * 7.0 + 3.0) * 2.0) * r * 34.0)) * step(r, uCrack * 1.1) * step(0.01, uCrack);
+        col += cr * 1.2;
+        float a = max(cover * (0.52 + 0.3 * (s1 + s2) + 0.4 * ring), max(lip, cr * 0.9));
+        gl_FragColor = vec4(col, a * inside * uA);
       }`,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
   });
   const geo = new THREE.PlaneGeometry(w, h);
+  geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, mat);
+  m.renderOrder = 36;
+  return { obj: m, u: mat.uniforms, update(t) { mat.uniforms.uTime.value = t; return true; }, dispose() { geo.dispose(); mat.dispose(); } };
+}
+
+/* ═══════ Scia della lama: mezzaluna che si disegna e svanisce ═══════ */
+export function slashArc({ color = '#ffd9a0', radius = 0.95 } = {}) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uK: { value: 0 }, uA: { value: 0 }, uC: { value: new THREE.Color(color) } },
+    vertexShader: VUV,
+    fragmentShader: /* glsl */`
+      ${NOISE}
+      uniform float uK, uA; uniform vec3 uC; varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float r = length(p);
+        /* arco di 200° nella metà alta: 0 a sinistra, 1 a destra (la giuntura di atan resta fuori, in basso) */
+        float u = (atan(p.x, p.y) / 1.745 + 1.0) * 0.5;
+        if (u < 0.0 || u > 1.0) discard;
+        float head = uK * 1.25;
+        float tail = smoothstep(head - 0.85, head, u) * step(u, head);
+        float body = sin(clamp(u, 0.0, 1.0) * 3.1416);
+        float thick = 0.26 * body * (0.35 + 0.65 * tail);
+        float edge = 0.86;                                     // filo esterno netto, interno sfumato
+        float blade = smoothstep(edge - thick, edge, r) * (1.0 - smoothstep(edge, edge + 0.025, r));
+        float streak = 0.65 + 0.35 * vnoise(vec2(r * 46.0, u * 3.0));
+        float core = smoothstep(edge - 0.06, edge, r) * (1.0 - smoothstep(edge, edge + 0.02, r));
+        float a = (blade * streak * 0.75 + core) * tail * uA;
+        gl_FragColor = vec4(mix(uC, vec3(1.0), core * 0.8) * (1.1 + core), a);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  });
+  const geo = new THREE.PlaneGeometry(radius * 2, radius * 2);
+  geo.rotateX(-Math.PI / 2);
   const m = new THREE.Mesh(geo, mat);
   m.renderOrder = 46;
-  return { obj: m, u: mat.uniforms, update(t) { mat.uniforms.uTime.value = t; return true; }, dispose() { geo.dispose(); mat.dispose(); } };
+  return { obj: m, u: mat.uniforms, update() { return true; }, dispose() { geo.dispose(); mat.dispose(); } };
 }
 
 export { smooth };

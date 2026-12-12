@@ -12,7 +12,7 @@ import '@fontsource/im-fell-english/400-italic.css';
 import { play } from '../audio/fateAudio';
 import { AudioSettingsButton } from '../../components/AudioSettings';
 import { setCursor, cursorStyle } from './cursor';
-import useMatchStore, { reasonText } from '../match/matchStore';
+import useMatchStore, { reasonText, shownBattle } from '../match/matchStore';
 import { getEffectiveStats, attackBlockReason } from '../../engine';
 import { setSelectedDeck } from '../../services/deckTools';
 import { DIFFICULTIES, DIFFICULTY_IDS, DEFAULT_DIFFICULTY, difficultyOf, rewardFor } from '../logic/difficulty';
@@ -28,6 +28,8 @@ import { closeRoom } from '../online/room';
 import { useMyDecks } from './useMyDecks';
 import PhoneHUD, { PHONE_CSS, RotateHint } from './PhoneHUD';
 import { useDevice, isTouchDevice } from './device';
+import CardCanvas from './CardCanvas';
+import { Coin, TurnNote, StartTip, Legend, BuffTip, NOTES_CSS } from './MatchNotes';
 import { setFxSettings } from '../scene/cine/settings';
 
 const GOLD = '#c9a84c';
@@ -60,10 +62,11 @@ const CSS = `
 .cine-label-sub { font: italic 15px "IM Fell English", Georgia, serif; color: #f4e6c8; text-shadow: 0 0 6px #000, 0 1px 0 #000; margin-top: 1px; }
 @keyframes cine-banner { 0% { opacity: 0; letter-spacing: .5em; filter: blur(8px) } 22% { opacity: 1; letter-spacing: .14em; filter: none } 78% { opacity: 1 } 100% { opacity: 0; letter-spacing: .1em } }
 @keyframes cine-rule { 0% { transform: scaleX(0) } 30% { transform: scaleX(1) } 100% { transform: scaleX(1) } }
-.cine-banner { position: absolute; left: 22%; right: 22%; top: 30%; text-align: center; animation: cine-banner 1.8s ease-out forwards; }
+.cine-banner { position: absolute; left: 14%; right: 14%; top: 30%; text-align: center; animation: cine-banner 1.8s ease-out forwards; }
 .cine-banner-title { font: 700 clamp(26px, 4.2vw, 56px) Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: .14em; color: var(--c); text-shadow: 0 0 24px var(--c), 0 0 6px #000, 0 3px 0 #000; }
 .cine-banner-rule { width: min(46vw, 520px); height: 2px; margin: 8px auto; background: linear-gradient(90deg, transparent, var(--c), transparent); animation: cine-rule 1.8s ease-out forwards; }
 .cine-banner-sub { font: italic clamp(14px, 1.6vw, 20px) "IM Fell English", Georgia, serif; color: #f4e6c8; letter-spacing: .3em; text-transform: uppercase; text-shadow: 0 0 8px #000; }
+.cine-banner-text { margin-top: 6px; font: italic clamp(15px, 1.5vw, 19px) "IM Fell English", Georgia, serif; letter-spacing: .01em; color: #f4e6c8; text-shadow: 0 0 8px #000, 0 1px 2px #000; }
 @media (max-width: 640px) {
   .cine-label { white-space: normal; width: min(84vw, 340px); }
   .cine-label-title { font-size: 19px; flex-wrap: wrap; justify-content: center; line-height: 1.15; }
@@ -90,8 +93,6 @@ const CSS = `
 }
 @keyframes fate-egg-coin { 0% { transform: translateY(-40px) scale(0.4) rotate(-200deg); opacity: 0 } 60% { transform: translateY(4px) scale(1.15) rotate(10deg); opacity: 1 } 100% { transform: none; opacity: 1 } }
 @keyframes fate-egg { 0% { transform: translateY(30px) scale(0.85); opacity: 0 } 100% { transform: none; opacity: 1 } }
-@keyframes fate-coin { 0% { transform: rotateY(0) scale(0.6) } 70% { transform: rotateY(1440deg) scale(1.1) } 100% { transform: rotateY(1800deg) scale(1) } }
-@keyframes fate-coin-out { to { opacity: 0; visibility: hidden } }
 @keyframes fate-fade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 @keyframes fate-pulse { 0%,100% { box-shadow: 0 0 0 0 #c0302066, inset 0 0 12px #000 } 50% { box-shadow: 0 0 0 7px #c0302000, inset 0 0 12px #000 } }
 .fate-root, .fate-root button, .fate-root a { cursor: ${cursorStyle}; }
@@ -99,7 +100,10 @@ const CSS = `
 .fate-btn:not(:disabled):hover { filter: brightness(1.18); }
 .fate-btn:not(:disabled):active { transform: translateY(1px); }
 .fate-range { accent-color: #c9a84c; width: 100%; }
-`;
+/* a destra del riquadro del turno c'è la leggenda dei comandi; sugli schermi stretti lascia il posto */
+@media (min-width: 1101px) { .fate-actions { right: 148px !important; } }
+@media (max-width: 1100px) { .fate-legend { display: none !important; } }
+${NOTES_CSS}`;
 
 function Btn({ children, onClick, disabled, primary, danger, small, title, style }) {
   return (
@@ -157,10 +161,11 @@ function PaGem({ on }) {
 
 function PlayerBar({ p, align }) {
   const match = useMatchStore((s) => s.match);
-  const side = match.battle[p === 1 ? 'p1' : 'p2'];
+  const b = useMatchStore(shownBattle);             // numeri a fine animazione
+  const side = b[p === 1 ? 'p1' : 'p2'];
   const player = match.players[p];
   const k = side.activeCard;
-  const st = k ? getEffectiveStats(k, match.battle.activeTerrain, match.battle[p === 1 ? 'p2' : 'p1'].activeCard) : null;
+  const st = k ? getEffectiveStats(k, b.activeTerrain, b[p === 1 ? 'p2' : 'p1'].activeCard) : null;
   const total = KNIGHTS_PER_PLAYER;
   const lost = total - side.cardsLeft - (k ? 1 : 0);
   const active = match.status === 'playing' && match.battle.turn === p;
@@ -235,7 +240,8 @@ function PlayerBar({ p, align }) {
 /* ═══════ Azioni ═══════ */
 function Actions() {
   const s = useMatchStore();
-  const { match, aiBusy, fallen } = s;
+  const { match, aiBusy } = s;
+  const fallen = s.fallShown;
   const b = match.battle;
   const canAct = s.canAct();
   const atkReason = canAct ? attackBlockReason(b, 1) : null;
@@ -264,9 +270,6 @@ function Actions() {
         {blinded && b.turn === 1 ? t('game.blocked') : b.hasAttacked && b.turn === 1 ? t('game.done') : t('game.attack')}
       </button>
       <Btn primary disabled={!canAct} onClick={() => s.command({ type: 'endTurn' })} style={{ width: '100%', textAlign: 'center' }}>{t('game.endTurn')}</Btn>
-      <div className="fate-actions-hint" style={{ fontSize: 12, fontStyle: 'italic', opacity: 0.7, lineHeight: 1.3, textAlign: 'center' }}>
-        {t('game.controls')}
-      </div>
       {aiBusy && <div style={{ fontSize: 12, fontStyle: 'italic', opacity: 0.6 }}>{t('game.thinking')}</div>}
     </div>
   );
@@ -286,29 +289,10 @@ function Log() {
 /** Anteprima grande della carta sotto il mouse */
 function Preview() {
   const preview = useMatchStore((s) => s.preview);
-  if (!preview?.url) return null;
+  if (!preview?.canvas) return null;
   return (
     <div style={{ position: 'absolute', left: 16, top: 156, width: 'min(300px, 26vw)', pointerEvents: 'none', animation: 'fate-fade 0.12s ease-out' }}>
-      <img src={preview.url} alt={preview.title} style={{ width: '100%', display: 'block', filter: 'drop-shadow(0 12px 30px #000)' }} />
-    </div>
-  );
-}
-
-function Coin() {
-  const coin = useMatchStore((s) => s.coin);
-  const players = useMatchStore((s) => s.match?.players);
-  if (!coin || !players) return null;
-  return (
-    /* sparisce da sola a fine lancio (prima che lo stato venga pulito) */
-    <div key={coin.id} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', animation: 'fate-coin-out 0.3s 1.85s forwards' }}>
-      <div style={{
-        width: 110, height: 110, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #ffe9a0, #b08a2a 60%, #6a4a10)',
-        border: '4px solid #f2d06a', boxShadow: '0 0 40px #000', animation: 'fate-coin 1.4s ease-out forwards',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, color: '#5a3a08', fontFamily: TITLE_FONT,
-      }}>{coin.first === 1 ? '♞' : '☠'}</div>
-      <div style={{ marginTop: 16, fontFamily: TITLE_FONT, fontSize: 22, color: '#f4e6c8', textShadow: '0 2px 8px #000', animation: 'fate-fade 0.4s 1.2s both' }}>
-        {coin.first === 1 ? t('game.youStart') : t('game.theyStart', { name: players[2].name })}
-      </div>
+      <CardCanvas source={preview.canvas} title={preview.title} style={{ width: '100%', display: 'block', filter: 'drop-shadow(0 12px 30px #000)' }} />
     </div>
   );
 }
@@ -561,8 +545,11 @@ export default function MatchHUD({ room = null }) {
         <style>{CSS}{PHONE_CSS}</style>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%)' }} />
         {/* la moneta del lancio sta sotto la carta aperta e i cassetti */}
-        <Coin />
         <PhoneHUD />
+        <TurnNote />
+        <StartTip phone />
+        <Coin />
+        <BuffTip />
         <div style={{ pointerEvents: 'auto' }}>
           {room ? <OnlinePanel param={room} /> : !match && <StartPanel />}
           <CoinEggPopup />
@@ -581,6 +568,7 @@ export default function MatchHUD({ room = null }) {
         {match && <PlayerBar p={1} align="left" />}
         {match && <PlayerBar p={2} align="right" />}
         {match && <Actions />}
+        {match?.status === 'playing' && <Legend style={{ position: 'absolute', right: 10, bottom: 18 }} />}
         {match && <Log />}
         {match?.campaign && <CampaignBox />}
         <OnlineStatus className="on-top" />
@@ -608,7 +596,10 @@ export default function MatchHUD({ room = null }) {
         <CoinEggPopup />
         {match && <GameOver />}
       </div>
+      <TurnNote />
+      <StartTip />
       <Coin />
+      <BuffTip />
     </div>
   );
 }

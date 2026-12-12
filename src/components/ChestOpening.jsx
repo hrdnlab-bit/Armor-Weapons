@@ -35,6 +35,10 @@ const RARITY = {
 const TYPE_ORDER = { knight: 0, weapon: 1, shield: 2, item: 3, terrain: 4 };
 const BY_ID = new Map(CARD_CATALOG.map((c) => [c.catalogId, c]));
 const CARD_GAP = 0.14;          // secondi fra una carta e la successiva
+/* posizione del forziere sulla tela a tutto schermo (chest/ChestRig.jsx): centro, poi in basso sotto le carte */
+const fit = (W, H) => Math.min(520, H * 0.7, W * 0.98);
+const big = (W, H) => ({ x: W / 2, y: H * 0.14 + fit(W, H) / 2, h: fit(W, H) });
+const low = (W, H) => ({ x: W / 2, y: H * 0.44 + fit(W, H) / 2, h: fit(W, H) * 0.62 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ── Una carta che esce dal forziere e si posa nella griglia ── */
@@ -138,16 +142,13 @@ export default function ChestOpening({ onClose, onCardsAdded }) {
 
       {/* forziere 3D: in basso nella rivelazione, per lasciare spazio alle carte */}
       <motion.div
-        className="absolute left-1/2"
-        style={{ width: 'min(720px, 96vw)', height: 'min(520px, 70vh)', x: '-50%' }}
-        animate={revealing ? { top: '44%', scale: 0.62 } : { top: '14%', scale: 1 }}
-        transition={{ duration: 0.9, ease: 'easeInOut' }}
+        className="absolute inset-0"
         onClick={phase === 'sealed' ? handleOpen : undefined}
         role={phase === 'sealed' ? 'button' : undefined}
         aria-label={phase === 'sealed' ? t('chest.open') : undefined}
       >
         <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-fantasy-gold font-display">Il forziere arriva…</div>}>
-          <Chest3D phase={phase === 'done' ? 'reveal' : phase} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+          <Chest3D frame={revealing ? low : big} phase={phase === 'done' ? 'reveal' : phase} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
         </Suspense>
       </motion.div>
 

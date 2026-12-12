@@ -201,17 +201,18 @@ function statCircle(ctx, cx, value, label, color, boosted) {
   ctx.restore();
 }
 
-/**
- * Disegna la faccia di una carta di gioco.
- * @param {object} card    carta del motore (Cavaliere o equipaggiamento)
- * @param {object} [stats] statistiche effettive del Cavaliere ({atk,def,pa}) se in campo
- * @param {object} [extra] { turns } per un terreno attivo
- */
-function paint(card, stats, extra = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.width = TEX_W;
-  canvas.height = TEX_H;
-  const ctx = canvas.getContext('2d');
+/* Fondo di ogni carta (illustrazione, cornice, nome, testo), dipinto una volta sola: quando cambia un
+   numero si copia il fondo e si ridisegnano solo i tre cerchi, senza ombre e testi da rifare.
+   willReadFrequently: la tela resta in memoria normale, la GPU riceve pixel già pronti. */
+const bases = new Map();
+const BASES_MAX = 90;
+const newCanvas = () => { const c = document.createElement('canvas'); c.width = TEX_W; c.height = TEX_H; return c; };
+function paintBase(card) {
+  const key = `${card.catalogId ?? card.id}|${card.name}|${images.art.has(card.catalogId)}`;
+  const old = bases.get(key);
+  if (old) { bases.delete(key); bases.set(key, old); return old; }
+  const canvas = newCanvas();
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const type = cardType(card);
   const cat = catalogOf(card);
 
@@ -281,6 +282,23 @@ function paint(card, stats, extra = {}) {
     ctx.restore();
   }
 
+  bases.set(key, canvas);
+  if (bases.size > BASES_MAX) bases.delete(bases.keys().next().value);
+  return canvas;
+}
+
+/**
+ * Disegna la faccia di una carta di gioco.
+ * @param {object} card    carta del motore (Cavaliere o equipaggiamento)
+ * @param {object} [stats] statistiche effettive del Cavaliere ({atk,def,pa}) se in campo
+ * @param {object} [extra] { turns } per un terreno attivo
+ */
+function paint(card, stats, extra = {}) {
+  const canvas = newCanvas();
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(paintBase(card), 0, 0);
+  const type = cardType(card);
+
   /* statistiche */
   const st = ZONES.stats;
   if (type === 'knight') {
@@ -328,8 +346,10 @@ function cached(key, make) {
 
 /** Texture della faccia di una carta di gioco */
 export function cardFace(card, stats, extra = {}) {
-  const s = stats ? `${stats.atk}/${stats.def}/${stats.pa}` : '';
-  const key = `c|${card.id}|${card.name}|${card.atk}|${card.def}|${card.pa}|${card.bonus}|${card.cu}|${s}|${extra.turns ?? ''}`;
+  const own = stats ?? (cardType(card) === 'knight' ? card : null);      // senza stats valgono i numeri della carta
+  const s = own ? `${own.atk}/${own.def}/${own.pa}` : '';
+  /* copie della stessa carta condividono la texture (prima se ne dipingeva una per copia) */
+  const key = `c|${card.catalogId ?? card.id}|${card.name}|${card.bonus}|${card.cu}|${s}|${extra.turns ?? ''}|${card.baseAtk ?? ''}/${card.maxDef ?? card.baseDef ?? ''}/${card.basePa ?? ''}`;
   return cached(key, () => paint(card, stats, extra));
 }
 

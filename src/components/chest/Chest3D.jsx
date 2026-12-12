@@ -6,12 +6,14 @@
  *   sealed — galleggia piano, bagliore sotto, serratura chiusa
  *   unlock — trema, il coperchio sbatte contro la serratura, la serratura si sgancia
  *   open   — il coperchio si spalanca, luce dorata dall'interno, scintille e polvere
+ * La tela copre sempre tutto lo schermo: `frame` dice dove sta il forziere (vedi ChestRig.jsx).
  *   reveal — resta aperto e scende un po' per lasciare spazio alle carte
  */
 import { Suspense, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import ChestRig from './ChestRig';
 
 const MODEL = '/fate/models/treasure_chest/treasure_chest.gltf';
 const LID_OPEN = -1.95;                 // radianti: coperchio spalancato all'indietro
@@ -51,7 +53,7 @@ function makeGlow() {
   return t;
 }
 
-function Particles({ start, count, kind }) {
+function Particles({ start, count, kind, rig }) {
   const sprite = useMemo(makeSprite, []);
   const { geo, seeds } = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -69,6 +71,7 @@ function Particles({ start, count, kind }) {
   }, [count, kind]);
   const mat = useRef();
   useFrame(() => {
+    if (mat.current) mat.current.size = (kind === 'spark' ? 0.05 : 0.09) * rig.current.k;   // stessa misura di prima, quale che sia la tela
     const t0 = start.current;
     const pos = geo.attributes.position.array;
     const col = geo.attributes.color.array;
@@ -208,7 +211,8 @@ function ChestModel({ phase, phaseStart, openStart }) {
   );
 }
 
-function Scene({ phase }) {
+function Scene({ phase, frame }) {
+  const rig = useRef({ k: 1 });
   const phaseStart = useRef(performance.now() / 1000);
   const openStart = useRef(null);
   const last = useRef(phase);
@@ -224,6 +228,7 @@ function Scene({ phase }) {
   dust.current = openStart.current;
   return (
     <>
+      <ChestRig frame={frame} look={[0, 0.38, 0]} out={rig} />
       <ambientLight intensity={0.3} color="#a08c78" />
       <hemisphereLight args={['#ffe2b8', '#2a1a10', 0.35]} />
       <spotLight position={[1.4, 2.6, 2.4]} angle={0.55} penumbra={0.9} intensity={34} decay={1.6} color="#ffd8a8" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005} />
@@ -235,22 +240,21 @@ function Scene({ phase }) {
       <Suspense fallback={null}>
         <ChestModel phase={phase} phaseStart={phaseStart} openStart={openStart} />
       </Suspense>
-      <Particles start={sparks} count={140} kind="spark" />
-      <Particles start={dust} count={60} kind="dust" />
+      <Particles start={sparks} count={140} kind="spark" rig={rig} />
+      <Particles start={dust} count={60} kind="dust" rig={rig} />
     </>
   );
 }
 
-export default function Chest3D({ phase, style }) {
+export default function Chest3D({ phase, style, frame }) {
   return (
     <Canvas
       shadows="percentage" dpr={[1, 2]}
       camera={{ position: [0, 1.05, 2.25], fov: 34, near: 0.05, far: 30 }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.38, 0)}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       style={{ position: 'absolute', inset: 0, ...style }}
     >
-      <Scene phase={phase} />
+      <Scene phase={phase} frame={frame} />
     </Canvas>
   );
 }

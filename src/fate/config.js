@@ -15,7 +15,10 @@ export const MATCH_TIMING = {
   aiThink: 900,        // pausa dell'IA prima di ogni azione
   aiAfterPlay: 1500,   // pausa in più dopo una carta giocata (per leggerla al centro)
   fall: 1200,          // caduta di un Cavaliere prima del rimpiazzo
-  showcase: 1300,      // (non più usato dalla coda: vedi PLAY_ANIM)
+  coin: 3600,          // moneta iniziale: lancio (1.5 s) e "Inizi tu" ben leggibile
+  coinStart: 3100,     // da qui può muovere chi inizia
+  turnNote: 1700,      // scritta a schermo quando il turno passa
+  startTip: 9000,      // promemoria dei comandi a inizio partita
 };
 
 /** Sequenza di una carta giocata (secondi): arriva al centro → pausa di lettura → vola a destinazione.

@@ -103,6 +103,11 @@ export function drawKnight(state, playerNum) {
   }
   const events = [{ type: 'knightDraw', playerNum, card: clone(me.activeCard) }];
   if (defUp) events.push({ type: 'fx', key: 'firstDef', by: playerNum, target: playerNum, card: card.name, n: defUp });
+  /* Azrael il Silente è immune all'accecamento: entrando si scrolla di dosso la Sabbia rimasta */
+  if (card.catalogId === 'K006' && me.buffs.some((b) => b.id === 'noAttack' && b.src === 'sabbia')) {
+    me.buffs = me.buffs.filter((b) => !(b.id === 'noAttack' && b.src === 'sabbia'));
+    events.push({ type: 'fx', key: 'immune', by: playerNum, target: playerNum, card: 'Sabbia negli Occhi' });
+  }
   onKnightDeployed(s, playerNum, events);
   return { state: s, events, ok: true, card: me.activeCard };
 }
@@ -340,7 +345,9 @@ export function removeDeadKnight(state, playerNum) {
   const s = clone(state);
   const p = s[pKey(playerNum)];
   p.activeCard = null;
-  p.buffs = p.buffs.filter((b) => BUFFS[b.id]?.persist);
+  /* Sabbia negli Occhi: "il nemico non può attaccare nel suo prossimo turno" vale per il giocatore.
+     Se il Cavaliere accecato cade prima, anche quello che lo rimpiazza salta l'attacco */
+  p.buffs = p.buffs.filter((b) => BUFFS[b.id]?.persist || (b.id === 'noAttack' && b.src === 'sabbia'));
   p.hiddenOriginalCard = null;
   const res = checkWin(s);
   return { state: res.state, events: res.events, ok: true };

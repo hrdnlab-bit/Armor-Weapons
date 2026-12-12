@@ -11,6 +11,11 @@ import { t } from '../../i18n';
 
 const Chest3D = lazy(() => import('../../components/chest/Chest3D'));
 const SITE = { site: true };
+/* dove sta il forziere: intero al centro, poi più piccolo in alto per lasciare posto agli Stendardi.
+   La tela è a tutto schermo, quindi coperchio, luce e scintille non si tagliano più */
+const fit = (W, H) => Math.min(460, H * 0.6, W * 0.98);
+const big = (W, H) => ({ x: W / 2, y: H * 0.5, h: fit(W, H) });
+const small = (W, H) => ({ x: W / 2, y: H * 0.46, h: fit(W, H) * 0.72 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export default function BannerChest({ onOpen, onClose, current }) {
@@ -43,16 +48,13 @@ export default function BannerChest({ onOpen, onClose, current }) {
         animate={{ opacity: phase === 'sealed' ? 0.25 : 1 }} transition={{ duration: 0.8 }}
       />
       <motion.div
-        className="absolute left-1/2"
-        style={{ width: 'min(640px, 96vw)', height: 'min(460px, 60vh)', x: '-50%' }}
-        animate={revealing ? { top: '22%', scale: 0.62 } : { top: '16%', scale: 1 }}
-        transition={{ duration: 0.8, ease: 'easeInOut' }}
+        className="absolute inset-0"
         onClick={open}
         role={phase === 'sealed' ? 'button' : undefined}
         aria-label={phase === 'sealed' ? t('campaign.chest.tap') : undefined}
       >
         <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-fantasy-gold font-display">{t('campaign.chest.loading')}</div>}>
-          <Chest3D phase={phase === 'done' ? 'reveal' : phase} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+          <Chest3D frame={revealing ? small : big} phase={phase === 'done' ? 'reveal' : phase} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
         </Suspense>
       </motion.div>
 

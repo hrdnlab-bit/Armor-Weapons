@@ -29,6 +29,7 @@ export const CINE = {
   flashColor: new THREE.Color('#ffffff'),
   env: [],                  // inviluppi attivi { ch, peak, t0, a, h, r, ease }
   running: 0,               // sequenze in corso (anche le piccole degli effetti)
+  prewarm: false,           // caricamento: la catena di post-produzione gira comunque (Warmup.jsx)
   skipId: 0,                // aumenta a ogni clic di salto
 };
 
@@ -75,7 +76,7 @@ export function stepCine(dtReal) {
 /** Ci sono effetti di post-produzione da disegnare? */
 export function postActive() {
   const c = CINE.ch;
-  return CINE.running > 0 || c.bloom > 0.001 || c.aberr > 0.001 || c.vignette > 0.001 || c.flash > 0.001 || c.dim > 0.001 || c.letterbox > 0.001 || c.desat > 0.001 || c.radial > 0.001;
+  return CINE.prewarm || CINE.running > 0 || c.bloom > 0.001 || c.aberr > 0.001 || c.vignette > 0.001 || c.flash > 0.001 || c.dim > 0.001 || c.letterbox > 0.001 || c.desat > 0.001 || c.radial > 0.001;
 }
 
 /** Salto: chiude in fretta tutti gli inviluppi (0.18 s) */

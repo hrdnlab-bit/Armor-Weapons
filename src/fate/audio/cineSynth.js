@@ -26,6 +26,12 @@ function buffers(ctx) {
   }
 }
 
+/** Prepara il rumore di base durante il caricamento (2 s di campioni: al primo uso si sentirebbe uno scatto) */
+export function primeSynth() {
+  const bus = audioBus('combat');
+  if (bus) { try { buffers(bus.ctx); } catch { /* audio non disponibile */ } }
+}
+
 let curve = null;
 function drive(ctx, amount = 2.5) {
   const ws = ctx.createWaveShaper();
