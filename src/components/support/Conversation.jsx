@@ -15,7 +15,7 @@ const STATUS_STYLE = {
   closed: 'border-white/15 text-fantasy-silver bg-white/5',
 };
 export function StatusChip({ status }) {
-  return <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[status]}`}>{t(`support.status.${status}`)}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold ${STATUS_STYLE[status]}`}>{t(`support.status.${status}`)}</span>;
 }
 export function ErrorNote({ error }) {
   return error ? <p role="alert" className="rounded-lg border border-[#b3422f]/50 bg-[#8a0303]/15 px-3 py-2 text-sm text-[#ffb3a4]">{t(`support.err.${error}`)}</p> : null;
@@ -148,10 +148,10 @@ export default function Conversation({ ticket, user, asAdmin = false, header, on
             const mine = m.from_admin === asAdmin;
             return (
               <li key={m.id} className={`max-w-[85%] sm:max-w-[75%] ${mine ? 'self-end' : 'self-start'}`}>
-                <p className={`mb-1 text-[11px] text-fantasy-silver ${mine ? 'text-right' : ''}`}>
+                <p className={`mb-1 text-[0.6875rem] text-fantasy-silver ${mine ? 'text-right' : ''}`}>
                   {mine ? t('support.you') : m.from_admin ? t('support.operator') : (ticket.username || t('support.user'))} · <time dateTime={m.created_at}>{fmtDate(m.created_at)}</time>
                 </p>
-                <div className={`rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${mine ? 'rounded-tr-sm bg-[#3a2b12] text-[#fbefd2]' : 'rounded-tl-sm bg-[#1c1826] text-[#ece6f5]'}`}>
+                <div className={`rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-relaxed ${mine ? 'rounded-tr-sm bg-[#3a2b12] text-[#fbefd2]' : 'rounded-tl-sm bg-[#1c1826] text-[#ece6f5]'}`}>
                   {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                   {m.attachments?.length > 0 && <Attachments paths={m.attachments} />}
                 </div>
@@ -165,13 +165,13 @@ export default function Conversation({ ticket, user, asAdmin = false, header, on
         <ShotList shots={shots} onRemove={remove} />
         <div className="flex items-end gap-2">
           <ShotButton onAdd={add} className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-fantasy-border text-fantasy-silver hover:border-fantasy-gold/60 hover:text-fantasy-gold">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 9.200h.01" /></svg>
+            <svg width="1.25rem" height="1.25rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 9.200h.01" /></svg>
           </ShotButton>
           <textarea
             value={text} onChange={(e) => setText(e.target.value)} onPaste={onPaste} rows={Math.min(6, Math.max(1, text.split('\n').length))} maxLength={4000}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }}
             placeholder={ticket.status === 'closed' && !asAdmin ? t('support.writeReopen') : t('support.write')} aria-label={t('support.write')}
-            className="min-h-12 flex-1 resize-none rounded-xl border border-fantasy-border bg-black/40 px-4 py-3 text-[16px] text-white placeholder:text-fantasy-silver/70 focus:border-fantasy-gold/60 focus:outline-none"
+            className="min-h-12 flex-1 resize-none rounded-xl border border-fantasy-border bg-black/40 px-4 py-3 text-[1rem] text-white placeholder:text-fantasy-silver/70 focus:border-fantasy-gold/60 focus:outline-none"
           />
           <button
             type="button" onClick={send} disabled={sending || (!text.trim() && !shots.length)}

@@ -69,19 +69,19 @@ export function GameModes({ user }) {
                     <img data-mode-art src={artPath(m.art, 'sm')} srcSet={artSrcSet(m.art)} sizes="(max-width: 768px) 90vw, 33vw" alt="" loading="lazy" decoding="async" className="absolute inset-x-0 -top-[12%] w-full h-[124%] object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,6,10,0.1), rgba(12,10,9,0.96))' }} />
                   </div>
-                  <TypeEmblem type={m.emblem} size={64} className="absolute left-5 bottom-[-18px] drop-shadow-[0_8px_16px_rgba(0,0,0,0.9)]" decorative />
+                  <TypeEmblem type={m.emblem} size={64} className="absolute left-5 bottom-[-1.125rem] drop-shadow-[0_8px_16px_rgba(0,0,0,0.9)]" decorative />
                   {!m.live && (
-                    <span className="absolute right-4 top-4 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] text-[#1a1206] bg-[#e8c870]">
+                    <span className="absolute right-4 top-4 px-2.5 py-1 rounded-full text-[0.625rem] font-bold uppercase tracking-[0.18em] text-[#1a1206] bg-[#e8c870]">
                       {t('common.soon')}
                     </span>
                   )}
                 </div>
                 <div className="p-6 pt-8">
                   <h3 className="font-display font-bold text-xl text-white">{t(`home.modes.${m.key}.title`)}</h3>
-                  <p className="mt-3 text-[#a9a3b3] leading-relaxed text-[15px]">{t(`home.modes.${m.key}.body`)}</p>
+                  <p className="mt-3 text-[#a9a3b3] leading-relaxed text-[0.9375rem]">{t(`home.modes.${m.key}.body`)}</p>
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {tags.map((tag) => (
-                      <li key={tag} className="px-2.5 py-1 rounded-md text-[11px] tracking-wide text-[#d9c58c] border border-[#c9a84c]/20 bg-[#c9a84c]/5">{tag}</li>
+                      <li key={tag} className="px-2.5 py-1 rounded-md text-[0.6875rem] tracking-wide text-[#d9c58c] border border-[#c9a84c]/20 bg-[#c9a84c]/5">{tag}</li>
                     ))}
                   </ul>
                 </div>
@@ -128,7 +128,7 @@ export function Lore({ user }) {
             <article
               key={s.key}
               data-side={s.key}
-              className={`relative overflow-hidden min-h-[420px] md:min-h-[560px] flex items-end ${i === 0 ? 'rounded-2xl md:rounded-r-none' : 'rounded-2xl md:rounded-l-none'}`}
+              className={`relative overflow-hidden min-h-[26.25rem] md:min-h-[35rem] flex items-end ${i === 0 ? 'rounded-2xl md:rounded-r-none' : 'rounded-2xl md:rounded-l-none'}`}
               style={{ boxShadow: `inset 0 0 0 1px rgba(${s.tint},0.25)` }}
             >
               <img data-lore-art src={artPath(s.art, 'sm')} srcSet={artSrcSet(s.art)} sizes="(max-width: 768px) 90vw, 33vw" alt="" loading="lazy" decoding="async" className="absolute inset-x-0 -top-[12%] w-full h-[124%] object-cover" style={{ objectPosition: '50% 25%' }} />
@@ -143,7 +143,7 @@ export function Lore({ user }) {
           {/* sigillo centrale "contro" */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 hidden md:flex items-center justify-center w-24 h-24 rounded-full"
             style={{ background: 'radial-gradient(circle at 40% 35%, #2a1f12, #0b0907)', boxShadow: 'inset 0 0 0 1.5px #c9a84c, 0 0 0 6px rgba(7,6,10,0.85), 0 20px 40px rgba(0,0,0,0.7)' }}>
-            <span className="font-display font-bold text-[11px] uppercase tracking-[0.25em] text-[#e8c870]">{t('home.lore.vs')}</span>
+            <span className="font-display font-bold text-[0.6875rem] uppercase tracking-[0.25em] text-[#e8c870]">{t('home.lore.vs')}</span>
           </div>
         </div>
         {user && (
@@ -160,7 +160,7 @@ export function Lore({ user }) {
 function PlatformIcon({ kind }) {
   const common = { fill: 'none', stroke: 'url(#awPlat)', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
   return (
-    <svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width="3.5rem" height="3.5rem" viewBox="0 0 48 48" aria-hidden="true">
       <defs>
         <linearGradient id="awPlat" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f3dc96" /><stop offset="1" stopColor="#9a7432" />
@@ -221,7 +221,7 @@ export function FinalCta({ user }) {
     <section ref={root} className="relative py-24 sm:py-32 overflow-hidden" aria-labelledby="cta-title">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true" style={{ background: 'radial-gradient(55% 55% at 50% 60%, rgba(201,168,76,0.12), transparent 70%)' }} />
       <div className="relative max-w-5xl mx-auto px-5 sm:px-8 grid md:grid-cols-[1fr_1.1fr] gap-10 md:gap-14 items-center">
-        <div data-chest className="relative mx-auto w-[78%] max-w-[420px] md:w-full order-first md:order-none">
+        <div data-chest className="relative mx-auto w-[78%] max-w-[26.25rem] md:w-full order-first md:order-none">
           <div data-chest-glow className="absolute inset-[8%] rounded-full opacity-50" style={{ background: 'radial-gradient(circle, rgba(255,196,90,0.45), transparent 65%)', filter: 'blur(20px)' }} />
           <img src="/home/chest.webp" alt="" width={743} height={760} loading="lazy" decoding="async" className="relative w-full h-auto drop-shadow-[0_30px_40px_rgba(0,0,0,0.8)]" />
         </div>

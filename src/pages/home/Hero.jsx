@@ -89,7 +89,7 @@ export default function Hero({ user }) {
           <div data-hero-in className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 justify-center md:justify-start opacity-[0.15]">
             <Link to={playTo} className="aw-btn text-lg w-full sm:w-auto">
               {t('home.hero.cta')}
-              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg width="1.125rem" height="1.125rem" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
             <a href="#how" onClick={onHashClick} className="aw-btn-ghost justify-center">{t('home.hero.secondary')}</a>
           </div>
@@ -100,7 +100,7 @@ export default function Hero({ user }) {
               <div key={s.label} className={`text-center md:text-left ${i ? 'md:pl-6 md:border-l md:border-[#c9a84c]/20' : ''}`}>
                 <dt className="sr-only">{s.label}</dt>
                 <dd className="font-display font-bold text-2xl sm:text-3xl text-[#e8c870]">{s.value}</dd>
-                <dd className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#8f8899] mt-1">{s.label}</dd>
+                <dd className="text-[0.6875rem] sm:text-xs uppercase tracking-[0.2em] text-[#8f8899] mt-1">{s.label}</dd>
               </div>
             ))}
           </dl>
@@ -108,7 +108,7 @@ export default function Hero({ user }) {
       </div>
 
       {/* indicazione scroll (solo computer) */}
-      <a href="#how" onClick={onHashClick} aria-label={t('home.hero.scroll')} className="hidden md:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.35em] text-[#8f8899] hover:text-[#e8c870] transition">
+      <a href="#how" onClick={onHashClick} aria-label={t('home.hero.scroll')} className="hidden md:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-[0.625rem] uppercase tracking-[0.35em] text-[#8f8899] hover:text-[#e8c870] transition">
         {t('home.hero.scroll')}
         <span className="block w-px h-10 bg-gradient-to-b from-[#c9a84c] to-transparent animate-pulse" />
       </a>

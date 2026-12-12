@@ -1,10 +1,10 @@
 /*
- * PackOpening.jsx — Apertura del pacchetto: un forziere standard o premium.
+ * PackOpening.jsx — Apertura del forziere comune (modello standard) o leggendario (modello premium): `count` carte.
  *
  *  1. fall    — il forziere cade dall'alto e rompe il pavimento; sealed — aspetta (tocca il forziere o il pulsante)
  *  2. break   — colpi dall'interno, il lucchetto si spezza e cade
  *  3. open    — il coperchio si spalanca sulle cerniere: luce, scintille, polvere
- *  4. emerge  — le 5 carte escono dal forziere una alla volta, coperte, e si mettono in cerchio attorno
+ *  4. emerge  — le carte escono dal forziere una alla volta, coperte, e si mettono in cerchio attorno
  *  5. reveal  — si girano dalla meno rara alla più rara; le Epiche e le Leggendarie prima
  *               tremano e si accendono (attesa), poi esplodono: scintille, braci, fumo, anelli,
  *               per le Leggendarie anche una colonna di luce e lo schermo che vibra
@@ -15,11 +15,12 @@
  */
 import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
-import { generatePack, PACK_SIZE } from '../services/packOdds';
+import { generatePack } from '../services/packOdds';
+import { CHEST_SIZE } from '../services/shopPacks';
+import { uiScale } from '../services/uiScale';
 import backUrl from '../assets/dorso_carta.png';
 import { play } from '../fate/audio/fateAudio';
 import { addCardsToCollection } from '../services/collection';
-import { redeemPack } from '../services/packs';
 import { useAuth } from '../context/AuthContext';
 import CardArt, { NoArtIcon } from './CardArt';
 import TypeEmblem from './TypeEmblem';
@@ -33,18 +34,31 @@ const PackChest3D = lazy(() => import('./pack/PackChest3D'));
 const packFrame = (W, H) => ({ x: W / 2, y: H * 0.53, h: Math.min(H * 0.8, W * 1.28) });
 const CENTER = 0.465;
 const ringFrame = (W, H) => ({ x: W / 2, y: H * (CENTER + 0.03), h: Math.min(H * 0.48, W * 0.74) });
+/** dieci carte su schermi larghi: metà a sinistra e metà a destra del forziere, su due file; si riempiono a turno */
+function sideLayout(W, H, n) {
+  const inner = H * 0.19; const gap = H * 0.022; const half = n / 2; const top = Math.ceil(half / 2);
+  const w = Math.min(H * 0.205, (W * 0.5 - inner - gap * top - 16) / top, 230 * uiScale(W, H)); const h = (w * 4) / 3;
+  const slots = Array.from({ length: n }, (_, i) => {
+    const k = Math.floor(i / 2); const up = k < top; const col = up ? k : k - top; const row = up ? top : half - top;
+    const x = inner + gap + w / 2 + (col + (top - row) / 2) * (w + gap);
+    return { x: i % 2 ? x : -x, y: (up ? -0.5 : 0.5) * (h + gap) };
+  });
+  return { w, cx: W / 2, cy: H * 0.45, slots };
+}
 /** il cerchio: misura delle carte, raggi e posto di ognuna (la prima in alto, poi in senso orario) */
 function ringLayout(W, H, n) {
-  const w = Math.min(H * 0.152, W * 0.235, 150);
+  if (n > 6 && W > H * 1.2) return sideLayout(W, H, n);
+  const full = n > 6; const cap = 150 * uiScale(W, H);
+  const w = full ? Math.min(H * 0.158, W * 0.19, cap) : Math.min(H * 0.152, W * 0.235, cap);
   const rx = Math.min(W * 0.5 - w * 0.5 - 12, H * 0.47); const ry = Math.min(H * 0.295, H * CENTER - w * 0.667 - 58);
-  const slot = (a) => ({ x: Math.cos(a) * rx, y: Math.sin(a) * ry });
-  return { w, cx: W / 2, cy: H * CENTER, slots: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { a, ...slot(a) }; }), slot };
+  return { w, cx: W / 2, cy: H * CENTER, slots: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: Math.cos(a) * rx, y: Math.sin(a) * ry }; }) };
 }
 /** volo a spirale dalla bocca del forziere al posto nel cerchio (spostamenti rispetto al posto finale) */
 function spiral(layout, i) {
   const end = layout.slots[i]; const N = 16; const xs = []; const ys = []; const times = [];
   for (let k = 0; k <= N; k++) {
-    const u = k / N; const e = 1 - (1 - u) ** 2.6; const p = layout.slot(end.a - (1 - e) * 2.3);
+    const u = k / N; const e = 1 - (1 - u) ** 2.6; const d = -(1 - e) * 2.3; const c = Math.cos(d); const s = Math.sin(d);
+    const p = { x: end.x * c - end.y * s, y: end.x * s + end.y * c };
     const r = e * (1 + 0.16 * Math.sin(Math.PI * u)); const lift = Math.sin(Math.min(1, u * 2.2) * Math.PI) * -0.09 * layout.cy;
     xs.push(p.x * r - end.x); ys.push(p.y * r + lift - end.y); times.push(u);
   }
@@ -70,12 +84,12 @@ const RARITY = {
   leggendaria: { rank: 3, border: '#e0b84c', glow: 'rgba(255,200,80,0.7)', fx: 'regal', tension: 1.25, hold: 1.9 },
 };
 const rar = (c) => RARITY[c.rarity?.id] ?? RARITY.comune;
-const OUT_GAP = 0.46;            // secondi tra una carta e l'altra all'uscita dal forziere
+const outGap = (n) => (n > 6 ? 0.3 : 0.46);      // secondi tra una carta e l'altra all'uscita dal forziere
 const FLY = 0.95;                // durata del volo di una carta
 
 
 /* ── Una carta: esce dal forziere, aspetta, trema (se rara), si gira ── */
-function PackCard({ card, index, state, onClick, cardRef, layout }) {
+function PackCard({ card, index, state, onClick, cardRef, layout, gap }) {
   const path = useMemo(() => spiral(layout, index), [layout, index]);
   const at = layout.slots[index];
   const r = rar(card);
@@ -94,7 +108,7 @@ function PackCard({ card, index, state, onClick, cardRef, layout }) {
       /* esce dalla bocca del forziere e raggiunge il suo posto con una spirale */
       initial={{ opacity: 0, x: path.xs[0], y: path.ys[0], scale: 0.12, rotate: -200 }}
       animate={{ opacity: [0, 1, 1], x: path.xs, y: path.ys, scale: [0.12, 1.16, 1], rotate: [-200, 8, 0] }}
-      transition={{ delay: index * OUT_GAP, duration: FLY, x: { delay: index * OUT_GAP, duration: FLY, times: path.times, ease: 'linear' }, y: { delay: index * OUT_GAP, duration: FLY, times: path.times, ease: 'linear' }, opacity: { delay: index * OUT_GAP, duration: FLY, times: [0, 0.12, 1] }, scale: { delay: index * OUT_GAP, duration: FLY, times: [0, 0.72, 1], ease: 'easeOut' }, rotate: { delay: index * OUT_GAP, duration: FLY, times: [0, 0.8, 1], ease: 'easeOut' } }}
+      transition={{ delay: index * gap, duration: FLY, x: { delay: index * gap, duration: FLY, times: path.times, ease: 'linear' }, y: { delay: index * gap, duration: FLY, times: path.times, ease: 'linear' }, opacity: { delay: index * gap, duration: FLY, times: [0, 0.12, 1] }, scale: { delay: index * gap, duration: FLY, times: [0, 0.72, 1], ease: 'easeOut' }, rotate: { delay: index * gap, duration: FLY, times: [0, 0.8, 1], ease: 'easeOut' } }}
     >
       {/* alone della rarità: si accende durante l'attesa e resta acceso dopo */}
       <motion.span
@@ -138,8 +152,8 @@ function PackCard({ card, index, state, onClick, cardRef, layout }) {
           <span className="relative h-full p-1.5 flex flex-col items-center justify-between text-center">
             <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={40} /></NoArtIcon>
             <span>
-              <span className="block font-display font-semibold text-white text-[9px] sm:text-[11px] leading-tight" style={{ textShadow: '0 1px 3px #000' }}>{card.name}</span>
-              <span className="block text-[8px] sm:text-[10px] font-bold mt-0.5" style={{ color: r.border }}>{card.rarity?.label}</span>
+              <span className="block font-display font-semibold text-white text-[0.5625rem] sm:text-[0.6875rem] leading-tight" style={{ textShadow: '0 1px 3px #000' }}>{card.name}</span>
+              <span className="block text-[0.5rem] sm:text-[0.625rem] font-bold mt-0.5" style={{ color: r.border }}>{card.rarity?.label}</span>
             </span>
           </span>
           {/* riflesso che attraversa la carta appena girata */}
@@ -157,17 +171,19 @@ function PackCard({ card, index, state, onClick, cardRef, layout }) {
 }
 
 /* ═══════════ Componente principale ═══════════ */
-/** `allowCancel`: false quando il pacchetto è già pagato (Negozio): niente «Annulla», solo apertura */
-export default function PackOpening({ packTier = 'standard', typeFilter = null, packId = null, onClose, onCardsAdded, allowCancel = true, title }) {
+/** Il forziere è già pagato: niente «Annulla»; se il salvataggio fallisce la finestra resta aperta e si riprova */
+export default function PackOpening({ packTier = 'standard', typeFilter = null, count = CHEST_SIZE, onClose, onCardsAdded, title }) {
   const { user } = useAuth();
   const [phase, setPhase] = useState('wait');     // wait | fall | sealed | break | open | emerge | done
   const size = useSize();
-  const layout = useMemo(() => ringLayout(size.W, size.H, PACK_SIZE), [size]);
+  const layout = useMemo(() => ringLayout(size.W, size.H, count), [size, count]);
+  const gap = outGap(count);
   const [speed] = useState(pace);
   const [cards, setCards] = useState([]);
   const [states, setStates] = useState([]);       // 'down' | 'tense' | 'up' per carta
   const [column, setColumn] = useState(null);     // colonna di luce della Leggendaria { x, id }
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const fx = useRef(null);
   const cardEls = useRef([]);
   const live = useRef([]);                         // stato vero delle carte (per i timer)
@@ -241,7 +257,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
 
   const run = useCallback(async () => {
     if (phase !== 'sealed') return;
-    const rolled = generatePack(packTier, typeFilter);
+    const rolled = generatePack(packTier, typeFilter, Math.random, count);
     deck.current = rolled;
     setCards(rolled);
     live.current = rolled.map(() => 'down');
@@ -256,7 +272,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
     if (!alive.current) return;
     /* 3 — le carte escono una alla volta e fanno cerchio intorno al forziere */
     setPhase('emerge');
-    await wait((rolled.length * OUT_GAP + 0.9) * 1000);
+    await wait((rolled.length * gap + 0.9) * 1000);
     if (!alive.current || skipped.current) return;
     /* 4 — rivelazione: dalla meno rara alla più rara */
     const order = rolled.map((c, i) => i).sort((a, b) => rar(rolled[a]).rank - rar(rolled[b]).rank || a - b);
@@ -264,13 +280,13 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
       if (!alive.current || skipped.current) return;
       if (live.current[i] !== 'down') continue;
       await tenseThenReveal(i);
-      await paced(rar(rolled[i]).hold * 1000);
+      await paced(rar(rolled[i]).hold * (count > 6 ? 700 : 1000));
     }
     if (!alive.current || skipped.current) return;
     await wait(400);
     sfx('armor');
     setPhase('done');
-  }, [phase, packTier, typeFilter, tenseThenReveal, speed]);
+  }, [phase, packTier, typeFilter, count, gap, tenseThenReveal, speed]);
 
   const skip = useCallback(() => {
     skipped.current = true;
@@ -287,21 +303,21 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
   const saveAndClose = useCallback(async () => {
     if (!user || cards.length === 0) { onClose?.(); return; }
     setSaving(true);
+    setFailed(false);
     try {
       const saved = await addCardsToCollection(user.id, cards.map((c) => ({ catalogId: c.catalogId })));
-      if (!saved.length) throw new Error('carte non salvate');   // il pacchetto resta da riscattare
-      if (packId) await redeemPack(user.id, packId);
+      if (!saved.length) throw new Error('carte non salvate');
       sfx('save');
       onCardsAdded?.(cards);
+      onClose?.();
     } catch (err) {
-      console.error('Save cards error:', err);
+      console.error('Forziere:', err);
+      setFailed(true);
     } finally {
       setSaving(false);
-      onClose?.();
     }
-  }, [user, cards, packId, onClose, onCardsAdded]);
+  }, [user, cards, onClose, onCardsAdded]);
 
-  const label = title ?? (packTier === 'premium' ? t('pack.premium') : t('pack.standard'));
   const showCards = phase === 'emerge' || phase === 'done';
   const best = useMemo(() => cards.reduce((m, c) => Math.max(m, rar(c).rank), 0), [cards]);
 
@@ -317,7 +333,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
           {/* la tela copre tutto lo schermo: coperchio, fumo e braci non hanno più bordi contro cui tagliarsi */}
           <div className="absolute inset-0">
             <Suspense fallback={null}>
-              <PackChest3D kind={packTier === 'premium' ? 'premium' : 'standard'} frame={showCards ? ringFrame : packFrame} count={PACK_SIZE} gap={phase === 'emerge' || phase === 'done' ? OUT_GAP / speed : OUT_GAP} pace={speed} onReady={drop} onEvent={onEvent} phase={phase === 'done' ? 'emerge' : phase} onClick={phase === 'sealed' ? run : undefined} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+              <PackChest3D kind={packTier === 'premium' ? 'premium' : 'standard'} frame={showCards ? ringFrame : packFrame} count={count} gap={phase === 'emerge' || phase === 'done' ? gap / speed : gap} pace={speed} onReady={drop} onEvent={onEvent} phase={phase === 'done' ? 'emerge' : phase} onClick={phase === 'sealed' ? run : undefined} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
             </Suspense>
           </div>
 
@@ -327,7 +343,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
               <motion.div
                 key={column.id}
                 className="absolute top-0 bottom-0 pointer-events-none"
-                style={{ left: column.x - 90, width: 180, background: 'linear-gradient(90deg, transparent, rgba(255,214,120,0.55) 40%, rgba(255,250,220,0.85) 50%, rgba(255,214,120,0.55) 60%, transparent)', mixBlendMode: 'screen', transformOrigin: '50% 100%', zIndex: 25 }}
+                style={{ left: column.x - 90 * uiScale(), width: 180 * uiScale(), background: 'linear-gradient(90deg, transparent, rgba(255,214,120,0.55) 40%, rgba(255,250,220,0.85) 50%, rgba(255,214,120,0.55) 60%, transparent)', mixBlendMode: 'screen', transformOrigin: '50% 100%', zIndex: 25 }}
                 initial={{ scaleY: 0, scaleX: 0.3, opacity: 0 }}
                 animate={{ scaleY: 1, scaleX: [0.3, 1.2, 0.8], opacity: [0, 1, 0] }}
                 transition={{ duration: 1.6, ease: 'easeOut' }}
@@ -344,8 +360,8 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
           <AnimatePresence>
             {phase === 'sealed' && (
               <motion.div className="absolute inset-x-0 top-[9%] text-center px-4 z-20" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                <p className="font-display font-bold text-2xl sm:text-3xl tracking-wide" style={{ color: '#e8c870', textShadow: '0 2px 14px #000' }}>{label}</p>
-                <p className="text-xs uppercase tracking-[0.3em] text-[#a9a3b3] mt-2">{t('pack.five')}</p>
+                <p className="font-display font-bold text-2xl sm:text-3xl tracking-wide" style={{ color: '#e8c870', textShadow: '0 2px 14px #000' }}>{title}</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-[#a9a3b3] mt-2">{t('shop.contentsMix', { n: count })}</p>
                 {typeFilter && <span className="flex justify-center mt-3"><TypeEmblem type={typeFilter} size={44} /></span>}
               </motion.div>
             )}
@@ -355,7 +371,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
           {showCards && (
             <div className="absolute inset-0 z-20 pointer-events-none [&>button]:pointer-events-auto">
               {cards.map((c, i) => (
-                <PackCard key={i} card={c} index={i} state={states[i]} onClick={onCardClick} layout={layout} cardRef={(el) => { cardEls.current[i] = el; }} />
+                <PackCard key={i} card={c} index={i} state={states[i]} onClick={onCardClick} layout={layout} gap={gap} cardRef={(el) => { cardEls.current[i] = el; }} />
               ))}
             </div>
           )}
@@ -375,9 +391,6 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
               >
                 {t('pack.seal')}
               </motion.button>
-              {allowCancel && (
-                <button type="button" onClick={onClose} className="text-gray-500 text-xs hover:text-white transition font-display">{t('pack.cancel')}</button>
-              )}
             </>
           )}
           {phase === 'emerge' && (
@@ -390,12 +403,13 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
               <h3 className="font-display font-bold text-xl mb-4" style={{ color: best === 3 ? '#ffd36a' : best === 2 ? '#c9a0ff' : '#f4e6c8', textShadow: '0 2px 10px #000' }}>
                 {t('pack.got')}
               </h3>
+              {failed && <p role="alert" className="mb-2 text-sm text-[#ff9c8a]">{t('booster.saveErrorN')}</p>}
               <button
                 type="button" onClick={saveAndClose} disabled={saving}
                 className="w-full py-3.5 rounded-xl font-display font-bold text-sm tracking-wider transition disabled:opacity-50"
                 style={{ background: 'linear-gradient(135deg, #c9a84c, #e4c96a)', color: '#0a0a0f' }}
               >
-                {saving ? t('pack.saving') : t('pack.claim')}
+                {saving ? t('pack.saving') : failed ? t('booster.retry') : t('pack.claim')}
               </button>
             </motion.div>
           )}

@@ -12,7 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSeo } from '../i18n/Seo';
 import { t } from '../i18n';
 
-const FIELD = 'w-full rounded-xl border border-fantasy-border bg-black/40 px-4 py-3 text-[16px] text-white placeholder:text-fantasy-silver/70 focus:border-fantasy-gold/60 focus:outline-none';
+const FIELD = 'w-full rounded-xl border border-fantasy-border bg-black/40 px-4 py-3 text-[1rem] text-white placeholder:text-fantasy-silver/70 focus:border-fantasy-gold/60 focus:outline-none';
 const PRIMARY = 'rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light px-6 py-3 font-display text-sm font-bold text-fantasy-darker transition hover:brightness-110 disabled:opacity-40';
 
 export function OperatorStatus({ online }) {
@@ -74,7 +74,7 @@ function TicketForm({ user, onDone, onBack }) {
           <div className="grid gap-x-6 sm:grid-cols-2">
             {CATEGORIES[category].map((p) => (
               <label key={p} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-[#d9d3e4] hover:text-white">
-                <input type="checkbox" className="h-[18px] w-[18px] accent-[#c9a84c]" checked={problems.includes(p)} onChange={(e) => setProblems((l) => (e.target.checked ? [...l, p] : l.filter((x) => x !== p)))} />
+                <input type="checkbox" className="h-[1.125rem] w-[1.125rem] accent-[#c9a84c]" checked={problems.includes(p)} onChange={(e) => setProblems((l) => (e.target.checked ? [...l, p] : l.filter((x) => x !== p)))} />
                 {t(`support.prob.${p}`)}
               </label>
             ))}
@@ -119,7 +119,7 @@ function ChatStart({ user, online, onDone, onBack }) {
         <h2 className="font-display text-xl font-bold text-white">{t('support.chat')}</h2>
       </div>
       <OperatorStatus online={online} />
-      <p className="max-w-[60ch] text-[15px] leading-relaxed text-[#d9d3e4]">{online ? t('support.chatOnline') : t('support.chatOffline')}</p>
+      <p className="max-w-[60ch] text-[0.9375rem] leading-relaxed text-[#d9d3e4]">{online ? t('support.chatOnline') : t('support.chatOffline')}</p>
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} maxLength={4000} placeholder={t('support.write')} aria-label={t('support.write')} className={`${FIELD} resize-y`} />
       <TechNote />
       <ErrorNote error={error} />
@@ -131,7 +131,7 @@ function ChatStart({ user, online, onDone, onBack }) {
 export function BackButton({ onClick }) {
   return (
     <button type="button" onClick={onClick} aria-label={t('support.back')} className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-fantasy-silver hover:bg-white/5 hover:text-white lg:hidden">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg width="1.25rem" height="1.25rem" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );
 }
@@ -173,14 +173,14 @@ export default function Support() {
             {admin && <Link to="/admin/supporto" className="text-sm font-semibold text-fantasy-gold hover:text-fantasy-gold-light">{t('support.adminLink')} →</Link>}
           </div>
         </div>
-        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-fantasy-border bg-[#0d0a12]/95 lg:h-[calc(100dvh-13.500rem)] lg:min-h-[560px] lg:grid-cols-[340px_1fr]">
+        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-fantasy-border bg-[#0d0a12]/95 lg:h-[calc(100dvh-13.500rem)] lg:min-h-[35rem] lg:grid-cols-[21.25rem_1fr]">
           <aside className={`min-h-0 min-w-0 flex-col border-fantasy-border lg:flex lg:border-r ${view ? 'hidden' : 'flex'}`}>
             <div className="grid gap-2 p-4">
               <button type="button" onClick={() => go(openChat?.id ?? 'chat')} className={PRIMARY}>{openChat ? t('support.resumeChat') : t('support.chat')}</button>
               <button type="button" onClick={() => go('new')} className="rounded-xl border border-fantasy-gold/40 px-6 py-3 font-display text-sm font-bold text-fantasy-gold-light transition hover:bg-fantasy-gold/10">{t('support.newTicket')}</button>
             </div>
             <h2 className="border-t border-fantasy-border/70 px-4 pb-2 pt-4 font-display text-sm font-bold text-white">{t('support.mine')}</h2>
-            <div className="min-h-[200px] flex-1 overflow-y-auto pb-3">
+            <div className="min-h-[12.5rem] flex-1 overflow-y-auto pb-3">
               {error && <div className="px-4 py-2"><ErrorNote error={error} /></div>}
               {!tickets && !error && <p className="px-4 py-3 text-sm text-fantasy-silver">{t('support.loading')}</p>}
               {tickets?.length === 0 && <p className="px-4 py-3 text-sm leading-relaxed text-fantasy-silver">{t('support.none')}</p>}
@@ -190,7 +190,7 @@ export default function Support() {
                     <button type="button" onClick={() => go(x.id)} aria-current={x.id === view ? 'true' : undefined} className={`w-full px-4 py-3 text-left transition ${x.id === view ? 'bg-fantasy-gold/10' : 'hover:bg-white/5'}`}>
                       <span className="flex items-center gap-2">
                         {unreadForUser(x) && <span role="img" aria-label={t('support.unread')} className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-600" />}
-                        <span className="flex-1 truncate text-[15px] font-semibold text-white">{x.kind === 'chat' ? t('support.chatTitle') : x.subject}</span>
+                        <span className="flex-1 truncate text-[0.9375rem] font-semibold text-white">{x.kind === 'chat' ? t('support.chatTitle') : x.subject}</span>
                         <span className="text-xs tabular-nums text-fantasy-silver">#{x.number}</span>
                       </span>
                       <span className="mt-1.5 flex items-center justify-between gap-2">
@@ -225,7 +225,7 @@ export default function Support() {
             )}
             {!ticket && !['new', 'chat'].includes(view) && (
               <div className="grid h-full place-items-center p-10 text-center">
-                <p className="max-w-[44ch] text-[15px] leading-relaxed text-fantasy-silver">{tickets || error ? t('support.welcome') : t('support.loading')}</p>
+                <p className="max-w-[44ch] text-[0.9375rem] leading-relaxed text-fantasy-silver">{tickets || error ? t('support.welcome') : t('support.loading')}</p>
               </div>
             )}
           </section>

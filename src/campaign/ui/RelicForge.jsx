@@ -67,8 +67,8 @@ export default function RelicForge({ userId, owned, onCrafted, onClose }) {
               title={c.name}
             >
               <CardArt catalogId={c.catalogId} />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-1.5 pb-1 pt-4 text-[10px] leading-tight text-white">{c.name}</span>
-              {(owned?.[c.catalogId] ?? 0) > 0 && <span className="absolute right-1 top-1 rounded bg-black/70 px-1 text-[10px] text-white">×{owned[c.catalogId]}</span>}
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-1.5 pb-1 pt-4 text-[0.625rem] leading-tight text-white">{c.name}</span>
+              {(owned?.[c.catalogId] ?? 0) > 0 && <span className="absolute right-1 top-1 rounded bg-black/70 px-1 text-[0.625rem] text-white">×{owned[c.catalogId]}</span>}
             </button>
           ))}
         </div>

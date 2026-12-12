@@ -4,6 +4,7 @@
  * lancio della moneta, scelta del mazzo, fine partita con rivincita.
  */
 import { useEffect, useState } from 'react';
+import { uiScale } from '../../services/uiScale';
 import { Link, useNavigate } from 'react-router-dom';
 import '@fontsource/cinzel/600.css';
 import '@fontsource/cinzel/700.css';
@@ -291,7 +292,7 @@ function Preview() {
   const preview = useMatchStore((s) => s.preview);
   if (!preview?.canvas) return null;
   return (
-    <div style={{ position: 'absolute', left: 16, top: 156, width: 'min(300px, 26vw)', pointerEvents: 'none', animation: 'fate-fade 0.12s ease-out' }}>
+    <div style={{ position: 'absolute', left: 16, top: 156, width: uiScale() > 1 ? 350 : 'min(300px, 26vw)', pointerEvents: 'none', animation: 'fate-fade 0.12s ease-out' }}>
       <CardCanvas source={preview.canvas} title={preview.title} style={{ width: '100%', display: 'block', filter: 'drop-shadow(0 12px 30px #000)' }} />
     </div>
   );
@@ -560,7 +561,7 @@ export default function MatchHUD({ room = null }) {
     );
   }
   return (
-    <div className="fate-root" style={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none', fontFamily: TEXT_FONT }}>
+    <div className="fate-root fate-z" style={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none', fontFamily: TEXT_FONT }}>
       <style>{CSS}</style>
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(0,0,0,0.65) 100%)' }} />
       <Preview />

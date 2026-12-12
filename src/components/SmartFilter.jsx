@@ -66,7 +66,7 @@ export default function SmartFilter({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-2 left-0 min-w-[220px] bg-fantasy-card border border-fantasy-border rounded-xl shadow-2xl p-4 space-y-3">
+        <div className="absolute z-50 mt-2 left-0 min-w-[13.75rem] bg-fantasy-card border border-fantasy-border rounded-xl shadow-2xl p-4 space-y-3">
           {/* Filtri per tipo */}
           {hasTypes && (
             <div>

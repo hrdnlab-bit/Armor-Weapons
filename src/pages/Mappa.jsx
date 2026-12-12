@@ -65,7 +65,7 @@ function Tooltip({ s, ter }) {
   const owned = E.isOwned(s, ter.id);
   const atk = E.attackable(s).includes(ter.id);
   return (
-    <div className="min-w-[180px] rounded-lg border border-fantasy-border bg-black/85 px-3 py-2 shadow-xl backdrop-blur-sm">
+    <div className="min-w-[11.25rem] rounded-lg border border-fantasy-border bg-black/85 px-3 py-2 shadow-xl backdrop-blur-sm">
       <div className="font-display text-sm font-bold text-white">{placeName(ter.id)}</div>
       <div className="text-xs text-fantasy-silver">{t(`campaign.type.${ter.type}`)}{ter.rule ? ` · ${t(`campaign.rule.${ter.rule}.name`)}` : ''}</div>
       <div className="mt-1 text-xs" style={{ color: owned ? PLAYER_COLOR[s.faction] : atk ? '#ffd98a' : '#a89a88' }}>
@@ -228,7 +228,7 @@ export default function Mappa() {
             <MapButton label={t('kingdom.reset')} onClick={() => mapRef.current?.reset()}>⤢</MapButton>
           </div>
           {/* telefono: risorse in alto, fra il tasto Lobby e lo zoom */}
-          <div className="lg:hidden absolute left-[60px] top-2 right-[60px] rounded-lg border border-fantasy-border bg-black/75 px-3 py-1.5 backdrop-blur-sm">
+          <div className="lg:hidden absolute left-[3.75rem] top-2 right-[3.75rem] rounded-lg border border-fantasy-border bg-black/75 px-3 py-1.5 backdrop-blur-sm">
             <ResourceBar s={s} gold={gold} compact />
           </div>
           {recommendedId && !tutorialOn && !s.battle && (
@@ -241,10 +241,10 @@ export default function Mappa() {
       )}
 
       <BackToLobby icon className="absolute left-2 top-2 lg:left-3 lg:top-3 z-30" />
-      <OnlineNow className="absolute left-2 top-[60px] lg:left-[68px] lg:top-4 z-30" />
+      <OnlineNow className="absolute left-2 top-[3.75rem] lg:left-[4.25rem] lg:top-4 z-30" />
 
       {s?.battle && (
-        <div className="absolute inset-x-0 top-[164px] lg:top-3 mx-auto w-fit max-w-[92%] rounded-xl border border-red-400/50 bg-[#1a0b09]/92 px-4 py-2.5 text-center shadow-xl">
+        <div className="absolute inset-x-0 top-[10.25rem] lg:top-3 mx-auto w-fit max-w-[92%] rounded-xl border border-red-400/50 bg-[#1a0b09]/92 px-4 py-2.5 text-center shadow-xl">
           <p className="text-sm text-white">{t('campaign.battle.pending', { place: placeName(s.battle.territoryId) })}</p>
           <div className="mt-2 flex justify-center gap-2">
             <GoldButton onClick={resume}>{t('campaign.battle.resume')}</GoldButton>
@@ -291,7 +291,7 @@ export default function Mappa() {
       <div className="fixed inset-x-0 top-16 bottom-0 flex lg:gap-5 lg:p-5">
         {mapBox}
         {s && (
-          <aside className="hidden lg:flex w-[360px] shrink-0 flex-col gap-4 overflow-y-auto">
+          <aside className="hidden lg:flex w-[22.5rem] shrink-0 flex-col gap-4 overflow-y-auto">
             <section className="rounded-xl border border-fantasy-border bg-fantasy-card/80 p-4">
               <div className="flex items-center justify-between">
                 <h1 className="font-display text-lg font-bold text-fantasy-gold">{t('campaign.title')}</h1>

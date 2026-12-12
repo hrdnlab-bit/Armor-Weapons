@@ -84,8 +84,8 @@ export default function CardTypes() {
               onClick={() => setActive(type)}
               className="aw-emblem-btn group flex flex-col items-center gap-2 sm:gap-3 rounded-2xl py-2 focus-visible:outline-2 focus-visible:outline-[#c9a84c]"
             >
-              <TypeEmblem type={type} size={120} className="max-w-[120px]" fluid decorative />
-              <span className={`font-display font-bold text-[10px] sm:text-sm tracking-wider uppercase transition-colors ${active === type ? 'text-[#e8c870]' : 'text-[#8f8899] group-hover:text-white'}`}>
+              <TypeEmblem type={type} size={120} className="max-w-[7.5rem]" fluid decorative />
+              <span className={`font-display font-bold text-[0.625rem] sm:text-sm tracking-wider uppercase transition-colors ${active === type ? 'text-[#e8c870]' : 'text-[#8f8899] group-hover:text-white'}`}>
                 {t(`types.${type}.other`)}
               </span>
             </button>
@@ -93,8 +93,8 @@ export default function CardTypes() {
         </div>
         <p className="mt-3 text-center text-xs text-[#8f889a] sm:hidden">{t('home.types.hint')}</p>
 
-        <div id="type-detail" role="tabpanel" ref={detail} className="aw-panel mt-10 sm:mt-14 p-6 sm:p-10 grid md:grid-cols-[minmax(0,240px)_1fr] gap-8 md:gap-12 items-center max-w-4xl mx-auto" style={{ perspective: 1200 }}>
-          <div data-swap-card className="mx-auto w-[58%] max-w-[240px] md:w-full">
+        <div id="type-detail" role="tabpanel" ref={detail} className="aw-panel mt-10 sm:mt-14 p-6 sm:p-10 grid md:grid-cols-[minmax(0,15rem)_1fr] gap-8 md:gap-12 items-center max-w-4xl mx-auto" style={{ perspective: 1200 }}>
+          <div data-swap-card className="mx-auto w-[58%] max-w-[15rem] md:w-full">
             {card
               ? <FramedCard card={card} />
               : <TypeEmblem type={active} size={240} fluid decorative />}

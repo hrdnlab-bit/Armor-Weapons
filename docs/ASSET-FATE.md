@@ -180,6 +180,11 @@ per telefono. Le mostra `src/components/layout/PageBackdrop.jsx` (opacità in `.
   obbligatoria**, presente nella pagina `/crediti`. Scaricata da Manuel. Modifiche: usata solo la geometria, convertita in
   un file binario leggero. Le texture originali NON sono nel progetto e non vanno aggiunte: contengono un marchio di terzi.
 - **Grafica della bustina** (`fronte.webp`, `fronte-480.webp`, `retro.webp`): immagini di Manuel, ingrandite e ritagliate.
+- **Fronti delle buste da 5 carte** (`std-*`, `prm-*` nella stessa cartella, 1400 px e `-480`): 11 immagini di Manuel
+  (768×1376), ingrandite 4× con Real-ESRGAN (`realesrgan-x4plus`) e ritagliate come `fronte.webp`. Il retro è uno solo.
+- **`std-mix`**: montaggio fatto con la cornice di `fronte.webp` e l'illustrazione della carta K000 (busta mista standard
+  dei pacchetti regalo in Lobby).
+- **`forziere-comune.webp`, `forziere-leggendario.webp`**: immagini dei due modelli di `chestModel.js`, per il Negozio.
 - **Logo** (`public/home/v2/logo-*`): immagini di Manuel, scontornate.
 - **Suono di apertura del forziere** (`public/fate/audio/combat/openChest.wav`): "open chest SFX" di Oiboo,
   https://opengameart.org/content/open-chest-sfx, licenza **CC0 1.0**. Scaricato il 12/12/2026 con l'ok di Manuel.

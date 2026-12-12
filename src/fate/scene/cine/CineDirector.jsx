@@ -262,7 +262,7 @@ export default function CineDirector({ layout }) {
       ))}
       {labels.map((l) => (
         <Html key={l.id} position={[l.pos.x, 0.85, l.pos.z]} center style={{ pointerEvents: 'none' }} zIndexRange={[9, 0]}>
-          <div className={`cine-label${l.small ? ' cine-label-sm' : ''}`} style={{ '--c': l.color }}>
+          <div className={`fate-z cine-label${l.small ? ' cine-label-sm' : ''}`} style={{ '--c': l.color }}>
             <div className="cine-label-title">{l.icon && <GameIcon name={l.icon} tone={l.color} size={l.small ? 16 : 22} />}{l.title}</div>
             {l.sub && <div className="cine-label-sub">{l.sub}</div>}
           </div>
@@ -270,7 +270,7 @@ export default function CineDirector({ layout }) {
       ))}
       {banner && (
         <Html key={banner.id} fullscreen style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}>
-          <div className="cine-banner" style={{ '--c': banner.color }}>
+          <div className="fate-z cine-banner" style={{ '--c': banner.color }}>
             <div className="cine-banner-title">{banner.title}</div>
             <div className="cine-banner-rule" />
             <div className="cine-banner-sub">{banner.sub}</div>

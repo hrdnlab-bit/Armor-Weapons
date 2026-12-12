@@ -142,7 +142,7 @@ function CardZoom({ card, owned, isNew, getSlot, closing, onClosed, onRequestClo
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
               <span className="relative inline-flex rounded-full h-3 w-3 bg-red-600" />
             </span>
-            <span className="text-red-400 text-[10px] font-bold uppercase tracking-wider">{t('collection.new')}</span>
+            <span className="text-red-400 text-[0.625rem] font-bold uppercase tracking-wider">{t('collection.new')}</span>
           </div>
         )}
 
@@ -311,7 +311,7 @@ export default function Collection() {
             {/* ── Barra laterale (schermi grandi) ── */}
             <aside className="hidden lg:block w-52 flex-shrink-0">
               <div className="sticky top-24 rounded-xl border border-fantasy-gold/20 bg-fantasy-card p-4">
-                <h2 className="font-display font-bold text-fantasy-gold text-[11px] uppercase tracking-widest mb-4">
+                <h2 className="font-display font-bold text-fantasy-gold text-[0.6875rem] uppercase tracking-widest mb-4">
                   {t('collection.progress')}
                 </h2>
                 <div className="space-y-2.5">
@@ -340,7 +340,7 @@ export default function Collection() {
                   <button
                     type="button"
                     onClick={markAllSeen}
-                    className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-md border border-fantasy-gold/30 px-2 py-1.5 text-[11px] font-display uppercase tracking-wider text-fantasy-silver hover:text-fantasy-gold hover:border-fantasy-gold/60 transition"
+                    className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-md border border-fantasy-gold/30 px-2 py-1.5 text-[0.6875rem] font-display uppercase tracking-wider text-fantasy-silver hover:text-fantasy-gold hover:border-fantasy-gold/60 transition"
                   >
                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500" aria-hidden="true" />
                     {t('collection.markAllSeen', { count: newCards.size })}
@@ -382,7 +382,7 @@ export default function Collection() {
               {/* Statistiche mobile — riga compatta, nascosta su lg+ */}
               <div className="flex flex-wrap gap-2 mb-4 lg:hidden">
                 {rarityStats.map(r => (
-                  <span key={r.id} className="px-2 py-1 bg-fantasy-card border border-fantasy-border rounded-lg text-[10px] font-display"
+                  <span key={r.id} className="px-2 py-1 bg-fantasy-card border border-fantasy-border rounded-lg text-[0.625rem] font-display"
                     style={{ color: r.color }}>
                     {r.label}: {r.unique}/{r.total}
                   </span>
@@ -412,10 +412,10 @@ export default function Collection() {
                   <div className="relative aspect-[3/4] p-2 flex flex-col items-center justify-between">
                     <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={64} /></NoArtIcon>
                     <div className="text-center">
-                      <p className="font-display font-semibold text-white text-[10px] leading-tight">{card.name}</p>
-                      <p className="text-[8px] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
+                      <p className="font-display font-semibold text-white text-[0.625rem] leading-tight">{card.name}</p>
+                      <p className="text-[0.5rem] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
                     </div>
-                    <div className="text-[8px] text-fantasy-silver">
+                    <div className="text-[0.5rem] text-fantasy-silver">
                       {card.type === 'knight' && `${S('atk')}:${card.baseAtk} ${S('def')}:${card.baseDef} ${S('pa')}:${card.basePa}`}
                       {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
                       {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
@@ -423,7 +423,7 @@ export default function Collection() {
                     </div>
                   </div>
                   {/* Badge quantità */}
-                  <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold"
+                  <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[0.5625rem] font-bold"
                     style={{
                       background: qty > 0 ? 'rgba(201,168,76,0.2)' : 'rgba(255,50,50,0.2)',
                       color: qty > 0 ? '#c9a84c' : '#ff4444',

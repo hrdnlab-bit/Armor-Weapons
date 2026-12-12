@@ -60,7 +60,7 @@ export default function HowToPlay() {
 
         <div className="relative mt-16 md:mt-20">
           {/* filo d'oro: orizzontale sul computer, verticale sul telefono */}
-          <div className="hidden md:block absolute left-[16.6%] w-[66.8%] top-[52px] h-6" aria-hidden="true">
+          <div className="hidden md:block absolute left-[16.6%] w-[66.8%] top-[3.25rem] h-6" aria-hidden="true">
             <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 6" preserveAspectRatio="none">
               <path d="M0 3 C 25 0, 25 6, 50 3 S 75 0, 100 3" fill="none" stroke="rgba(201,168,76,0.18)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
             </svg>
@@ -68,7 +68,7 @@ export default function HowToPlay() {
               <path d="M0 3 C 25 0, 25 6, 50 3 S 75 0, 100 3" fill="none" stroke="#d9b866" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>
-          <div className="md:hidden absolute left-[34px] top-10 bottom-10 w-2" aria-hidden="true">
+          <div className="md:hidden absolute left-[2.125rem] top-10 bottom-10 w-2" aria-hidden="true">
             <span className="absolute left-[3px] top-0 bottom-0 w-px bg-[#c9a84c]/20" />
             <span data-how-path className="aw-path-v absolute left-[3px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#e8c870] to-[#b48a3c]" />
           </div>
@@ -76,7 +76,7 @@ export default function HowToPlay() {
           <ol className="relative grid gap-12 md:grid-cols-3 md:gap-10">
             {steps.map((s, i) => (
               <li key={s.title} data-how-step className="flex md:flex-col items-start md:items-center gap-5 md:gap-0 md:text-center">
-                <div data-how-medal className="relative shrink-0 w-[76px] h-[76px] md:w-[104px] md:h-[104px] flex items-center justify-center">
+                <div data-how-medal className="relative shrink-0 w-[4.75rem] h-[4.75rem] md:w-[6.5rem] md:h-[6.5rem] flex items-center justify-center">
                   <span className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, rgba(201,168,76,0.25), transparent 70%)' }} />
                   {STEP_EMBLEMS[i].length === 1 ? (
                     <TypeEmblem type={STEP_EMBLEMS[i][0]} size={104} className="relative" fluid decorative />

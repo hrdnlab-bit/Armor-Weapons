@@ -19,6 +19,14 @@
   --font-body: 'Inter', sans-serif;
 }
 
+/* monitor più grandi di 1080p: tutto il sito è in rem e cresce insieme al carattere di base.
+   Stessa formula in services/uiScale.js; la partita (html.aw-game) ha il suo ingrandimento. */
+@media (min-width: 1921px) {
+  html:not(.aw-game) { font-size: max(16px, min(0.86vw, 1.8vh)); }
+}
+
+.fate-z { zoom: var(--fate-k, 1); }
+
 body {
   @apply bg-fantasy-darker text-white antialiased;
   font-family: 'Inter', sans-serif;
@@ -413,25 +421,6 @@ input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="b
   .aw-pop, .aw-fade, .aw-rise { animation: none; }
 }
 
-/* ═══════════════ Shop — lamina dei pacchetti Premium ═══════════════ */
-.shop-pack-foil::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 230, 160, 0.16) 45%, rgba(190, 140, 255, 0.12) 52%, transparent 66%);
-  background-size: 250% 100%;
-  animation: shop-foil 4.5s ease-in-out infinite;
-  mix-blend-mode: screen;
-}
-@keyframes shop-foil {
-  0%, 100% { background-position: 110% 0; }
-  50% { background-position: -10% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shop-pack-foil::after { animation: none; }
-}
-
 /* ═══════════════ Mappa del regno ═══════════════ */
 .km-root { cursor: grab; background: radial-gradient(ellipse at center, #15110c 0%, #070605 75%); }
 .km-root:active { cursor: grabbing; }
@@ -443,7 +432,7 @@ input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="b
 @media (prefers-reduced-motion: reduce) { .km-selected { animation: none; } }
 
 /* campagna della mappa: titoletti delle schede */
-.cmp-h { font-family: Cinzel, Georgia, serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #c9a84c; }
+.cmp-h { font-family: Cinzel, Georgia, serif; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #c9a84c; }
 
 /* ── Foto dietro Classifica, Collezione, Deck Builder e Negozio (PageBackdrop.jsx) ── */
 .aw-backdrop { position: fixed; inset: 0; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }

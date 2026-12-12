@@ -11,6 +11,7 @@
  * caduta del Cavaliere, icone dei buff, terreno che cambia la luce (e scuote il tavolo).
  */
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useUiScale } from '../../services/uiScale';
 import Warmup from './Warmup';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -51,6 +52,22 @@ export const LAYOUT = {
   hand: { y: 1.86, z: 3.1, gap: 0.76, tilt: 1.12, fan: 0.11, scale: 1.15 },
   /* dove sta il ventaglio dell'avversario (aggiornato a ogni frame dalle sue mani) */
   oppFan: [0, 1.2, -2.6],
+  pileScale: 1,
+  graveScale: 1,
+};
+
+/* Monitor più grandi di 1080p: carte, mazzi e mano più grandi sul tavolo */
+const BIG_LAYOUT = {
+  knight: { 1: [0, 0, 0.6], 2: [0, 0, -1.1] },
+  knightScale: 1.72,
+  terrainScale: 1.45,
+  pileScale: 1.15,
+  graveScale: 1.15,
+  knightDeck: { 1: [-2.3, 0, 1.2], 2: [2.5, 0, -1.4] },
+  equipDeck: { 1: [-3.2, 0, 1.2], 2: [3.45, 0, -1.4] },
+  grave: { 1: [-4.15, 0, 1.2], 2: [4.4, 0, -1.4] },
+  showcase: { position: [0, 3.1, 1.9], tilt: 0.88, scale: 1.8 },
+  hand: { y: 1.86, z: 3.1, gap: 0.86, tilt: 1.12, fan: 0.11, scale: 1.3 },
 };
 
 /* Tavolo per telefono (docs/MOBILE-FATE.md): camera quasi dall'alto, i due Cavalieri uno sopra l'altro,
@@ -74,14 +91,16 @@ const PHONE_LAYOUT = {
   hand: { x0: 0, y: 0.06, z: 0.95, gap: 0.8, tilt: 0.1, fan: 0.015, scale: 1.14 },
   oppFan: [0, 1.2, -2.6],
 };
+const TERRAIN_SCALE = 1.15;
 const DESKTOP_LAYOUT = JSON.parse(JSON.stringify(LAYOUT));
 let layoutMode = 'desktop';
 /** Porta LAYOUT e CAM sulla versione per telefono o per computer (gli oggetti restano gli stessi:
     li leggono la regia e le altre parti della scena) */
-function applyLayout(mode) {
+function applyLayout(device, scale) {
+  const mode = device === 'desktop' && scale > 1 ? 'big' : device;
   if (mode === layoutMode) return;
   layoutMode = mode;
-  const src = mode === 'phone' ? PHONE_LAYOUT : DESKTOP_LAYOUT;
+  const src = mode === 'phone' ? PHONE_LAYOUT : mode === 'big' ? { ...DESKTOP_LAYOUT, ...BIG_LAYOUT } : { terrainScale: TERRAIN_SCALE, ...DESKTOP_LAYOUT };
   for (const k of Object.keys(src)) if (k !== 'oppFan') LAYOUT[k] = JSON.parse(JSON.stringify(src[k]));
   const cam = mode === 'phone' ? PHONE_CAM : DESKTOP_CAM;
   CAM.pos = [...cam.pos]; CAM.look = [...cam.look]; CAM.fov = cam.fov;
@@ -224,7 +243,7 @@ function Pile({ position, count, label }) {
           /* telefono: solo il numero, grande, sopra il dorso */
           <div style={{ fontFamily: '"Cinzel", Georgia, serif', fontWeight: 700, fontSize: 15, color: '#f4e6c8', textShadow: '0 0 6px #000, 0 1px 0 #000' }}>{count}</div>
         ) : (
-          <div style={{
+          <div className="fate-z" style={{
             fontFamily: '"IM Fell English", Georgia, serif', fontSize: 12.5, color: '#f0dfb8', whiteSpace: 'nowrap',
             background: 'rgba(10,6,4,0.7)', padding: '1px 6px', borderRadius: 4, border: '1px solid #c9a84c55',
           }}>{label}: {count}</div>
@@ -346,7 +365,7 @@ function KnightOverlay({ p }) {
             : [base[0] + PC_W * LAYOUT.knightScale * 0.5 + 0.15, 0.05, z - (p === 1 ? 0.25 : -0.25)]}
           style={{ pointerEvents: 'none' }} zIndexRange={[6, 0]}
         >
-          <div style={isPhone()
+          <div className="fate-z" style={isPhone()
             ? { display: 'flex', flexWrap: 'wrap', gap: 3, width: 150, transform: p === 2 ? 'translateY(-16px)' : 'translateY(-100%)', fontFamily: 'Georgia, serif', fontSize: 10 }
             : { display: 'grid', gap: 3, fontFamily: 'Georgia, serif', fontSize: 11 }}>
             {buffs.map((b, i) => (
@@ -365,7 +384,7 @@ function KnightOverlay({ p }) {
       )}
       {hit && (
         <Html key={hit.id} position={[base[0], 0.6, base[2]]} center style={{ pointerEvents: 'none' }} zIndexRange={[7, 0]}>
-          <div className={`fate-dmg${hit.big ? ' big' : ''}`}>{hit.damage > 0 ? `−${hit.damage}` : '0'}</div>
+          <div className={`fate-z fate-dmg${hit.big ? ' big' : ''}`}>{hit.damage > 0 ? `−${hit.damage}` : '0'}</div>
         </Html>
       )}
     </>
@@ -495,7 +514,6 @@ function Stain({ p, id }) {
 }
 
 /* ═══════ Terreno attivo ═══════ */
-const TERRAIN_SCALE = 1.15;
 function Terrain() {
   const active = useMatchStore((s) => shownBattle(s).activeTerrain);
   const pending = useMatchStore((s) => s.terrainPending);
@@ -688,7 +706,8 @@ function World() {
   const mood = !match ? 'idle' : match.status === 'over' ? (match.outcome === 'loss' ? 'win' : 'lose') : hitMood ? 'hit' : aiBusy ? 'think' : 'idle';
   const opp = match?.players[2];
   const { mode } = useDevice();
-  applyLayout(mode);
+  const ui = useUiScale();
+  applyLayout(mode, ui);
   const phone = mode === 'phone';
   return (
     <>

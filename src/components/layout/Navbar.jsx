@@ -19,8 +19,8 @@ import { BellIcon } from './NavIcons';
 
 const NAV_LINKS = [
   { key: 'home', to: '/' },
-  { key: 'modes', to: '/#modes' },
   { key: 'cards', to: '/#cards' },
+  { key: 'modes', to: '/#modes' },
   { key: 'leaderboard', to: '/leaderboard' },
 ];
 
@@ -77,7 +77,7 @@ export function LanguageSwitch({ userId, compact = false, large = false }) {
     <div
       role="group"
       aria-label={t('common.language')}
-      className={`inline-flex items-center rounded-full border border-fantasy-gold/25 bg-black/30 p-0.5 ${compact ? 'text-[10px]' : large ? 'text-sm' : 'text-[11px]'}`}
+      className={`inline-flex items-center rounded-full border border-fantasy-gold/25 bg-black/30 p-0.5 ${compact ? 'text-[0.625rem]' : large ? 'text-sm' : 'text-[0.6875rem]'}`}
     >
       {LANGS.map((l) => (
         <button
@@ -103,14 +103,14 @@ function Avatar({ user, profile, size = 36 }) {
     <span
       className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0"
       style={{
-        width: size, height: size,
+        width: `${size / 16}rem`, height: `${size / 16}rem`,
         background: 'radial-gradient(circle at 35% 30%, #3a2c16, #120d07)',
         boxShadow: 'inset 0 0 0 1.5px #c9a84c, 0 0 0 3px rgba(201,168,76,0.12)',
       }}
     >
       {url
         ? <img src={url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-        : <span className="font-display font-black text-fantasy-gold" style={{ fontSize: size * 0.42 }}>{name.trim().charAt(0).toUpperCase()}</span>}
+        : <span className="font-display font-black text-fantasy-gold" style={{ fontSize: `${(size * 0.42) / 16}rem` }}>{name.trim().charAt(0).toUpperCase()}</span>}
     </span>
   );
 }
@@ -131,14 +131,14 @@ function NotificationBell({ pending, chest }) {
       >
         <BellIcon size={24} ringing={pending + (chest === 'ready' ? 1 : 0) > 0} />
         {pending + (chest === 'ready' ? 1 : 0) > 0 && (
-          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#8a0303] border border-[#e4c96a]/60 text-[9px] font-bold text-white flex items-center justify-center">
+          <span className="absolute top-1 right-1 min-w-[1rem] h-4 px-1 rounded-full bg-[#8a0303] border border-[#e4c96a]/60 text-[0.5625rem] font-bold text-white flex items-center justify-center">
             {pending + (chest === 'ready' ? 1 : 0)}
           </span>
         )}
       </button>
       {open && (
         <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-fantasy-gold/25 bg-[#100d0a]/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden aw-pop">
-          <p className="px-4 py-3 border-b border-white/5 font-display text-[11px] font-bold tracking-[0.2em] uppercase text-fantasy-gold">
+          <p className="px-4 py-3 border-b border-white/5 font-display text-[0.6875rem] font-bold tracking-[0.2em] uppercase text-fantasy-gold">
             {t('nav.notifications')}
           </p>
           {chest && (
@@ -302,17 +302,17 @@ export default function Navbar() {
   const menuFooter = (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-[15px] text-fantasy-silver">{t('common.language')}</span>
+        <span className="text-[0.9375rem] text-fantasy-silver">{t('common.language')}</span>
         <LanguageSwitch userId={user?.id} large />
       </div>
       {user ? (
-        <button type="button" onClick={signOutHome} className="min-h-12 rounded-lg border border-[#8a0303]/60 text-[#e88a7a] font-display font-semibold text-[15px] active:bg-[#8a0303]/20">
+        <button type="button" onClick={signOutHome} className="min-h-12 rounded-lg border border-[#8a0303]/60 text-[#e88a7a] font-display font-semibold text-[0.9375rem] active:bg-[#8a0303]/20">
           {t('nav.logout')}
         </button>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <Link to="/login" onClick={closeMenu} className="min-h-12 grid place-items-center rounded-lg border border-fantasy-gold/30 text-white font-display font-bold text-[15px]">{t('nav.login')}</Link>
-          <Link to="/login?mode=signup" onClick={closeMenu} className="min-h-12 grid place-items-center rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-[15px]">{t('nav.signup')}</Link>
+          <Link to="/login" onClick={closeMenu} className="min-h-12 grid place-items-center rounded-lg border border-fantasy-gold/30 text-white font-display font-bold text-[0.9375rem]">{t('nav.login')}</Link>
+          <Link to="/login?mode=signup" onClick={closeMenu} className="min-h-12 grid place-items-center rounded-lg bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-[0.9375rem]">{t('nav.signup')}</Link>
         </div>
       )}
     </>
@@ -375,7 +375,7 @@ export default function Navbar() {
             aria-haspopup="dialog"
             aria-expanded={mobileOpen}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
             <span className="absolute top-1.5 right-1"><NewDot count={newCards} /></span>
           </button>
         </div>

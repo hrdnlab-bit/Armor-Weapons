@@ -7,6 +7,7 @@
  *   BuffTip    spiegazione del buff sotto il mouse, o toccato sul telefono
  */
 import { useEffect, useState } from 'react';
+import { uiScale } from '../../services/uiScale';
 import useMatchStore from '../match/matchStore';
 import { readCampaign } from '../../campaign/store';
 import { t, getLang } from '../../i18n';
@@ -153,9 +154,11 @@ export function BuffTip() {
   if (!tip || !match) return null;
   const b = tip.buff;
   const W = 232; const H = 110; const m = 8;
-  const vw = window.innerWidth; const vh = window.innerHeight;
-  const left = tip.tap ? Math.min(vw - W - m, Math.max(m, tip.x - W / 2)) : tip.x + 16 + W > vw - m ? tip.x - W - 14 : tip.x + 16;
-  const top = tip.y + 18 + H > vh - m ? tip.y - H - 4 : tip.y + 18;
+  /* il riquadro sta dentro l'interfaccia ingrandita: le coordinate del mouse vanno divise per l'ingrandimento */
+  const k = uiScale(); const tx = tip.x / k; const ty = tip.y / k;
+  const vw = window.innerWidth / k; const vh = window.innerHeight / k;
+  const left = tip.tap ? Math.min(vw - W - m, Math.max(m, tx - W / 2)) : tx + 16 + W > vw - m ? tx - W - 14 : tx + 16;
+  const top = ty + 18 + H > vh - m ? ty - H - 4 : ty + 18;
   const en = getLang() !== 'it';
   const n = Number(b.turns);
   const left2 = n > 0 ? t(n === 1 ? 'game.turnLeft' : 'game.turnsLeft', { n }) : b.turns == null ? t('game.untilUsed') : '';

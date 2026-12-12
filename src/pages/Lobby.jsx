@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
-import PackOpening from '../components/PackOpening';
+import BoosterOpening from '../components/pack/BoosterOpening';
+import { ownedPacks } from '../services/shopPacks';
 import ChestOpening from '../components/ChestOpening';
 import { useAuth } from '../context/AuthContext';
 import { getPendingPacks } from '../services/packs';
@@ -58,7 +59,7 @@ function HeraldicBadge({ tier }) {
 
   return (
     <div className="absolute -top-1 -right-1 z-10" title={t('lobby.tier', { n: b.label })}>
-      <svg width="28" height="32" viewBox="0 0 28 32">
+      <svg width="1.75rem" height="2rem" viewBox="0 0 28 32">
         {/* Forma dello scudo */}
         <path
           d="M14 1 L26 5 L26 16 Q26 26 14 31 Q2 26 2 16 L2 5 Z"
@@ -248,7 +249,7 @@ export default function Lobby() {
                     <p className="font-display font-semibold text-fantasy-gold text-xs">
                       {pack.pack_type === 'premium' ? t('lobby.packPremium') : t('lobby.packStandard')}
                     </p>
-                    <p className="text-fantasy-silver text-[10px] mt-1 group-hover:text-white transition">
+                    <p className="text-fantasy-silver text-[0.625rem] mt-1 group-hover:text-white transition">
                       {t('lobby.tapToOpen')}
                     </p>
                   </button>
@@ -290,9 +291,10 @@ export default function Lobby() {
       {/* ── Overlay Apertura Pacchetto ──────────── */}
       <AnimatePresence>
         {openingPack && (
-          <PackOpening
-            packTier={openingPack.pack_type ?? 'standard'}
+          <BoosterOpening
+            pack={ownedPacks[openingPack.pack_type === 'premium' ? 'premium' : 'standard']}
             packId={openingPack.id}
+            allowCancel
             onClose={handlePackClosed}
             onCardsAdded={() => {}}
           />

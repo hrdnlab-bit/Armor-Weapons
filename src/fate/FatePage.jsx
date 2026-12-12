@@ -5,7 +5,7 @@
  * La modalità "run" (mappa, cibo, atti, eventi…) è in pausa dietro FATE_FEATURES.runMode
  * (src/fate/config.js): il suo codice resta in store.js, scene/FateScene.jsx, ui/FateHUD.jsx.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FATE_FEATURES } from './config';
@@ -24,6 +24,7 @@ import { markReveal } from './scene/Warmup';
 import { t } from '../i18n';
 import { useSeo } from '../i18n/Seo';
 import { setInGame } from '../services/presence';
+import { useUiScale } from '../services/uiScale';
 import { resumeRoom, pauseRoom } from './online/room';
 import { parseCode, dropInvite } from './online/code';
 import { readCampaign } from '../campaign/store';
@@ -176,5 +177,13 @@ function MatchMode() {
 }
 
 export default function FatePage() {
+  /* oltre 1080p l'interfaccia della partita (in pixel) si ingrandisce con `zoom`: classe .fate-z in index.css */
+  const k = useUiScale();
+  useLayoutEffect(() => {
+    const h = document.documentElement;
+    h.classList.add('aw-game');
+    h.style.setProperty('--fate-k', k.toFixed(3));
+    return () => { h.classList.remove('aw-game'); h.style.removeProperty('--fate-k'); };
+  }, [k]);
   return FATE_FEATURES.runMode ? <RunMode /> : <MatchMode />;
 }

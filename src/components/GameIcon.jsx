@@ -86,7 +86,7 @@ export default function GameIcon({ name, size = 20, tone = 'gold', className = '
   const [hi, mid, lo] = TONES[tone] ?? [tone, tone, tone];
   return (
     <svg
-      width={size} height={size} viewBox="0 0 24 24" fill="none"
+      width={`${size / 16}rem`} height={`${size / 16}rem`} viewBox="0 0 24 24" fill="none"
       className={`inline-block shrink-0 align-[-0.15em] ${className}`} style={style}
       role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}
     >

@@ -117,7 +117,7 @@ export default function FeaturedCards() {
         </div>
 
         {/* computer */}
-        <div ref={grid} className="hidden md:grid grid-cols-4 gap-6 lg:gap-8 mt-16 max-w-[1080px] mx-auto" style={{ perspective: 1400 }}>
+        <div ref={grid} className="hidden md:grid grid-cols-4 gap-6 lg:gap-8 mt-16 max-w-[67.5rem] mx-auto" style={{ perspective: 1400 }}>
           {cols.map((col, ci) => (
             <div key={ci} data-feat-col className={`flex flex-col gap-6 lg:gap-8 ${ci % 2 ? 'pt-16' : ''}`}>
               {col.map((c) => (
@@ -136,7 +136,7 @@ export default function FeaturedCards() {
           style={{ perspective: 1000 }}
         >
           {cards.map((c) => (
-            <div key={c.catalogId} data-feat-card className="shrink-0 w-[70vw] max-w-[300px]">
+            <div key={c.catalogId} data-feat-card className="shrink-0 w-[70vw] max-w-[18.75rem]">
               <FramedCard card={c} />
             </div>
           ))}

@@ -16,7 +16,7 @@ export function FactionPick({ onPick }) {
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4 overflow-y-auto">
       <div className="w-full max-w-3xl text-center">
-        <p className="text-[11px] uppercase tracking-[0.3em] text-fantasy-gold">{t('campaign.pick.kicker')}</p>
+        <p className="text-[0.6875rem] uppercase tracking-[0.3em] text-fantasy-gold">{t('campaign.pick.kicker')}</p>
         <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-2">{t('campaign.pick.title')}</h2>
         <p className="text-fantasy-silver text-sm mt-2 max-w-xl mx-auto">{t('campaign.pick.lead')}</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -53,7 +53,7 @@ export function Tutorial({ s, onNext, onSkip, onFinish }) {
   const last = step === TUTORIAL_STEPS - 1;
   return (
     /* sotto i 1024 px c'è la barra Territorio/Diario in basso: il riquadro le sta sopra, altrimenti copre Avanti */
-    <div className="pointer-events-none absolute inset-x-0 bottom-[60px] lg:bottom-0 z-30 flex justify-center p-3 sm:p-5">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[3.75rem] lg:bottom-0 z-30 flex justify-center p-3 sm:p-5">
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
@@ -67,7 +67,7 @@ export function Tutorial({ s, onNext, onSkip, onFinish }) {
               <GameIcon name={f === 'cavalieri' ? 'helm' : 'skull'} size={28} tone={PLAYER_COLOR[f]} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: PLAYER_COLOR[f] }}>
+              <p className="text-[0.6875rem] uppercase tracking-[0.2em]" style={{ color: PLAYER_COLOR[f] }}>
                 {t(`campaign.narrator.${f}`)} · {t('campaign.tutorial.step', { n: step + 1, total: TUTORIAL_STEPS })}
               </p>
               <h3 className="font-display text-lg font-bold text-white mt-0.5">{t(`campaign.tutorial.${f}.${step}.title`, vars)}</h3>

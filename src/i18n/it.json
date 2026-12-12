@@ -432,9 +432,9 @@
     "losses": "Sconfitte",
     "winRate": "% vittorie",
     "coins": "Monete",
-    "pendingTitle": "Pacchetti da riscattare",
-    "packPremium": "Pacchetto Premium",
-    "packStandard": "Pacchetto Standard",
+    "pendingTitle": "Buste da riscattare",
+    "packPremium": "Busta Premium",
+    "packStandard": "Busta Standard",
     "tapToOpen": "Tocca per aprirlo",
     "playAi": "Gioca contro il Computer",
     "soon": "Presto disponibile",
@@ -754,23 +754,23 @@
   "shop": {
     "std": {
       "knight": [
-        "Pacchetto Cavalieri",
+        "Busta Cavalieri",
         "5 carte Cavaliere"
       ],
       "item": [
-        "Pacchetto Oggetti",
+        "Busta Oggetti",
         "5 carte Oggetto"
       ],
       "shield": [
-        "Pacchetto Scudi",
+        "Busta Scudi",
         "5 carte Scudo"
       ],
       "terrain": [
-        "Pacchetto Terreni",
+        "Busta Terreni",
         "5 carte Terreno"
       ],
       "weapon": [
-        "Pacchetto Armi",
+        "Busta Armi",
         "5 carte Arma"
       ]
     },
@@ -809,10 +809,10 @@
     "bought": "✓ Acquistato!",
     "discount": "Sconto {n}",
     "title": "Negozio",
-    "rowStd": "Pacchetti Standard",
-    "rowPrm": "Pacchetti Premium",
+    "rowStd": "Buste Standard",
+    "rowPrm": "Buste Premium",
     "rowMix": "Premium Mix e monete",
-    "lead": "Pacchetti di carte in monete di gioco. Ogni pacchetto mostra contenuto e probabilità reali per rarità.",
+    "lead": "Buste e forzieri in monete di gioco. Ogni prodotto mostra contenuto e probabilità reali per rarità.",
     "contents": "{n} carte · {type}",
     "contentsMix": "{n} carte di tutti i tipi",
     "dealTitle": "Offerta del giorno",
@@ -826,14 +826,30 @@
     "balance": "Il tuo saldo",
     "after": "Saldo dopo l'acquisto",
     "missing": "Ti mancano {n} monete.",
-    "noRefund": "Il pacchetto si apre subito dopo l'acquisto. Solo monete di gioco, nessun pagamento reale.",
+    "noRefund": "Si apre subito dopo l’acquisto. Solo monete di gioco, nessun pagamento reale.",
     "error": "Acquisto non riuscito: le monete non sono state scalate. Riprova.",
-    "stdSub": "100 monete · tutte le rarità",
-    "prmSub": "400 monete · niente comuni",
+    "stdSub": "5 carte · tutte le rarità",
+    "prmSub": "5 carte · niente comuni",
     "rowCoins": "Monete",
     "coinsSub": "Gli acquisti con denaro reale non sono attivi in questa versione.",
     "soon": "presto",
-    "realSoon": "Pagamenti reali non attivi"
+    "realSoon": "Pagamenti reali non attivi",
+    "rowChest": "Forzieri",
+    "chestSub": "10 carte in una volta, di tutti i tipi",
+    "chests": {
+      "chest-common": [
+        "Forziere Comune",
+        "Dieci carte miste con le probabilità delle buste Standard."
+      ],
+      "chest-legendary": [
+        "Forziere Leggendario",
+        "Dieci carte miste con le probabilità delle buste Premium: nessuna comune."
+      ]
+    },
+    "nav": "Sezioni del negozio",
+    "perCard": "{n} a carta",
+    "save": "Risparmi {n} su due Premium Mix",
+    "saveStd": "Risparmi {n} su due buste Standard"
   },
   "chest": {
     "open": "Apri il forziere",
@@ -985,19 +1001,18 @@
     "name": "Bustina singola",
     "desc": "Una carta sola, ma di alto livello: sempre Epica o Leggendaria.",
     "contents": "1 carta Epica o Leggendaria",
-    "row": "Carta singola",
+    "row": "Bustina singola",
     "sub": "Una carta, mai sotto l’Epica",
-    "cut": "Taglia la bustina",
+    "cut": "Taglia la busta",
     "backTitle": "Contiene 1 carta",
     "backNote": "Monete di gioco, nessun pagamento reale",
     "saveError": "Non sono riuscito a salvare la carta. Riprova: non la perdi finché resti qui.",
-    "retry": "Riprova a riscattare"
+    "retry": "Riprova a riscattare",
+    "backTitleN": "Contiene {n} carte",
+    "zoom": "Tocca una carta per ingrandirla",
+    "saveErrorN": "Non sono riuscito a salvare le carte. Riprova: non le perdi finché resti qui."
   },
   "pack": {
-    "drag": "← Trascina per rivelare →",
-    "premium": "Pacchetto Premium",
-    "standard": "Pacchetto Standard",
-    "five": "5 carte",
     "seal": "Tocca per aprire il forziere",
     "got": "Carte ottenute!",
     "saving": "Salvataggio…",

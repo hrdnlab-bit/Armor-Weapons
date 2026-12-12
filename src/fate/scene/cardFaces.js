@@ -16,10 +16,13 @@ import { artPath, loadArtManifest } from '../../services/cardArt';
 import { emblemKey, EMBLEM_TYPES } from '../../components/TypeEmblem';
 import { t } from '../../i18n';
 import { drawGameIcon } from '../../components/GameIcon';
+import { uiScale } from '../../services/uiScale';
 
 const STAT = (k) => t(`stats.${k}`);   // ATK, DEF, PA/AP, CU/UC
 
 const TEX_W = 512;
+/* oltre 1080p le carte si vedono più grandi: stesso disegno, più pixel */
+const RES = typeof window !== 'undefined' && uiScale(window.screen.width, window.screen.height) > 1 ? 1.5 : 1;
 const S = TEX_W / FRAME.w;                    // scala cornice → canvas
 const TEX_H = Math.round(FRAME.h * S);        // 779
 export const CARD_ASPECT = FRAME.h / FRAME.w; // 1.521
@@ -216,7 +219,7 @@ function statCircle(ctx, cx, value, label, color, boosted) {
    willReadFrequently: la tela resta in memoria normale, la GPU riceve pixel già pronti. */
 const bases = new Map();
 const BASES_MAX = 90;
-const newCanvas = () => { const c = document.createElement('canvas'); c.width = TEX_W; c.height = TEX_H; return c; };
+const newCanvas = () => { const c = document.createElement('canvas'); c.width = TEX_W * RES; c.height = Math.round(TEX_H * RES); c.getContext('2d', { willReadFrequently: true }).scale(RES, RES); return c; };
 function paintBase(card) {
   const key = `${card.catalogId ?? card.id}|${card.name}|${images.art.has(card.catalogId)}`;
   const old = bases.get(key);
@@ -306,7 +309,7 @@ function paintBase(card) {
 function paint(card, stats, extra = {}) {
   const canvas = newCanvas();
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(paintBase(card), 0, 0);
+  ctx.drawImage(paintBase(card), 0, 0, TEX_W, TEX_H);
   const type = cardType(card);
 
   /* statistiche */

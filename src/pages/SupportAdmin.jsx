@@ -100,7 +100,7 @@ function Panel({ user }) {
         <OperatorStatus online={online} />
       </div>
       {error && <div className="mb-4"><ErrorNote error={error} /></div>}
-      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-fantasy-border bg-[#0d0a12] lg:h-[calc(100dvh-11.500rem)] lg:min-h-[560px] lg:grid-cols-[330px_1fr] xl:grid-cols-[330px_1fr_310px]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-fantasy-border bg-[#0d0a12] lg:h-[calc(100dvh-11.500rem)] lg:min-h-[35rem] lg:grid-cols-[20.625rem_1fr] xl:grid-cols-[20.625rem_1fr_19.375rem]">
         <aside className={`min-h-0 min-w-0 flex-col border-fantasy-border lg:flex lg:border-r ${id ? 'hidden' : 'flex'}`}>
           <div className="grid grid-cols-[1fr_auto] gap-2 p-3">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('support.admin.search')} aria-label={t('support.admin.search')} className={`${SELECT} w-full min-w-0`} />
@@ -110,7 +110,7 @@ function Panel({ user }) {
               <option value="all">{t('support.admin.all')}</option>
             </select>
           </div>
-          <div className="min-h-[240px] flex-1 overflow-y-auto border-t border-fantasy-border/70">
+          <div className="min-h-[15rem] flex-1 overflow-y-auto border-t border-fantasy-border/70">
             {!list && !error && <p className="p-4 text-sm text-fantasy-silver">{t('support.loading')}</p>}
             {list && shown.length === 0 && <p className="p-4 text-sm text-fantasy-silver">{t('support.admin.empty')}</p>}
             <ul>
@@ -122,7 +122,7 @@ function Panel({ user }) {
                       <span className="flex-1 truncate">{x.username || t('support.user')} · #{x.number}</span>
                       <time dateTime={x.updated_at}>{fmtDate(x.updated_at)}</time>
                     </span>
-                    <span className="mt-1 block truncate text-[15px] font-semibold text-white">{x.kind === 'chat' ? t('support.chatTitle') : x.subject}</span>
+                    <span className="mt-1 block truncate text-[0.9375rem] font-semibold text-white">{x.kind === 'chat' ? t('support.chatTitle') : x.subject}</span>
                     <span className="mt-0.5 block truncate text-sm text-fantasy-silver">{x.preview || t('support.shot')}</span>
                     <span className="mt-2 flex items-center gap-3">
                       <StatusChip status={x.status} />
@@ -153,7 +153,7 @@ function Panel({ user }) {
                 </header>
               )}
             />
-          ) : <div className="grid h-full place-items-center p-10 text-center text-[15px] text-fantasy-silver">{t('support.admin.pick')}</div>}
+          ) : <div className="grid h-full place-items-center p-10 text-center text-[0.9375rem] text-fantasy-silver">{t('support.admin.pick')}</div>}
         </section>
         <aside className="hidden min-h-0 overflow-y-auto border-l border-fantasy-border xl:block">
           {ticket && <Details ticket={ticket} info={infos[uid]} />}
@@ -170,7 +170,7 @@ export default function SupportAdmin() {
   return (
     <div className="min-h-screen bg-fantasy-darker">
       <Navbar />
-      <main className="mx-auto max-w-[1500px] px-4 pb-8 pt-24 sm:px-6">
+      <main className="mx-auto max-w-[93.75rem] px-4 pb-8 pt-24 sm:px-6">
         {admin ? <Panel user={user} /> : (
           <div className="py-24 text-center">
             <p className="mb-4 text-fantasy-silver">{t('support.admin.denied')}</p>

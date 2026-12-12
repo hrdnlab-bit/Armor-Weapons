@@ -21,6 +21,7 @@ import { CHEST_SOUND, dropWhoosh } from './pack/chestSounds';
 import { DECK_TOTAL, KNIGHTS_PER_PLAYER, EQUIP_DECK_SIZE } from '../engine/rules';
 import TypeEmblem from './TypeEmblem';
 import { t } from '../i18n';
+import { uiScale } from '../services/uiScale';
 
 /* la scena 3D (three + R3F) si carica solo quando serve */
 const PackChest3D = lazy(() => import('./pack/PackChest3D'));
@@ -62,9 +63,9 @@ const clear = (slots, w, h) => slots.every((a, i) => slots.every((b, j) => j <= 
 /** le carte più grandi che stanno in uno o due cerchi attorno al forziere senza coprirsi */
 function ringLayout(W, H, n) {
   const cy = ringCenter(H); const hole = small(W, H).h;
-  for (let w = Math.min(112, W * 0.2); w > 26; w -= 1) {
+  for (let w = Math.min(112 * uiScale(W, H), W * 0.2); w > 26; w -= 1) {
     const h = (w * 4) / 3; const g = Math.max(4, w * 0.08);
-    const rx = Math.min(W / 2 - w / 2 - 8, 660); const ry = (H - TOP - BOTTOM) / 2 - h / 2;
+    const rx = Math.min(W / 2 - w / 2 - 8, 660 * uiScale(W, H)); const ry = (H - TOP - BOTTOM) / 2 - h / 2;
     for (const rings of [1, 2]) {
       const ix = rx - (rings - 1) * (w + g); const iy = ry - (rings - 1) * (h + g);
       if (ix - w / 2 < hole * 0.3 || iy - h / 2 < hole * 0.26) continue;
@@ -122,7 +123,7 @@ function RingCard({ card, qty, index, slot, layout, up, picked, onPick }) {
             <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={layout.w * 0.4} /></NoArtIcon>
             {layout.w >= 74 && <span className="block font-display font-semibold text-white" style={{ fontSize: Math.max(9, layout.w * 0.1), lineHeight: 1.1, textShadow: '0 1px 3px #000' }}>{card.name}</span>}
           </span>
-          {qty > 1 && <span className="absolute right-0.5 top-0.5 rounded bg-black/75 px-1 text-[10px] font-bold text-[#f4e6c8]">×{qty}</span>}
+          {qty > 1 && <span className="absolute right-0.5 top-0.5 rounded bg-black/75 px-1 text-[0.625rem] font-bold text-[#f4e6c8]">×{qty}</span>}
         </span>
       </motion.span>
     </motion.button>

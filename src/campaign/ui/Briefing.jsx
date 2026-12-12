@@ -46,7 +46,7 @@ export default function Briefing({ s, id, userId, onCancel, onConfirm, onToggleF
         <PlaceArt id={id} className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#110d0a] via-[#110d0a]/40 to-transparent" />
         <div className="absolute left-5 bottom-3 right-5">
-          <p className="text-[11px] uppercase tracking-[0.25em] text-fantasy-gold">{t('campaign.briefing.kicker')} · {t(`campaign.type.${ter.type}`)}</p>
+          <p className="text-[0.6875rem] uppercase tracking-[0.25em] text-fantasy-gold">{t('campaign.briefing.kicker')} · {t(`campaign.type.${ter.type}`)}</p>
           <h2 id="cmp-brief-title" className="font-display text-2xl sm:text-3xl font-bold text-white drop-shadow">{placeName(id)}</h2>
         </div>
       </div>

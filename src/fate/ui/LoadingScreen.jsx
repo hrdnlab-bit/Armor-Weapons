@@ -27,7 +27,7 @@ export default function LoadingScreen({ visible, progress = 0, label = t('game.l
   const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   return (
     <div
-      role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Caricamento della partita"
+      className="fate-z" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Caricamento della partita"
       style={{
         position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         background: 'radial-gradient(ellipse at 50% 45%, #2a1a10 0%, #120a07 45%, #050304 100%)',

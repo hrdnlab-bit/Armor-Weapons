@@ -754,9 +754,9 @@
     "losses": "Losses",
     "winRate": "Win rate",
     "coins": "Coins",
-    "pendingTitle": "Packs to claim",
-    "packPremium": "Premium Pack",
-    "packStandard": "Standard Pack",
+    "pendingTitle": "Boosters to claim",
+    "packPremium": "Premium Booster",
+    "packStandard": "Standard Booster",
     "tapToOpen": "Tap to open",
     "playAi": "Play against the Computer",
     "soon": "Coming soon",
@@ -1076,23 +1076,23 @@
   "shop": {
     "std": {
       "knight": [
-        "Knight Pack",
+        "Knight Booster",
         "5 Knight cards"
       ],
       "item": [
-        "Item Pack",
+        "Item Booster",
         "5 Item cards"
       ],
       "shield": [
-        "Shield Pack",
+        "Shield Booster",
         "5 Shield cards"
       ],
       "terrain": [
-        "Terrain Pack",
+        "Terrain Booster",
         "5 Terrain cards"
       ],
       "weapon": [
-        "Weapon Pack",
+        "Weapon Booster",
         "5 Weapon cards"
       ]
     },
@@ -1131,10 +1131,10 @@
     "bought": "✓ Purchased!",
     "discount": "{n} bonus",
     "title": "Shop",
-    "rowStd": "Standard Packs",
-    "rowPrm": "Premium Packs",
+    "rowStd": "Standard Boosters",
+    "rowPrm": "Premium Boosters",
     "rowMix": "Premium Mix & Coins",
-    "lead": "Card packs for in-game coins. Every pack shows its contents and real odds per rarity.",
+    "lead": "Boosters and chests for in-game coins. Every product shows its contents and real odds per rarity.",
     "contents": "{n} cards · {type}",
     "contentsMix": "{n} cards of every type",
     "dealTitle": "Deal of the day",
@@ -1148,14 +1148,30 @@
     "balance": "Your balance",
     "after": "Balance after purchase",
     "missing": "You need {n} more coins.",
-    "noRefund": "The pack opens right after purchase. In-game coins only, no real payment.",
+    "noRefund": "It opens right after purchase. In-game coins only, no real payment.",
     "error": "Purchase failed: no coins were taken. Please try again.",
-    "stdSub": "100 coins · every rarity",
-    "prmSub": "400 coins · no commons",
+    "stdSub": "5 cards · every rarity",
+    "prmSub": "5 cards · no commons",
     "rowCoins": "Coins",
     "coinsSub": "Real-money purchases are not active in this version.",
     "soon": "soon",
-    "realSoon": "Real payments not active"
+    "realSoon": "Real payments not active",
+    "rowChest": "Chests",
+    "chestSub": "10 cards at once, of every type",
+    "chests": {
+      "chest-common": [
+        "Common Chest",
+        "Ten mixed cards with the odds of Standard boosters."
+      ],
+      "chest-legendary": [
+        "Legendary Chest",
+        "Ten mixed cards with the odds of Premium boosters: no commons."
+      ]
+    },
+    "nav": "Shop sections",
+    "perCard": "{n} per card",
+    "save": "Save {n} over two Premium Mix",
+    "saveStd": "Save {n} over two Standard boosters"
   },
   "chest": {
     "failed": "The cards could not be saved. The chest is still yours: reload the Lobby and try again.",
@@ -1307,19 +1323,18 @@
     "name": "Single booster",
     "desc": "Just one card, but a high-tier one: always Epic or Legendary.",
     "contents": "1 Epic or Legendary card",
-    "row": "Single card",
+    "row": "Single booster",
     "sub": "One card, never below Epic",
     "cut": "Cut the booster open",
     "backTitle": "Contains 1 card",
     "backNote": "In-game coins, no real payment",
     "saveError": "The card could not be saved. Try again: you keep it as long as you stay here.",
-    "retry": "Try to claim again"
+    "retry": "Try to claim again",
+    "backTitleN": "Contains {n} cards",
+    "zoom": "Tap a card to enlarge it",
+    "saveErrorN": "The cards could not be saved. Try again: you keep them as long as you stay here."
   },
   "pack": {
-    "drag": "← Drag to reveal →",
-    "premium": "Premium Pack",
-    "standard": "Standard Pack",
-    "five": "5 cards",
     "seal": "Tap to open the chest",
     "got": "Cards obtained!",
     "saving": "Saving…",

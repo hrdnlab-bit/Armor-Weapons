@@ -19,6 +19,7 @@ const ALIAS = {
 };
 
 import { t } from '../i18n';
+import { uiScale } from '../services/uiScale';
 
 const LABEL = (k) => t(`types.${k}.other`);
 
@@ -40,7 +41,8 @@ export const emblemKey = (type) => ALIAS[type] ?? null;
 export function emblemUrl(type, size = 64) {
   const k = emblemKey(type);
   if (!k) return null;
-  const px = size * (typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+  const k2 = typeof window !== 'undefined' ? uiScale() : 1;
+  const px = size * k2 * (typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1);
   if (size <= 32) return `/emblems/${k}-sm.webp`;
   return px <= 256 ? `/emblems/${k}-256.webp` : `/emblems/${k}.webp`;
 }
@@ -60,7 +62,7 @@ export default function TypeEmblem({ type, size = 24, className = '', style, tit
       decoding="async"
       draggable={false}
       className={`inline-block shrink-0 select-none ${className}`}
-      style={fluid ? { width: '100%', height: 'auto', ...style } : { width: size, height: size, ...style }}
+      style={fluid ? { width: '100%', height: 'auto', ...style } : { width: `${size / 16}rem`, height: `${size / 16}rem`, ...style }}
     />
   );
 }

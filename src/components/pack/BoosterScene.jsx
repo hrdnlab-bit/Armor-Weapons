@@ -1,12 +1,14 @@
 /**
- * pack/BoosterScene.jsx — La bustina singola in 3D.
+ * pack/BoosterScene.jsx — La busta in 3D, da 1 o da 5 carte (prop `cards`).
  *
  * Forma: "Trading Card Pack" di Mhew2 Creations (CC BY 4.0, vedi docs/ASSET-FATE.md), solo la geometria;
- * la grafica è quella di Armors & Weapons (public/fate/models/busta/fronte.webp e retro.webp).
+ * la grafica è quella di Armors & Weapons: il fronte cambia per ogni busta (prop `front`), il retro è lo stesso.
  *
  * Fasi (prop `phase`): wait → enter (arriva girando) → idle (segue il puntatore) → cut (la lama taglia il
  * lembo, che si arriccia e vola via) → extract (la bustina si apre, la carta coperta sale, la bustina cade)
  * → flip (la carta trema, gira su se stessa e mostra la faccia) → done.
+ * Con più carte, dalla busta sale il mazzetto che si apre a ventaglio; poi: spread (ogni carta va al suo posto)
+ * → reveal (si girano secondo `states`: 'down' | 'tense' | 'up') → done (un clic ingrandisce una carta).
  */
 import { useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -21,8 +23,12 @@ const PW = 1.36; const PH = PW * (1357 / 756); const PT = 0.085;       // larghe
 const CW = 1.13; const CH = CW * CARD_ASPECT;
 const CUT = 0.86;                       // quota del taglio (-1…1), dentro la fascia dorata
 const CUT_Y = (CUT * PH) / 2;
-const TONE = { epica: { a: '#a855f7', b: '#e2c4ff' }, leggendaria: { a: '#ffb52e', b: '#fff0c2' } };
-const ORDER = ['wait', 'enter', 'idle', 'cut', 'extract', 'flip', 'done'];
+const FRONT_DIR = '/fate/models/busta/';
+const TONE = { comune: { a: '#8f8fa6', b: '#ececf4' }, rara: { a: '#3a8bff', b: '#cfe6ff' }, epica: { a: '#a855f7', b: '#e2c4ff' }, leggendaria: { a: '#ffb52e', b: '#fff0c2' } };
+const ORDER = ['wait', 'enter', 'idle', 'cut', 'extract', 'flip', 'spread', 'reveal', 'done'];
+const RANK = { comune: 0, rara: 1, epica: 2, leggendaria: 3 };
+const GLOW = [0.3, 0.8, 0.95, 1.2];      // alone dietro a ogni carta girata, per rarità
+const BURST = [24, 48, 100, 170];           // scintille
 const now = () => performance.now() / 1000;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const out3 = (x) => 1 - (1 - x) ** 3;
@@ -95,7 +101,7 @@ function foilBump() {
 }
 
 /** sul retro, nel riquadro di pergamena: contenuto e probabilità */
-function backWithText(tex, odds) {
+function backWithText(tex, odds, n) {
   const im = tex.image;
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d'); g.drawImage(im, 0, 0);
@@ -106,7 +112,7 @@ function backWithText(tex, odds) {
     do { g.font = `${w} ${z}px Cinzel, Georgia, serif`; z *= 0.96; } while (g.measureText(s).width > W * 0.56);
     g.fillText(s, W / 2, H * y);
   };
-  line(t('booster.backTitle'), 0.463, 0.05);
+  line(n === 1 ? t('booster.backTitle') : t('booster.backTitleN', { n }), 0.463, 0.05);
   line(odds.map((o) => `${o.label} ${Math.round(o.pct)}%`).join('  ·  '), 0.503, 0.034, 600);
   line(t('booster.backNote'), 0.54, 0.026, 500);
   const x = new THREE.CanvasTexture(c);
@@ -150,7 +156,7 @@ function foilMaterial(map, bump, U, strip) {
 }
 
 /** carta con angoli tondi: faccia davanti, dorso dietro, taglio chiaro */
-function makeCard(front, back) {
+function makeCard(front, back, matte) {
   const w = CW / 2; const h = CH / 2; const r = 0.06; const q = Math.PI / 2;
   const s = new THREE.Shape();
   s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -q, 0); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, q);
@@ -162,13 +168,14 @@ function makeCard(front, back) {
   f.translate(0, 0, 0.0075); b.translate(0, 0, -0.0075);
   const e = new THREE.ExtrudeGeometry(s, { depth: 0.0148, bevelEnabled: false, curveSegments: 8 });
   e.translate(0, 0, -0.0074);
-  const face = (map) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.62, clearcoat: 0.22, clearcoatRoughness: 0.3, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.22, envMapIntensity: 0.32 });
+  const face = (map) => new THREE.MeshPhysicalMaterial({ map, roughness: matte ? 0.9 : 0.62, clearcoat: matte ? 0 : 0.22, clearcoatRoughness: 0.3, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.22, envMapIntensity: 0.32 });
   const mats = [face(front), face(back), new THREE.MeshStandardMaterial({ color: '#b9a67a', roughness: 0.6 })];
   const g = new THREE.Group();
   g.add(new THREE.Mesh(f, mats[0]), new THREE.Mesh(b, mats[1]), new THREE.Mesh(e, mats[2]));
   return { g, dispose() { [f, b, e, ...mats].forEach((x) => x.dispose()); } };
 }
 
+const BACKSIDE = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0));
 const FLAT_VERT = 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 /** alone con raggi lenti dietro a bustina e carta */
 function makeHalo() {
@@ -206,10 +213,26 @@ function makeBlade() {
   return { mesh, m, dispose() { g.dispose(); m.dispose(); } };
 }
 
-function Scene({ phase, card, odds, onReady, onEvent }) {
+/** posto delle carte sul tavolo, nelle unità della busta: una fila in orizzontale, 2-1-2 in verticale */
+function tableSlots(n, vw, vh) {
+  if (vw > vh) {
+    const gap = 0.13; const k = Math.min((vw * 0.92 - gap * (n - 1)) / (n * CW), (vh * 0.56) / CH);
+    const step = CW * k + gap;
+    return { k, at: Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * step, vh * 0.035]) };
+  }
+  const rows = []; for (let left = n, two = true; left > 0; two = !two) { const r = Math.min(left, two ? 2 : 1); rows.push(r); left -= r; }
+  const gap = 0.07; const k = Math.min((vw * 0.92 - gap) / (2 * CW), ((vh * 0.76) / rows.length - gap) / CH);
+  const at = []; const h = CH * k + gap; const w = CW * k + Math.max(gap, vw * 0.06);
+  rows.forEach((r, j) => { for (let i = 0; i < r; i++) at.push([(i - (r - 1) / 2) * w, vh * 0.045 + ((rows.length - 1) / 2 - j) * h]); });
+  return { k, at };
+}
+
+function Scene({ phase, cards, states, front: frontName, accent, odds, onReady, onEvent, onClick }) {
   const { gl, scene, camera } = useThree();
   const S = useRef(null); const root = useRef(null); const pointer = useRef({ x: 0, y: 0 });
-  const tone = TONE[card.rarity?.id] ?? TONE.epica;
+  const many = cards.length > 1; const card = cards[0];
+  const tone = many ? { a: accent, b: '#fff0d0' } : TONE[card.rarity?.id] ?? TONE.epica;
+  const live = useRef({}); live.current = { phase, states, onClick };
 
   useEffect(() => {
     const group = root.current;
@@ -220,27 +243,35 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
     (async () => {
       try {
         const [geo, front, backRaw] = await Promise.all([
-          loadPackGeometry(), loadTex('/fate/models/busta/fronte.webp'), loadTex('/fate/models/busta/retro.webp'),
-          loadOneCard(card.catalogId), document.fonts?.load('700 40px Cinzel').catch(() => null),
+          loadPackGeometry(), loadTex(`${FRONT_DIR}${frontName}.webp`), loadTex(`${FRONT_DIR}retro.webp`),
+          loadOneCard(card.catalogId).then(() => Promise.all(cards.slice(1).map((x) => loadOneCard(x.catalogId)))), document.fonts?.load('700 40px Cinzel').catch(() => null),
         ]);
         if (!on) { front.dispose(); backRaw.dispose(); return; }
-        const back = backWithText(backRaw, odds); const bump = foilBump();
+        const back = backWithText(backRaw, odds, cards.length); const bump = foilBump();
         const U = { uTear: { value: -1.1 }, uCurl: { value: 0 }, uOpen: { value: 0 }, uTorn: { value: 0 } };
         const mats = [false, true].map((s) => [foilMaterial(front, bump, U, s), foilMaterial(back, bump, U, s)]);
         const pack = new THREE.Group();
         const body = new THREE.Mesh(geo, mats[0]); const strip = new THREE.Mesh(geo, mats[1]);
         body.frustumCulled = false; strip.frustumCulled = false;
-        const cd = makeCard(cardFace(cardFromCatalog(card.catalogId)), cardBack());
+        /* il mazzetto: un gruppo con le carte una sull'altra (una sola per la bustina singola) */
+        const made = cards.map((x) => makeCard(cardFace(cardFromCatalog(x.catalogId)), cardBack(), many));      // in fila niente lucido: le carte ai lati si velavano
+        const cd = { g: new THREE.Group(), dispose() { made.forEach((x) => x.dispose()); } };
+        made.forEach((x) => cd.g.add(x.g));
         cd.g.position.y = -0.12; cd.g.rotation.y = Math.PI;
+        const items = many ? made.map((x, i) => {
+          const glow = makeHalo(); const rar = cards[i].rarity?.id; const tn = TONE[rar] ?? TONE.comune;
+          glow.m.uniforms.uC.value.set(tn.a); glow.m.uniforms.uB.value.set(tn.b); glow.mesh.visible = false;
+          return { g: x.g, glow, tn, rank: RANK[rar] ?? 0, state: 'down', t0: 0, done: {}, hover: 0 };
+        }) : [];
         const halo = makeHalo(); const blade = makeBlade();
         pack.add(body, strip, blade.mesh); pack.position.y = -6; cd.g.position.y = -6;
-        const add = createParticles(420, true); const solid = createParticles(120, false);
+        const add = createParticles(many ? 900 : 420, true); const solid = createParticles(120, false);
         add.points.renderOrder = 9;
-        group.add(halo.mesh, pack, cd.g); scene.add(add.points, solid.points);
+        group.add(halo.mesh, pack, cd.g, ...items.map((x) => x.glow.mesh)); scene.add(add.points, solid.points);
         mine = {
-          pack, strip, card: cd.g, halo, blade, U, add, solid, t0: now(), phase: null, done: {}, shake: 0,
+          pack, strip, card: cd.g, items, loose: false, focus: -1, halo, blade, U, add, solid, t0: now(), phase: null, done: {}, shake: 0,
           dispose() {
-            group.remove(halo.mesh, pack, cd.g); scene.remove(add.points, solid.points);
+            group.remove(halo.mesh, pack, cd.g, ...items.flatMap((x) => [x.g, x.glow.mesh])); items.forEach((x) => x.glow.dispose()); scene.remove(add.points, solid.points);
             mats.flat().forEach((m) => m.dispose());
             [front, back, bump, cd, halo, blade, add, solid].forEach((x) => x.dispose());
           },
@@ -255,7 +286,18 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
     })();
     const mv = (e) => { pointer.current = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 }; };
     window.addEventListener('pointermove', mv);
-    return () => { on = false; window.removeEventListener('pointermove', mv); mine?.dispose(); S.current = null; scene.environment = null; scene.environmentRotation.set(0, 0, 0); env.dispose(); pmrem.dispose(); };
+    /* un clic: taglia la busta, gira una carta coperta, ingrandisce una carta scoperta */
+    const click = (e) => {
+      mv(e);
+      const s = S.current; const { phase: ph, onClick: fn } = live.current;
+      if (!s?.loose) { fn?.(-1); return; }
+      if (s.focus >= 0) { s.focus = -1; return; }
+      const i = s.hit?.(pointer.current) ?? -1;
+      if (i < 0) return;
+      if (ph === 'done') s.focus = i; else fn?.(i);
+    };
+    gl.domElement.addEventListener('click', click);
+    return () => { on = false; window.removeEventListener('pointermove', mv); gl.domElement.removeEventListener('click', click); mine?.dispose(); S.current = null; scene.environment = null; scene.environmentRotation.set(0, 0, 0); env.dispose(); pmrem.dispose(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -267,7 +309,8 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
     const q = T - s.t0;
     const once = (k, when, fn) => { if (!s.done[k] && q >= when) { s.done[k] = true; fn(); } };
     const asp = state.size.width / state.size.height; const vh = 2 * 6.2 * Math.tan(THREE.MathUtils.degToRad(17));
-    root.current.scale.setScalar(Math.min((vh * 0.6) / PH, (vh * asp * 0.7) / PW)); root.current.position.y = vh * 0.035;
+    const rs = Math.min((vh * 0.6) / PH, (vh * asp * 0.7) / PW);
+    root.current.scale.setScalar(rs); root.current.position.y = vh * 0.035;
     const { pack, card: c, U, add, solid, halo, blade } = s;
     const px = pointer.current.x; const py = pointer.current.y; const step = ORDER.indexOf(phase);
     let haloA = 0.5; let rays = 0.15;
@@ -305,6 +348,15 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
       U.uOpen.value = 0.35 * out3(clamp01((q - 0.9) / 0.5)); haloA = 0.5 + 0.2 * k;
     }
     if (step >= 1 && step <= 3) { c.visible = U.uOpen.value > 0; c.position.copy(pack.position); c.position.y -= 0.12; c.rotation.set(pack.rotation.x, pack.rotation.y + Math.PI, pack.rotation.z); }
+
+    /* il mazzetto dentro la busta è stretto; salendo si apre a ventaglio e si vedono tutte le carte */
+    if (many && !s.loose) {
+      const fan = phase === 'extract' ? io(clamp01((q - 0.75) / 0.95)) : 0; const mid = (s.items.length - 1) / 2; const wide = Math.min(1, 0.35 + asp * 0.65);      // in verticale il ventaglio è più stretto
+      s.items.forEach((it, i) => {
+        const o = i - mid;
+        it.g.position.set(o * 0.2 * wide * fan, -o * o * 0.028 * fan, o * (0.006 + 0.03 * fan)); it.g.rotation.set(0, 0, -o * 0.13 * wide * fan);
+      });
+    }
 
     /* ── estrazione: la bocca si allarga, la carta sale, la bustina cade ── */
     if (phase === 'extract') {
@@ -346,7 +398,67 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
       });
       haloA = 1.1 + 0.4 * k + (q > 1.42 ? 1.1 * Math.exp(-(q - 1.42) * 2.4) : 0); rays = 0.7 + 0.5 * k;
     }
-    if (phase === 'done') {
+    /* ── più carte: ognuna va al suo posto, si gira quando tocca a lei, alla fine si può ingrandire ── */
+    if (many && step >= ORDER.indexOf('spread')) {
+      const W = (vh * asp) / rs; const H = vh / rs;
+      if (!s.loose) {
+        s.loose = true; s.t1 = T; blade.m.uniforms.uA.value = 0; s.strip.visible = false;
+        c.updateMatrixWorld(true); s.items.forEach((it) => { root.current.attach(it.g); it.s = it.g.scale.x; });
+      }
+      pack.position.y -= dt * 9; if (pack.position.y < -8) pack.visible = false;
+      const { k, at } = tableSlots(s.items.length, W, H);
+      const lx = (px * W) / 2; const ly = (-py * H) / 2 - (vh * 0.035) / rs;
+      s.hit = (p) => { const x = (p.x * W) / 2; const y = (-p.y * H) / 2 - (vh * 0.035) / rs; return at.findIndex(([ax, ay]) => Math.abs(x - ax) < (CW * k) / 2 && Math.abs(y - ay) < (CH * k) / 2); };
+      const mouse = window.matchMedia('(hover: hover)').matches;
+      s.items.forEach((it, i) => {
+        if (T - s.t1 < i * 0.07) return;
+        const st = live.current.states?.[i] ?? 'down';
+        if (st !== it.state) { it.state = st; it.t0 = T; it.done = {}; }
+        const e = T - it.t0; const [ax, ay] = at[i]; const { g, rank } = it;
+        const over = mouse && s.focus < 0 && Math.abs(lx - ax) < (CW * k) / 2 && Math.abs(ly - ay) < (CH * k) / 2;
+        it.hover = damp(it.hover, over ? 1 : 0, 9, dt);
+        let x = ax; let y = ay + Math.sin(T * 1.3 + i * 0.9) * 0.018; let z = 0.02 * i + it.hover * 0.12; let sc = k * (1 + 0.05 * it.hover);
+        let glow = 0;
+        if (it.state === 'down') g.quaternion.slerp(BACKSIDE, 1 - Math.exp(-9 * dt));
+        if (it.state === 'tense') {
+          const a = clamp01(e / (rank === 3 ? 1.2 : 0.75)); const b = a * a;
+          x += Math.sin(T * 71) * 0.022 * b; y += Math.sin(T * 63) * 0.018 * b; z += 0.3 * a; sc *= 1 + 0.1 * a; glow = GLOW[rank] * a;
+          g.rotation.set(0, Math.PI, Math.sin(T * 57) * 0.03 * b);
+          if (Math.random() < a * 0.7) {
+            const w = g.getWorldPosition(new THREE.Vector3()); const an = rnd(0, 6.28);
+            add.spawn({ x: w.x + Math.cos(an) * 0.8, y: w.y + Math.sin(an) * 1.1, z: w.z, vx: -Math.cos(an) * 1.2, vy: -Math.sin(an) * 1.6, drag: 0.4, life: rnd(0.35, 0.6), s0: rnd(0.03, 0.07), s1: 0.02, color: it.tn.b, color1: it.tn.a, cell: CELL.glow });
+          }
+        }
+        if (it.state === 'up') {
+          const dur = rank >= 2 ? 0.95 : 0.6; const f = clamp01(e / dur); const ez = 1 - (1 - f) ** 3; const turns = rank >= 2 ? 3 : 1;
+          const pop = Math.sin(Math.min(1, f * 1.2) * Math.PI);
+          z += (rank >= 2 ? 0.5 : 0.28) * pop; sc *= 1 + (rank >= 2 ? 0.12 : 0.05) * pop; glow = GLOW[rank] * (1 + 1.2 * Math.exp(-e * 2.6)) * clamp01(f * 2.5);
+          const tiltK = s.focus === i ? 0.3 : 0.1 + 0.2 * it.hover;
+          g.rotation.set(py * tiltK * 0.5 * f, Math.PI * (1 + turns) * ez + Math.PI * (1 - ez) + px * tiltK * f, Math.sin(f * Math.PI) * 0.06);
+          if (!it.done.b && e >= dur * 0.42) {
+            it.done.b = true; onEvent?.('burst', i);
+            const w = g.getWorldPosition(new THREE.Vector3()); const big = rank === 3;
+            if (rank >= 2) {
+              s.shake = big ? 1 : 0.6;
+              add.spawn({ x: w.x, y: w.y, z: 0.3, life: 0.8, s0: 0.5, s1: big ? 5 : 3.4, a: 0.8, color: it.tn.b, color1: it.tn.a, cell: CELL.ring, fadeIn: 0.02 });
+            }
+            add.spawn({ x: w.x, y: w.y, z: 0.2, life: 0.5, s0: 0.7, s1: 1.6 + rank * 1.1, a: 0.25 + rank * 0.12, color: it.tn.b, color1: it.tn.a, fadeIn: 0.02 });
+            for (let j = 0; j < BURST[rank]; j++) {
+              const an = rnd(0, 6.28); const v = rnd(0.8, 2 + rank * 1.2);
+              add.spawn({ x: w.x + Math.cos(an) * 0.35, y: w.y + Math.sin(an) * 0.5, z: rnd(0, 0.4), vx: Math.cos(an) * v, vy: Math.sin(an) * v, vz: rnd(-0.3, 1), drag: 1.9, grav: 1.2, life: rnd(0.5, 1 + rank * 0.35), s0: rnd(0.03, 0.06 + rank * 0.015), s1: 0.012, color: it.tn.b, color1: it.tn.a, flicker: rnd(0, 20), cell: j % 4 ? CELL.glow : CELL.spark });
+            }
+          }
+          if (phase === 'done' && rank >= 2 && Math.random() < dt * (rank === 3 ? 9 : 4)) { const w = g.getWorldPosition(new THREE.Vector3()); add.spawn({ x: w.x + rnd(-0.6, 0.6), y: w.y + rnd(-0.9, 0.7), z: 0.1, vy: rnd(0.15, 0.5), swirl: 0.3, life: rnd(1, 2), s0: rnd(0.02, 0.05), s1: 0.015, a: 0.8, color: it.tn.b, color1: it.tn.a, flicker: rnd(3, 12) }); }
+        }
+        if (s.focus === i) { x = 0; y = H * 0.03; z = 1; sc = Math.min((H * 0.74) / CH, (W * 0.9) / CW) * ((6.2 - rs) / 6.2); glow *= 0.55; }
+        g.position.set(damp(g.position.x, x, 8, dt), damp(g.position.y, y, 8, dt), damp(g.position.z, z, 9, dt));
+        it.s = damp(it.s, sc, 9, dt); g.scale.setScalar(it.s);
+        const u = it.glow.m.uniforms; it.glow.mesh.visible = true; u.uT.value = T + i * 7; u.uA.value = damp(u.uA.value, s.focus >= 0 && s.focus !== i ? 0 : glow, 8, dt); u.uRays.value = rank >= 2 ? 0.9 : 0.15;
+        it.glow.mesh.position.set(g.position.x, g.position.y, g.position.z - 0.3); it.glow.mesh.scale.setScalar((it.s * (rank >= 2 ? 3.8 : 3.4)) / 6.4);
+      });
+      haloA = 0.28; rays = 0.15;
+    }
+    if (phase === 'done' && !many) {
       pack.visible = false; c.visible = true;
       if (!s.done.fix) { s.done.fix = true; c.rotation.y = THREE.MathUtils.euclideanModulo(c.rotation.y + Math.PI, Math.PI * 2) - Math.PI; c.scale.setScalar(1.1); }
       tilt(c, 0.42, 4); c.rotation.z = damp(c.rotation.z, 0, 5, dt);
@@ -358,7 +470,7 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
     }
 
     const hu = halo.m.uniforms; hu.uT.value = T; hu.uA.value = damp(hu.uA.value, haloA, 8, dt); hu.uRays.value = damp(hu.uRays.value, rays, 5, dt);
-    if (step >= 4) hu.uB.value.set(tone.b);
+    if (step >= 4 && !many) hu.uB.value.set(tone.b);
     s.shake = Math.max(0, s.shake - dt * 2.6); const k2 = s.shake ** 2 * 0.07;
     camera.position.set(Math.sin(T * 67) * k2, Math.sin(T * 59 + 1) * k2, 6.2);
     add.update(dt, state.size.height, state.viewport.dpr); solid.update(dt, state.size.height, state.viewport.dpr);
@@ -373,12 +485,12 @@ function Scene({ phase, card, odds, onReady, onEvent }) {
   );
 }
 
-export default function BoosterScene({ onClick, ...props }) {
+export default function BoosterScene(props) {
   return (
     <Canvas
       dpr={[1, 2]} camera={{ position: [0, 0, 6.2], fov: 34, near: 0.1, far: 30 }}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
-      style={{ position: 'absolute', inset: 0 }} onClick={onClick}
+      style={{ position: 'absolute', inset: 0 }}
     >
       <Scene {...props} />
     </Canvas>

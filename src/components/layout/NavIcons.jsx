@@ -8,7 +8,7 @@ import { useId } from 'react';
 export function BellIcon({ size = 22, ringing = false, className = '' }) {
   const id = useId().replace(/:/g, '');
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+    <svg width={`${size / 16}rem`} height={`${size / 16}rem`} viewBox="0 0 32 32" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`bg${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f3dc96" />

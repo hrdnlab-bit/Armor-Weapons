@@ -112,7 +112,7 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
                 <button
                   key={i}
                   onClick={() => setQty(i + 1)}
-                  className="text-[10px] font-display font-bold transition-colors"
+                  className="text-[0.625rem] font-display font-bold transition-colors"
                   style={{ color: i < qty ? borderColor : '#3a3a5a' }}
                 >
                   {i + 1}
@@ -141,7 +141,7 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
         .deck-qty-slider {
           -webkit-appearance: none;
           appearance: none;
-          height: 6px;
+          height: 0.375rem;
           border-radius: 3px;
           background: linear-gradient(90deg, var(--slider-color) 0%, #1a1a2e 100%);
           outline: none;
@@ -150,8 +150,8 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
         .deck-qty-slider::-webkit-slider-thumb {
           -webkit-appearance: none;
           appearance: none;
-          width: 22px;
-          height: 22px;
+          width: 1.375rem;
+          height: 1.375rem;
           border-radius: 50%;
           background: radial-gradient(circle at 40% 40%, var(--slider-color), #0a0a0f);
           border: 2px solid var(--slider-color);
@@ -162,8 +162,8 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
         }
         .deck-qty-slider::-webkit-slider-thumb:active { cursor: grabbing; box-shadow: 0 0 20px var(--slider-color); }
         .deck-qty-slider::-moz-range-thumb {
-          width: 22px;
-          height: 22px;
+          width: 1.375rem;
+          height: 1.375rem;
           border-radius: 50%;
           background: radial-gradient(circle at 40% 40%, var(--slider-color), #0a0a0f);
           border: 2px solid var(--slider-color);
@@ -171,7 +171,7 @@ function QuantityPopup({ card, maxQty, onConfirm, onClose }) {
           cursor: grab;
         }
         .deck-qty-slider::-moz-range-track {
-          height: 6px;
+          height: 0.375rem;
           border-radius: 3px;
           background: #1a1a2e;
         }
@@ -188,7 +188,7 @@ function RemoveX({ name, onClick }) {
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       aria-label={t('deck.removeName', { name: name ?? t('deck.card') })}
       title={t('deck.removeTitle')}
-      className="shrink-0 w-4 h-4 -mr-0.5 rounded flex items-center justify-center text-[11px] leading-none text-fantasy-silver/50 hover:text-red-300 hover:bg-red-500/20 focus:outline-none focus-visible:ring-1 focus-visible:ring-fantasy-gold transition"
+      className="shrink-0 w-4 h-4 -mr-0.5 rounded flex items-center justify-center text-[0.6875rem] leading-none text-fantasy-silver/50 hover:text-red-300 hover:bg-red-500/20 focus:outline-none focus-visible:ring-1 focus-visible:ring-fantasy-gold transition"
     >
       ×
     </button>
@@ -485,7 +485,7 @@ export default function DeckBuilder() {
             </h1>
             <div className="flex items-center gap-3">
               {randomError && (
-                <span className="text-xs text-red-400 max-w-[200px] text-right leading-tight">{randomError}</span>
+                <span className="text-xs text-red-400 max-w-[12.5rem] text-right leading-tight">{randomError}</span>
               )}
               <button
                 onClick={randomizeDeck}
@@ -550,14 +550,14 @@ export default function DeckBuilder() {
                         <div className="relative aspect-[3/4] p-2 flex flex-col items-center justify-between">
                           <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type="knight" size={64} /></NoArtIcon>
                           <div className="text-center">
-                            <p className="font-display font-semibold text-white text-[10px] leading-tight">{card.name}</p>
-                            <p className="text-[8px] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
+                            <p className="font-display font-semibold text-white text-[0.625rem] leading-tight">{card.name}</p>
+                            <p className="text-[0.5rem] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
                           </div>
-                          <div className="text-[9px] text-fantasy-silver">
+                          <div className="text-[0.5625rem] text-fantasy-silver">
                             {S('atk')}:{card.baseAtk} {S('def')}:{card.baseDef} {S('pa')}:{card.basePa}
                           </div>
                         </div>
-                        <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold"
+                        <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[0.5625rem] font-bold"
                           style={{
                             background: totalOwned > 0 ? 'rgba(201,168,76,0.2)' : 'rgba(255,50,50,0.2)',
                             color: totalOwned > 0 ? '#c9a84c' : '#ff4444',
@@ -566,7 +566,7 @@ export default function DeckBuilder() {
                           x{totalOwned}
                         </div>
                         {inDeck > 0 && (
-                          <div className="absolute top-1 left-1 w-5 h-5 rounded-full bg-fantasy-gold text-[9px] text-black font-bold flex items-center justify-center">
+                          <div className="absolute top-1 left-1 w-5 h-5 rounded-full bg-fantasy-gold text-[0.5625rem] text-black font-bold flex items-center justify-center">
                             {inDeck}
                           </div>
                         )}
@@ -628,16 +628,16 @@ export default function DeckBuilder() {
                         <div className="relative aspect-[3/4] p-2 flex flex-col items-center justify-between">
                           <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={64} /></NoArtIcon>
                           <div className="text-center">
-                            <p className="font-display font-semibold text-white text-[10px] leading-tight">{card.name}</p>
-                            <p className="text-[8px] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
+                            <p className="font-display font-semibold text-white text-[0.625rem] leading-tight">{card.name}</p>
+                            <p className="text-[0.5rem] mt-0.5" style={{ color: card.rarity?.color }}>{card.rarity?.label}</p>
                           </div>
-                          <div className="text-[8px] text-fantasy-silver">
+                          <div className="text-[0.5rem] text-fantasy-silver">
                             {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
                             {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
                             {card.desc && <div>{card.desc}</div>}
                           </div>
                         </div>
-                        <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold"
+                        <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[0.5625rem] font-bold"
                           style={{
                             background: available > 0 ? 'rgba(201,168,76,0.2)' : 'rgba(255,50,50,0.2)',
                             color: available > 0 ? '#c9a84c' : '#ff4444',
@@ -646,7 +646,7 @@ export default function DeckBuilder() {
                           x{totalOwned}
                         </div>
                         {inDeck > 0 && (
-                          <div className="absolute top-1 left-1 w-5 h-5 rounded-full bg-fantasy-gold text-[9px] text-black font-bold flex items-center justify-center">
+                          <div className="absolute top-1 left-1 w-5 h-5 rounded-full bg-fantasy-gold text-[0.5625rem] text-black font-bold flex items-center justify-center">
                             {inDeck}
                           </div>
                         )}
@@ -670,7 +670,7 @@ export default function DeckBuilder() {
                   className="w-full px-3 py-2 mb-3 bg-fantasy-darker border border-fantasy-border rounded-lg text-white text-sm placeholder:text-fantasy-silver/50 focus:outline-none focus:border-fantasy-gold transition"
                 />
 
-                <div className="flex flex-wrap gap-2 mb-3 text-[10px]">
+                <div className="flex flex-wrap gap-2 mb-3 text-[0.625rem]">
                   <span
                     className={`inline-flex items-center gap-1 px-2 py-1 bg-fantasy-darker rounded border-l-[3px] ${knights.length === MIN_KNIGHTS ? 'text-fantasy-gold' : 'text-fantasy-silver'}`}
                     style={{ borderLeftColor: typeColor('knight'), background: `linear-gradient(90deg, ${typeColor('knight')}33, transparent 70%)` }}
@@ -695,11 +695,11 @@ export default function DeckBuilder() {
                   {t('deck.total', { n: deckTotal, max: MIN_KNIGHTS + MAX_DECK })} {deckReady ? t('deck.ready') : ''}
                 </div>
 
-                <p className="text-[9px] text-fantasy-silver/40 mb-2 italic">{t('deck.removeHint')}</p>
+                <p className="text-[0.5625rem] text-fantasy-silver/40 mb-2 italic">{t('deck.removeHint')}</p>
 
                 {knights.length > 0 && (
                   <div className="mb-3">
-                    <p className="text-[10px] text-fantasy-gold font-display mb-1">{t('deck.selectedKnights')}</p>
+                    <p className="text-[0.625rem] text-fantasy-gold font-display mb-1">{t('deck.selectedKnights')}</p>
                     <div className="space-y-1">
                       {knights.map((id, i) => {
                         const card = CARD_CATALOG.find(c => c.catalogId === id);
@@ -711,7 +711,7 @@ export default function DeckBuilder() {
                             onContextMenu={(e) => handleRightClickKnight(e, id)}
                           >
                             <TypeEmblem type="knight" size={18} />
-                            <span className="flex-1 text-white text-[11px] truncate">{card?.name}</span>
+                            <span className="flex-1 text-white text-[0.6875rem] truncate">{card?.name}</span>
                             <RemoveX name={card?.name} onClick={() => removeKnightAt(id, i)} />
                           </div>
                         );
@@ -737,8 +737,8 @@ export default function DeckBuilder() {
                         onContextMenu={(e) => handleRightClickEquipment(e, id)}
                       >
                         <TypeEmblem type={card.type} size={18} />
-                        <span className="flex-1 text-white text-[11px] truncate">{card.name}</span>
-                        <span className="text-[9px]" style={{ color: card.rarity?.color }}>{card.rarity?.label}</span>
+                        <span className="flex-1 text-white text-[0.6875rem] truncate">{card.name}</span>
+                        <span className="text-[0.5625rem]" style={{ color: card.rarity?.color }}>{card.rarity?.label}</span>
                         <RemoveX name={card.name} onClick={() => removeCardAt(id, i)} />
                       </div>
                     );
@@ -801,7 +801,7 @@ export default function DeckBuilder() {
                           className="flex-1 text-left px-3 py-2"
                         >
                           <p className="text-white text-xs font-display">{d.name}</p>
-                          <p className="text-fantasy-silver text-[10px]">
+                          <p className="text-fantasy-silver text-[0.625rem]">
                             {t('deck.deckLine', { k: d.knights?.length ?? 0, c: d.cards?.length ?? 0 })}
                           </p>
                         </button>

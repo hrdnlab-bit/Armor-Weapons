@@ -22,7 +22,7 @@ export function ResourceBar({ s, gold, chestReady, chestFull, onChest, compact =
           ? <ResAmount key={res} res={res} n={n} size={15} />
           : (
             <div key={res} className="rounded-lg border border-fantasy-border bg-black/30 px-3 py-2" title={t(`campaign.res.${res}Hint`)}>
-              <div className="text-[10px] uppercase tracking-widest text-fantasy-silver">{t(`campaign.res.${res}`)}</div>
+              <div className="text-[0.625rem] uppercase tracking-widest text-fantasy-silver">{t(`campaign.res.${res}`)}</div>
               <ResAmount res={res} n={n} size={18} className="text-lg font-semibold text-white" />
             </div>
           )))}
@@ -94,7 +94,7 @@ export function TerritoryCard({ s, id, onBrief, onFortify, onFocus }) {
                     </button>
                   );
                 })}
-                <p className="text-[11px] text-fantasy-silver">{t('campaign.card.fortHint', { max: C.MAX_ACTIVE_FORTIFICATIONS })}</p>
+                <p className="text-[0.6875rem] text-fantasy-silver">{t('campaign.card.fortHint', { max: C.MAX_ACTIVE_FORTIFICATIONS })}</p>
               </div>
             )}
           </div>
@@ -137,7 +137,7 @@ export function Diary({ s }) {
               place: d.id ? placeName(d.id) : '', count: d.cost ?? d.gained ?? d.left ?? 0, left: d.left, ferro: d.ferro, oro: d.oro, days: d.days,
               fort: d.fort ? t(`campaign.fort.${d.fort}.name`) : '', rarity: d.rarity ? t(`campaign.rarity.${d.rarity}`) : '',
             })}</p>
-            <p className="text-[10px] text-fantasy-silver">{when(d.at)}</p>
+            <p className="text-[0.625rem] text-fantasy-silver">{when(d.at)}</p>
           </div>
         </li>
       ))}
