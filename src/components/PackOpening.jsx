@@ -246,7 +246,8 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
     if (!user || cards.length === 0) { onClose?.(); return; }
     setSaving(true);
     try {
-      await addCardsToCollection(user.id, cards.map((c) => ({ catalogId: c.catalogId })));
+      const saved = await addCardsToCollection(user.id, cards.map((c) => ({ catalogId: c.catalogId })));
+      if (!saved.length) throw new Error('carte non salvate');   // il pacchetto resta da riscattare
       if (packId) await redeemPack(user.id, packId);
       sfx('save');
       onCardsAdded?.(cards);

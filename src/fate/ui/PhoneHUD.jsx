@@ -2,8 +2,8 @@
  * fate/ui/PhoneHUD.jsx — L'interfaccia del tavolo per telefono (docs/MOBILE-FATE.md).
  *
  * Non è l'HUD del computer rimpicciolito: una striscia sottile per giocatore (avversario in alto,
- * tu sopra la Rastrelliera), la moneta Attacca e Fine turno sotto il pollice destro, la carta toccata
- * a tutto schermo con "Usa" e "Sostituisci", registro e menu in cassetti che salgono dal basso.
+ * tu alla base dello schermo), sopra la tua striscia i comandi centrati — Registro, la moneta Attacca,
+ * Fine turno —, la carta toccata a tutto schermo con "Usa" e "Sostituisci", registro e menu in cassetti.
  * Le regole e lo stato sono quelli della partita (matchStore): cambia solo come si gioca con le dita.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -14,7 +14,9 @@ import { KNIGHTS_PER_PLAYER, PA_CAP } from '../../engine/rules';
 import { rewardFor, difficultyOf } from '../logic/difficulty';
 import { useAuth } from '../../context/AuthContext';
 import { AudioSettingsPanel } from '../../components/AudioSettings';
-import { claimAiReward } from './MatchHUD';
+import { claimAiReward, CampaignLines } from './MatchHUD';
+import { OnlineStatus } from '../online/OnlineUI';
+import { closeRoom } from '../online/room';
 import { getFxSettings, setFxSettings, onFxSettings } from '../scene/cine/settings';
 import { artPath } from '../../services/cardArt';
 import { play } from '../audio/fateAudio';
@@ -33,12 +35,14 @@ export const PHONE_CSS = `
 .ph-strip { position: absolute; left: 8px; right: 8px; display: flex; align-items: center; gap: 9px; padding: 5px 8px 5px 5px;
   background: rgba(14,10,7,.84); border: 1px solid rgba(201,168,76,.38); border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: auto; }
 .ph-strip.top { top: calc(var(--st) + 6px); }
-.ph-strip.me { top: 59.4%; padding: 4px 8px 4px 4px; }
+.ph-strip.me { bottom: calc(var(--sb) + 8px); padding: 4px 12px 4px 4px; }
 .ph-strip.active { border-color: #e2c06a; box-shadow: 0 0 16px rgba(226,176,74,.4), 0 6px 18px rgba(0,0,0,.5); }
 .ph-portrait { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 2px solid #c9a84c; background: #1a120c center 20% / cover;
   box-shadow: 0 0 0 2px #000, 0 0 10px rgba(201,168,76,.35); }
 .me .ph-portrait { width: 36px; height: 36px; }
 .ph-who { flex: 1; min-width: 0; }
+.ph-nrow { display: flex; align-items: center; gap: 8px; }
+.ph-nrow .ph-name { flex: 1; min-width: 0; }
 .ph-name { font: 700 12.5px Cinzel, Georgia, serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ph-name small { font: italic 11px "IM Fell English", Georgia, serif; color: #bfae8c; letter-spacing: 0; margin-left: 4px; }
 .ph-stats { display: flex; align-items: center; gap: 9px; margin-top: 3px; font: 700 13px Cinzel, Georgia, serif; }
@@ -52,9 +56,10 @@ export const PHONE_CSS = `
 .ph-gem.off { background: #1a1410; box-shadow: inset 0 0 0 1px #4a3a26; }
 .ph-knights { display: flex; gap: 2px; flex: none; }
 .ph-knights svg { display: block; }
-.ph-icon { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.04); border: 1px solid rgba(201,168,76,.38) !important; }
-.ph-icon svg { width: 18px; height: 18px; fill: none; stroke: #e8cf87; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ph-thumb { position: absolute; right: 8px; bottom: calc(var(--sb) + 12px); width: 86px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
+.ph-icon { width: 44px; height: 44px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.04); border: 1px solid rgba(201,168,76,.38) !important; }
+.ph-icon svg { width: 20px; height: 20px; fill: none; stroke: #e8cf87; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ph-thumb { position: absolute; left: 0; right: 0; bottom: calc(var(--sb) + 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; padding: 0 12px; pointer-events: none; }
+.ph-thumb > * { pointer-events: auto; }
 .ph-coin { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; text-align: center; font: 700 11px Cinzel, Georgia, serif !important; letter-spacing: .1em;
   background: radial-gradient(circle at 40% 32%, #b02a22, #4a0a08 70%) !important; border: 2px solid #c9a84c !important; outline: 1px solid #6a1010; outline-offset: 3px;
   box-shadow: 0 10px 22px rgba(0,0,0,.7); text-shadow: 0 1px 3px #000; transition: transform .08s, opacity .2s; }
@@ -63,15 +68,19 @@ export const PHONE_CSS = `
 .ph-coin:active:not(:disabled) { transform: scale(.92); }
 .ph-coin svg { width: 24px; height: 24px; stroke: #e8cf87; fill: none; stroke-width: 1.8; display: block; margin: 0 auto 2px; }
 @keyframes ph-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(192,48,32,.5), 0 10px 22px rgba(0,0,0,.7) } 50% { box-shadow: 0 0 0 9px rgba(192,48,32,0), 0 10px 22px rgba(0,0,0,.7) } }
-.ph-end { width: 86px; padding: 9px 0; border-radius: 10px; text-align: center; font: 700 10.5px Cinzel, Georgia, serif !important; letter-spacing: .1em; color: #f0dca8 !important;
+.ph-end { width: 100%; max-width: 124px; min-height: 44px; padding: 0 6px; border-radius: 12px; text-align: center; font: 700 11.5px Cinzel, Georgia, serif !important; letter-spacing: .1em; color: #f0dca8 !important;
   background: linear-gradient(#4a3618, #2a1d0c) !important; border: 1px solid #c9a84c !important; box-shadow: 0 6px 14px rgba(0,0,0,.6); }
+.ph-end.log { justify-self: end; color: #d8c8a4 !important; background: rgba(14,10,7,.84) !important; border-color: rgba(201,168,76,.45) !important; }
 .ph-end:disabled { opacity: .45; }
 .ph-end.armed { color: #1a1006 !important; background: linear-gradient(#f2d98e, #c9a84c) !important; box-shadow: 0 0 16px rgba(232,207,135,.6); }
 .ph-tab { position: absolute; left: 50%; bottom: calc(var(--sb) + 4px); width: 120px; height: 22px; margin-left: -60px; display: grid; place-items: center; pointer-events: auto; }
 .ph-tab i { width: 40px; height: 4px; border-radius: 2px; background: rgba(232,207,135,.45); }
-.ph-toast { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 236px); max-width: 92vw; padding: 6px 12px; border-radius: 10px;
+.ph-toast { position: absolute; left: 50%; transform: translateX(-50%); top: 58.5%; width: max-content; max-width: 92vw; padding: 6px 12px; border-radius: 10px;
   background: rgba(10,8,6,.92); border: 1px solid rgba(201,168,76,.38); font-size: 14px; text-align: center; animation: fate-fade .2s ease-out; }
-.ph-thinking { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--st) + 68px); font-style: italic; font-size: 13px; opacity: .75; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+.ph-under { position: absolute; left: 12px; right: 12px; top: calc(var(--st) + 62px); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.ph-camp { padding: 2px 10px; border-radius: 9px; background: rgba(10,8,6,.8); border: 1px solid rgba(201,168,76,.3); font-size: 12px; line-height: 1.3; max-width: 100%; }
+.ph-camp b { font: 700 11.5px Cinzel, Georgia, serif; color: #e8cf87; }
+.ph-thinking { font-style: italic; font-size: 13px; opacity: .75; white-space: nowrap; text-shadow: 0 1px 3px #000; }
 .ph-midline { display: flex; align-items: center; gap: 8px; font: 700 12px Cinzel, Georgia, serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
   color: #ffb4a8; text-shadow: 0 0 8px #000, 0 1px 0 #000; }
 .ph-midline.mine { color: #e8cf87; text-shadow: 0 0 10px rgba(232,207,135,.55), 0 1px 0 #000; }
@@ -98,8 +107,8 @@ export const PHONE_CSS = `
 .ph-drawer h3 { font: 700 14px Cinzel, Georgia, serif; letter-spacing: .14em; color: #e8cf87; text-transform: uppercase; margin: 6px 0 10px; text-align: center; }
 .ph-grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(232,207,135,.45); margin: 0 auto 4px; }
 .ph-log div { padding: 5px 0; border-bottom: 1px solid rgba(201,168,76,.12); font-size: 15px; line-height: 1.3; }
-.ph-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-.ph-seg button { padding: 9px 0; border-radius: 10px; font: 600 11.5px Cinzel, Georgia, serif !important; letter-spacing: .06em; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(201,168,76,.3) !important; }
+.ph-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+.ph-seg button { padding: 0; min-height: 44px; border-radius: 10px; font: 600 11.5px Cinzel, Georgia, serif !important; letter-spacing: .06em; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(201,168,76,.3) !important; }
 .ph-seg button[aria-pressed="true"] { background: linear-gradient(#6a4a1a, #3a2810) !important; border-color: #e2c06a !important; color: #fff3d0 !important; }
 .ph-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-size: 15px; }
 .ph-stack { display: grid; gap: 8px; margin-top: 14px; }
@@ -109,7 +118,8 @@ export const PHONE_CSS = `
 .ph-rotate svg { width: 64px; height: 64px; stroke: #e8cf87; fill: none; stroke-width: 1.6; animation: ph-turn 2s ease-in-out infinite; }
 @keyframes ph-turn { 0%,30% { transform: rotate(90deg) } 60%,100% { transform: rotate(0) } }
 @media (prefers-reduced-motion: reduce) { .ph-coin.ready, .ph-rotate svg { animation: none; } }
-@media (max-width: 380px) { .ph-coin { width: 70px; height: 70px; } .ph-thumb { width: 76px; right: 5px; } .ph-end { width: 76px; } }
+@media (max-width: 380px) { .ph-thumb { gap: 10px; } .ph-bar { width: 54px; } }
+@media (max-height: 720px) { .ph-coin { width: 70px; height: 70px; } .ph-thumb { bottom: calc(var(--sb) + 60px); } }
 `;
 
 /* ═══════ Striscia di un giocatore ═══════ */
@@ -149,9 +159,12 @@ function Strip({ p }) {
       <div className="ph-portrait" style={{ backgroundImage: k?.catalogId ? `url(${artPath(k.catalogId, 'sm')})` : undefined }} />
       <div className="ph-who">
         {top && (
-          <div className="ph-name">
-            {k?.name ?? player.name}
-            <small>· {player.name}{diff ? ` · ${diff}` : ''}</small>
+          <div className="ph-nrow">
+            <div className="ph-name">
+              {k?.name ?? player.name}
+              <small>· {player.name}{diff ? ` · ${diff}` : ''}</small>
+            </div>
+            <KnightPips lost={lost} field={!!k} total={KNIGHTS_PER_PLAYER} />
           </div>
         )}
         {k ? (
@@ -173,24 +186,20 @@ function Strip({ p }) {
           <div className="ph-sub" style={{ textAlign: 'left' }}>{t('game.falling')}</div>
         )}
       </div>
-      <KnightPips lost={lost} field={!!k} total={KNIGHTS_PER_PLAYER} />
+      {!top && <KnightPips lost={lost} field={!!k} total={KNIGHTS_PER_PLAYER} />}
       {top && (
-        <>
-          <button type="button" className="ph-icon" aria-label={P('log')} onClick={() => { play('click'); openDrawer('log'); }}>
-            <svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h5" /></svg>
-          </button>
           <button type="button" className="ph-icon" aria-label={P('menu')} onClick={() => { play('click'); openDrawer('menu'); }}>
             <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
-        </>
       )}
     </div>
   );
 }
 
-/* ═══════ Moneta e Fine turno, sotto il pollice ═══════ */
+/* ═══════ Comandi centrati sopra la tua striscia: Registro, Attacca, Fine turno ═══════ */
 function Thumb() {
   const s = useMatchStore();
+  const openDrawer = usePhoneUi((x) => x.openDrawer);
   const b = s.match.battle;
   const canAct = s.canAct();
   const why = canAct ? attackBlockReason(b, 1) : null;
@@ -209,6 +218,7 @@ function Thumb() {
   };
   return (
     <div className="ph-thumb">
+      <button type="button" className="ph-end log" onClick={() => { play('click'); openDrawer('log'); }}>{P('log')}</button>
       <button
         type="button" className={`ph-coin${canAttack ? ' ready' : ''}`} disabled={!canAct}
         onClick={() => {
@@ -235,7 +245,9 @@ function CardSheet() {
   const sheet = usePhoneUi((s) => s.sheet);
   const close = usePhoneUi((s) => s.closeSheet);
   const s = useMatchStore();
+  const openedAt = usePhoneUi((s) => s.openedAt);
   const y0 = useRef(null);
+  const pressed = useRef(0);           // scheda in cui il dito si è davvero appoggiato
   if (!sheet) return null;
   const mine = sheet.slot != null;
   const card = sheet.card;
@@ -247,8 +259,11 @@ function CardSheet() {
   const side = s.match?.battle.p1;
   const free = side && !side.hasUsedRedraw && side.weaponsLeft > 0;
   const act = (cmd) => { close(); haptic(cmd.type === 'play' ? 'play' : 'tap'); s.command(cmd); };
+  /* Il browser manda un "clic" anche dopo il tocco che ha aperto la scheda, e cade su ciò che ora sta sotto il
+     dito: se è "Sostituisci" scarterebbe la carta. Valgono solo i clic cominciati dentro la scheda (o da tastiera). */
+  const ghost = (e) => { if (e.detail !== 0 && pressed.current !== openedAt) { e.stopPropagation(); e.preventDefault(); } };
   return (
-    <>
+    <div style={{ display: 'contents' }} onPointerDownCapture={() => { pressed.current = openedAt; }} onClickCapture={ghost}>
       <div className="ph-dim" onClick={close} />
       <div
         className="ph-sheet"
@@ -277,7 +292,7 @@ function CardSheet() {
         <button type="button" className="ph-btn ghost" onClick={close}>{P('close')}</button>
         {mine && canAct && <div className="ph-sub" style={{ fontSize: 12 }}>{P('dragHint')}</div>}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -294,6 +309,7 @@ function Drawers() {
   const log = useMatchStore((s) => s.log);
   const match = useMatchStore((s) => s.match);
   const leave = useMatchStore((s) => s.leave);
+  const online = useMatchStore((s) => !!s.online);
   const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const fx = useFx();
@@ -321,8 +337,8 @@ function Drawers() {
             <h3>{P('menu')}</h3>
             <div className="ph-sub" style={{ textAlign: 'left', margin: '0 0 6px' }}>{P('ui')}</div>
             <div className="ph-seg">
-              {['auto', 'phone', 'desktop'].map((id) => (
-                <button key={id} type="button" aria-pressed={(fx.ui ?? 'auto') === id} onClick={() => { play('click'); setFxSettings({ ui: id }); }}>
+              {['phone', 'desktop'].map((id) => (
+                <button key={id} type="button" aria-pressed={id === 'phone'} onClick={() => { play('click'); setFxSettings({ ui: id }); }}>
                   {P(`ui_${id}`)}
                 </button>
               ))}
@@ -335,6 +351,7 @@ function Drawers() {
             <div className="ph-stack">
               {match?.status === 'playing' && (
                 <button type="button" className="ph-btn danger" onClick={() => {
+                  if (online) { if (window.confirm(t('online.abandonQ'))) { close(); closeRoom(); navigate('/lobby'); } return; }
                   if (!window.confirm(match.players[2]?.kind === 'ai' ? t('game.abandonAi', { n: signed(rewardFor(match.players[2].difficulty, 'abandon').elo) }) : t('game.abandonQ'))) return;
                   claimAiReward(match, 'abandon', { userId: user?.id, refreshProfile });
                   close(); leave();
@@ -392,7 +409,11 @@ export default function PhoneHUD() {
     <div className="ph">
       <Haptics />
       <Strip p={2} />
-      {aiBusy && playing && <div className="ph-thinking">{t('game.thinking')}</div>}
+      <div className="ph-under">
+        {match.campaign && <div className="ph-camp"><CampaignLines compact /></div>}
+        <OnlineStatus />
+        {aiBusy && playing && <div className="ph-thinking">{t('game.thinking')}</div>}
+      </div>
       <Strip p={1} />
       {playing && <Thumb />}
       {notice && !sheet && <div className="ph-toast">{notice}</div>}

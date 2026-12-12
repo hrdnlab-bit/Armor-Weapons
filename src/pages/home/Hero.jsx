@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { t } from '../../i18n';
+import { onHashClick } from '../../services/smoothScroll';
 import Embers from './Embers';
 import { prefersReducedMotion } from './motion';
 
@@ -83,7 +84,7 @@ export default function Hero({ user }) {
               {t('home.hero.cta')}
               <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
-            <a href="#how" className="aw-btn-ghost justify-center">{t('home.hero.secondary')}</a>
+            <a href="#how" onClick={onHashClick} className="aw-btn-ghost justify-center">{t('home.hero.secondary')}</a>
           </div>
           {!user && <p data-hero-in className="mt-3 text-xs tracking-wide text-[#a9a3b3] opacity-[0.15]">{t('home.hero.ctaNote')}</p>}
 
@@ -100,7 +101,7 @@ export default function Hero({ user }) {
       </div>
 
       {/* indicazione scroll (solo computer) */}
-      <a href="#how" aria-label={t('home.hero.scroll')} className="hidden md:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.35em] text-[#8f8899] hover:text-[#e8c870] transition">
+      <a href="#how" onClick={onHashClick} aria-label={t('home.hero.scroll')} className="hidden md:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.35em] text-[#8f8899] hover:text-[#e8c870] transition">
         {t('home.hero.scroll')}
         <span className="block w-px h-10 bg-gradient-to-b from-[#c9a84c] to-transparent animate-pulse" />
       </a>

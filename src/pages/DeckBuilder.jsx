@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
+import BackToLobby from '../components/layout/BackToLobby';
+import PageBackdrop from '../components/layout/PageBackdrop';
 import SmartFilter from '../components/SmartFilter';
 import { CARD_CATALOG, TYPE_LABELS_IT, RARITIES } from '../game/data/cardCatalog';
 import { useAuth } from '../context/AuthContext';
@@ -471,10 +473,12 @@ export default function DeckBuilder() {
   }
 
   return (
-    <div className="min-h-screen bg-fantasy-darker">
+    <div className="isolate min-h-screen bg-fantasy-darker">
+      <PageBackdrop name="deckbuilder" />
       <Navbar />
       <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
+          <BackToLobby />
           <div className="flex items-center justify-between mb-6">
             <h1 className="font-display font-bold text-3xl text-white">
               Deck <span className="text-gold-gradient">Builder</span>
@@ -630,7 +634,7 @@ export default function DeckBuilder() {
                           <div className="text-[8px] text-fantasy-silver">
                             {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
                             {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
-                            {card.desc}
+                            {card.desc && <div>{card.desc}</div>}
                           </div>
                         </div>
                         <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold"

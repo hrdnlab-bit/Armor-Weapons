@@ -11,6 +11,7 @@ import { playMedievalSound } from '../game/data/medievalAudio';
 import { t } from '../i18n';
 import { useSeo } from '../i18n/Seo';
 import GameIcon from '../components/GameIcon';
+import FriendMatch from './lobby/FriendMatch';
 
 const LEVEL_RANKS = [1, 10, 20, 30, 50, 100];   // livello minimo di ogni grado (nomi in i18n: lobby.ranks)
 
@@ -21,6 +22,7 @@ function getRank(level = 1) {
 }
 
 const QUICK_ACTIONS = [
+  { key: 'map', to: '/mappa', icon: 'banner' },
   { key: 'collection', to: '/collection', icon: 'cards' },
   { key: 'deck', to: '/deck-builder', icon: 'chest' },
   { key: 'shop', to: '/shop', icon: 'pouch' },
@@ -251,7 +253,7 @@ export default function Lobby() {
           )}
 
           {/* ── Griglia Azioni Rapide ──────────────────── */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {QUICK_ACTIONS.map((action) => (
               <Link
                 key={action.to}
@@ -275,14 +277,7 @@ export default function Lobby() {
             >
               <GameIcon name="swords" size={22} tone="#1a1206" className="mr-2" />{t('lobby.playAi')}
             </Link>
-            <button
-              disabled
-              className="inline-block px-14 py-4 rounded-xl border border-fantasy-border text-fantasy-silver font-display font-bold text-lg tracking-wider opacity-50 cursor-not-allowed"
-              title={t('lobby.soon')}
-            >
-              <GameIcon name="shield" size={20} tone="silver" className="mr-2" />{t('lobby.playPvp')}
-            </button>
-            <p className="text-fantasy-silver text-xs">{t('lobby.pvpSoon')}</p>
+            <FriendMatch userId={user?.id} />
           </div>
         </div>
       </div>

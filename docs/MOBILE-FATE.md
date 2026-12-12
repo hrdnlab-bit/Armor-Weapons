@@ -138,3 +138,9 @@ Ogni passo si prova nel browser prima del successivo. Niente si salva su GitHub 
 - Le schermate disegnate in `docs/img/mobile/{partita,carta,attacco,fine}.png` mostrano slot sul tavolo e un ventaglio di 5 carte: è una bozza. Nel gioco vero la mano resta quella delle regole, cioè le 3 carte della Rastrelliera; sul tavolo ci sono solo i due Cavalieri, i mazzi, il Cimitero e il Terreno.
 - Le schermate reali sono in `docs/img/mobile/gioco-telefono.png` (390×844, carta aperta, animazione, 360, 412, tablet 768).
 - Codice: `src/fate/ui/device.js`, `src/fate/ui/phoneUi.js`, `src/fate/ui/PhoneHUD.jsx`; in `MatchScene.jsx` le misure `PHONE_LAYOUT` e la camera `PHONE_CAM`.
+
+## Aggiornamento del 12/12 (dopo la prova di Manuel su telefono)
+
+- La striscia del giocatore sta alla base dello schermo; sopra, centrati, **Registro · Attacca · Fine turno** (non più a destra).
+- Carte centrate e simmetriche: Cavalieri e Rastrelliera sull'asse, pile a sinistra e a destra.
+- La scelta dell'interfaccia (Telefono / Computer) esiste solo sui dispositivi al tocco. In modalità Computer, da telefono, il pulsante "Versione telefono" è sempre in alto. Su un PC la versione telefono non si apre mai, nemmeno con la finestra stretta.

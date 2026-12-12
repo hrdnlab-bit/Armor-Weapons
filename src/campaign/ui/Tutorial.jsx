@@ -52,7 +52,8 @@ export function Tutorial({ s, onNext, onSkip, onFinish }) {
   const vars = { capital: placeName(E.capitalOf(f).id), enemy: placeName(E.capitalOf(f === 'cavalieri' ? 'non_morti' : 'cavalieri').id), place: placeName(rec), max: BANNERS.max, daily: BANNERS.dailyChest };
   const last = step === TUTORIAL_STEPS - 1;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-3 sm:p-5">
+    /* sotto i 1024 px c'è la barra Territorio/Diario in basso: il riquadro le sta sopra, altrimenti copre Avanti */
+    <div className="pointer-events-none absolute inset-x-0 bottom-[60px] lg:bottom-0 z-30 flex justify-center p-3 sm:p-5">
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
@@ -74,7 +75,7 @@ export function Tutorial({ s, onNext, onSkip, onFinish }) {
             </div>
           </div>
           <div className="mt-4 flex items-center justify-between gap-2">
-            <button type="button" onClick={onSkip} className="text-xs text-fantasy-silver hover:text-white underline-offset-2 hover:underline">{t('campaign.tutorial.skip')}</button>
+            <button type="button" onClick={onSkip} className="min-h-11 lg:min-h-0 text-xs text-fantasy-silver hover:text-white underline-offset-2 hover:underline">{t('campaign.tutorial.skip')}</button>
             <div className="flex items-center gap-3">
               <span className="flex gap-1">{Array.from({ length: TUTORIAL_STEPS }, (_, i) => <span key={i} className="h-1.5 w-4 rounded-full" style={{ background: i <= step ? PLAYER_COLOR[f] : '#ffffff22' }} />)}</span>
               {last

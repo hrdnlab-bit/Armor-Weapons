@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
+import BackToLobby from '../components/layout/BackToLobby';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabase';
 import { upsertProfile } from '../services/profiles';
@@ -72,6 +73,7 @@ export default function Profile() {
       <Navbar />
       <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
+          <BackToLobby />
           <h1 className="font-display font-bold text-3xl text-white mb-8">
             {t('profile.titleA')} <span className="text-gold-gradient">{t('profile.titleB')}</span>
           </h1>

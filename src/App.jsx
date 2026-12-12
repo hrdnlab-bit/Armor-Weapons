@@ -1,7 +1,8 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import ProtectedRoute from './components/ProtectedRoute';
 import { MusicDirector } from './components/AudioSettings';
+import { startPresence } from './services/presence';
 import { LEGACY_PATH_MAP } from './campaign/config';
 
 // Pages — Pubbliche
@@ -52,6 +53,7 @@ function GameMusic() {
 }
 
 export default function App() {
+  useEffect(() => { startPresence(); }, []);
   return (
     <>
     <GameMusic />

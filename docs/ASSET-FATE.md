@@ -164,3 +164,9 @@ Nota: models/brass_candleholders e models/brass_goblets non sono più usati in s
 | `audio/combat/` impactGlass_heavy_000–004, impactGlass_medium_000–004, impactMetal_medium_000–004, impactWood_heavy_000–004, impactWood_medium_000–004, impactPunch_heavy_000–004, impactSoft_heavy_000–004, impactTin_medium_000–004, impactBell_heavy_002–004 (OGG) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | impact-sounds.zip, 782 KB | 11/12/2026 |
 | `audio/combat/` chop, knifeSlice, knifeSlice2, metalLatch, metalClick, creak1–3, bookFlip1–3, bookPlace1–3, dropLeather, beltHandle1–2, metalPot1–3 (OGG) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | rpg-audio.zip, 942 KB | 11/12/2026 |
 | `textures/fx/kenney-particles.webp` (atlante 1024², 8×8 celle da 128 px, 62 forme in scala di grigi: fumo, scintille, fiamme, magia, cerchi, luci, bruciature, fendenti, vortici, scie, stelle, simboli, terra, bagliore, graffio) + `kenney-particles.json` (nomi delle celle) | https://kenney.nl/assets/particle-pack | Kenney | CC0 | particle-pack.zip, 14,3 MB (nel progetto 45 KB) | 11/12/2026 |
+
+## Sfondi delle pagine (`public/backgrounds/`)
+
+Classifica, Collezione, Deck Builder e Negozio: 4 immagini 16:9 fornite da Manuel (1376×768), ingrandite 4× con
+Real-ESRGAN (`realesrgan-x4plus`) e schiarite nelle ombre. Versioni: 2560 e 1920 per PC, ritaglio centrale 1170×2532
+per telefono. Le mostra `src/components/layout/PageBackdrop.jsx` (opacità in `.aw-backdrop img.on`, `src/index.css`).

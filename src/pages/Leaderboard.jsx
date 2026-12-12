@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import Navbar from '../components/layout/Navbar';
+import BackToLobby from '../components/layout/BackToLobby';
+import PageBackdrop from '../components/layout/PageBackdrop';
 import { getLeaderboard } from '../services/elo';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
@@ -29,10 +31,12 @@ export default function Leaderboard() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-fantasy-darker">
+    <div className="isolate min-h-screen bg-fantasy-darker">
+      <PageBackdrop name="classifica" />
       <Navbar />
       <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
+          <BackToLobby />
           <h1 className="font-display font-bold text-3xl text-white mb-8">
             {t('board.titleA')} <span className="text-gold-gradient">{t('board.titleB')}</span>
           </h1>

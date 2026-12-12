@@ -2,6 +2,8 @@ import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } fr
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import Navbar from '../components/layout/Navbar';
+import BackToLobby from '../components/layout/BackToLobby';
+import PageBackdrop from '../components/layout/PageBackdrop';
 import { CARD_CATALOG, TYPE_LABELS_IT, RARITIES } from '../game/data/cardCatalog';
 import { useAuth } from '../context/AuthContext';
 import { getCollectionMap, getNewCards, markCardSeen, markAllCardsSeen } from '../services/collection';
@@ -279,10 +281,12 @@ export default function Collection() {
   })), [owned]);
 
   return (
-    <div className="min-h-screen bg-fantasy-darker">
+    <div className="isolate min-h-screen bg-fantasy-darker">
+      <PageBackdrop name="collezione" />
       <Navbar />
       <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
+          <BackToLobby />
           <h1 className="font-display font-bold text-3xl text-white mb-1">
             {t('collection.titleA')} <span className="text-gold-gradient">{t('collection.titleB')}</span>
           </h1>
@@ -415,7 +419,7 @@ export default function Collection() {
                       {card.type === 'knight' && `${S('atk')}:${card.baseAtk} ${S('def')}:${card.baseDef} ${S('pa')}:${card.basePa}`}
                       {card.type === 'weapon' && `+${card.atkBonus} ${S('atk')} · ${S('cu')} ${card.cu}`}
                       {card.type === 'shield' && `+${card.defBonus} ${S('def')} · ${S('cu')} ${card.cu}`}
-                      {card.desc}
+                      {card.desc && <div>{card.desc}</div>}
                     </div>
                   </div>
                   {/* Badge quantità */}

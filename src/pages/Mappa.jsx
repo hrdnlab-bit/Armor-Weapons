@@ -9,6 +9,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
+import BackToLobby from '../components/layout/BackToLobby';
+import { usePresence } from '../services/presence';
 import GameIcon from '../components/GameIcon';
 import KingdomMap from '../kingdom/KingdomMap';
 import { indexTerritories } from '../services/territories';
@@ -32,10 +34,30 @@ function MapButton({ label, onClick, children }) {
   return (
     <button
       type="button" onClick={onClick} title={label} aria-label={label}
-      className="h-9 min-w-9 px-2 rounded-md border border-fantasy-gold/50 bg-black/70 text-sm font-semibold text-fantasy-gold-light backdrop-blur-sm hover:bg-fantasy-gold/15"
+      className="h-11 min-w-11 lg:h-9 lg:min-w-9 px-2 rounded-md border border-fantasy-gold/50 bg-black/70 text-sm font-semibold text-fantasy-gold-light backdrop-blur-sm hover:bg-fantasy-gold/15"
     >
       {children}
     </button>
+  );
+}
+
+/** Persone vere sul sito e in partita, in tempo reale (services/presence.js). Nascosto se il collegamento non c'è */
+function OnlineNow({ className = '' }) {
+  const p = usePresence();
+  if (!p) return null;
+  return (
+    <div
+      role="status" aria-label={t('presence.aria', p)} title={t('presence.aria', p)}
+      className={`inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-black/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm whitespace-nowrap ${className}`}
+    >
+      <span className="relative flex h-2 w-2">
+        <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+      </span>
+      {t('presence.online', { n: p.online })}
+      <span className="text-fantasy-gold/60">·</span>
+      <span className="text-fantasy-gold-light">{t('presence.playing', { n: p.playing })}</span>
+    </div>
   );
 }
 
@@ -200,13 +222,13 @@ export default function Mappa() {
 
       {s && data && (
         <>
-          <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+          <div className="absolute right-2 top-2 lg:right-3 lg:top-3 flex flex-col gap-1.5">
             <MapButton label={t('kingdom.zoomIn')} onClick={() => mapRef.current?.zoomIn()}>+</MapButton>
             <MapButton label={t('kingdom.zoomOut')} onClick={() => mapRef.current?.zoomOut()}>−</MapButton>
             <MapButton label={t('kingdom.reset')} onClick={() => mapRef.current?.reset()}>⤢</MapButton>
           </div>
-          {/* telefono: risorse in alto */}
-          <div className="lg:hidden absolute left-2 top-2 right-14 rounded-lg border border-fantasy-border bg-black/75 px-3 py-1.5 backdrop-blur-sm">
+          {/* telefono: risorse in alto, fra il tasto Lobby e lo zoom */}
+          <div className="lg:hidden absolute left-[60px] top-2 right-[60px] rounded-lg border border-fantasy-border bg-black/75 px-3 py-1.5 backdrop-blur-sm">
             <ResourceBar s={s} gold={gold} compact />
           </div>
           {recommendedId && !tutorialOn && !s.battle && (
@@ -218,8 +240,11 @@ export default function Mappa() {
         </>
       )}
 
+      <BackToLobby icon className="absolute left-2 top-2 lg:left-3 lg:top-3 z-30" />
+      <OnlineNow className="absolute left-2 top-[60px] lg:left-[68px] lg:top-4 z-30" />
+
       {s?.battle && (
-        <div className="absolute inset-x-0 top-14 lg:top-3 mx-auto w-fit max-w-[92%] rounded-xl border border-red-400/50 bg-[#1a0b09]/92 px-4 py-2.5 text-center shadow-xl">
+        <div className="absolute inset-x-0 top-[164px] lg:top-3 mx-auto w-fit max-w-[92%] rounded-xl border border-red-400/50 bg-[#1a0b09]/92 px-4 py-2.5 text-center shadow-xl">
           <p className="text-sm text-white">{t('campaign.battle.pending', { place: placeName(s.battle.territoryId) })}</p>
           <div className="mt-2 flex justify-center gap-2">
             <GoldButton onClick={resume}>{t('campaign.battle.resume')}</GoldButton>
@@ -303,12 +328,14 @@ export default function Mappa() {
             <div className="max-h-[58dvh] overflow-y-auto rounded-t-2xl border-t border-fantasy-gold/30 bg-[#110d0a]/97 p-4 pb-20 shadow-[0_-20px_60px_rgba(0,0,0,0.6)] aw-fade">
               <div className="mb-2 flex justify-between items-center">
                 <span className="cmp-h">{t(`campaign.tab.${drawer}`)}</span>
-                <button type="button" onClick={() => setDrawer(null)} className="text-fantasy-silver text-xl leading-none px-2" aria-label={t('campaign.close')}>×</button>
+                <button type="button" onClick={() => setDrawer(null)} className="-mr-2 -mt-2 h-11 w-11 text-fantasy-silver text-2xl leading-none" aria-label={t('campaign.close')}>×</button>
               </div>
               {drawer === 'info' && (
                 <>
+                  {/* territorio toccato: prima lui, le risorse sono già in alto */}
+                  {selected && <div className="mb-4">{sideInfo}</div>}
                   <ResourceBar s={s} gold={gold} chestReady={chestReady} chestFull={chestFull} onChest={() => setChestOpen(true)} />
-                  <div className="mt-4">{sideInfo}</div>
+                  {!selected && <div className="mt-4">{sideInfo}</div>}
                 </>
               )}
               {drawer === 'diary' && <Diary s={s} />}

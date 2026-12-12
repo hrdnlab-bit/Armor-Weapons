@@ -11,6 +11,8 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import Navbar from '../components/layout/Navbar';
+import BackToLobby from '../components/layout/BackToLobby';
+import PageBackdrop from '../components/layout/PageBackdrop';
 import { useAuth } from '../context/AuthContext';
 import PackOpening from '../components/PackOpening';
 import TypeEmblem, { typeColor } from '../components/TypeEmblem';
@@ -283,10 +285,12 @@ export default function Shop() {
   }
 
   return (
-    <div className="min-h-screen bg-fantasy-darker">
+    <div className="isolate min-h-screen bg-fantasy-darker">
+      <PageBackdrop name="negozio" />
       <Navbar />
       <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
+          <BackToLobby />
           <header className="flex items-start justify-between gap-4 mb-8 flex-wrap">
             <div>
               <h1 className="font-display font-bold text-3xl text-white"><span className="text-gold-gradient">{t('shop.title')}</span></h1>

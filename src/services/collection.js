@@ -4,6 +4,10 @@
  */
 import { supabase } from './supabase';
 
+/** Avvisa la barra in alto che le carte nuove sono cambiate (pallino rosso su "Collezione") */
+export const COLLECTION_EVENT = 'aw:collection';
+const changed = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(COLLECTION_EVENT)); };
+
 /**
  * Ottieni tutte le carte possedute da un utente.
  * Restituisce array di { id, user_id, catalog_id, quantity, obtained_at }
@@ -36,12 +40,18 @@ export async function addCardsToCollection(userId, cards) {
   const existing = await getUserCollection(userId);
   const existingMap = new Map(existing.map(e => [e.catalog_id, e]));
 
-  const upserts = cards.map(c => {
-    const prev = existingMap.get(c.catalogId);
+  /* la stessa carta può uscire due volte nello stesso pacchetto: si sommano le copie, altrimenti
+     il database rifiuta tutta la scrittura (due righe uguali) e il pacchetto va perso */
+  const copies = new Map();
+  cards.forEach(c => copies.set(c.catalogId, (copies.get(c.catalogId) ?? 0) + (c.quantity ?? 1)));
+
+  const upserts = [...copies].map(([catalogId, quantity]) => {
+    const prev = existingMap.get(catalogId);
     return {
       user_id: userId,
-      catalog_id: c.catalogId,
-      quantity: (prev?.quantity ?? 0) + (c.quantity ?? 1),
+      catalog_id: catalogId,
+      quantity: (prev?.quantity ?? 0) + quantity,
+      is_new: prev?.quantity > 0 ? prev.is_new ?? false : true,   // "nuova" solo se non l'avevi
       obtained_at: prev?.obtained_at ?? new Date().toISOString(),
     };
   });
@@ -55,6 +65,7 @@ export async function addCardsToCollection(userId, cards) {
     console.error('addCardsToCollection error:', error);
     return [];
   }
+  changed();
   return data ?? [];
 }
 
@@ -100,6 +111,7 @@ export async function markAllCardsSeen(userId) {
     .eq('user_id', userId)
     .eq('is_new', true);
   if (error) { console.error('markAllCardsSeen error:', error); return false; }
+  changed();
   return true;
 }
 
@@ -113,4 +125,5 @@ export async function markCardSeen(userId, catalogId) {
     .update({ is_new: false })
     .eq('user_id', userId)
     .eq('catalog_id', catalogId);
+  changed();
 }

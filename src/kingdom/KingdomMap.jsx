@@ -372,7 +372,8 @@ const KingdomMap = forwardRef(function KingdomMap({
     if (g?.type === 'drag' && pointers.current.size === 1) {
       const dx = e.clientX - g.sx;
       const dy = e.clientY - g.sy;
-      if (!g.moved && Math.abs(dx) + Math.abs(dy) > 5) { g.moved = true; setHover(null); }
+      /* il dito trema più del mouse: con 5 px molti tocchi diventavano trascinamenti e il territorio non si apriva */
+      if (!g.moved && Math.abs(dx) + Math.abs(dy) > (e.pointerType === 'mouse' ? 5 : 14)) { g.moved = true; setHover(null); }
       if (g.moved) setView({ k: view.current.k, x: g.x0 + dx, y: g.y0 + dy });
       return;
     }

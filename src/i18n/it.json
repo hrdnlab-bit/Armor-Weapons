@@ -122,7 +122,13 @@
     "bannerChest": "Cassa di Stendardi",
     "bannerChestBody": "La cassa del giorno è arrivata: dentro ci sono 3 Stendardi per la campagna.",
     "bannerChestFull": "La cassa del giorno ti aspetta: hai già 10 Stendardi, spendine qualcuno per aprirla.",
-    "bannerChestCta": "Apri sulla mappa"
+    "bannerChestCta": "Apri sulla mappa",
+    "backLobby": "Torna alla Lobby",
+    "menuTitle": "Menu",
+    "newCards": {
+      "one": "{count} carta nuova",
+      "other": "{count} carte nuove"
+    }
   },
   "footer": {
     "tagline": "Il gioco di carte dark fantasy dove ogni battaglia si decide sul filo della lama. Forgia il tuo mazzo, sfida i campioni, scrivi il tuo nome nella classifica.",
@@ -404,6 +410,10 @@
       "profile": [
         "Profilo",
         "Impostazioni"
+      ],
+      "map": [
+        "Mappa",
+        "Conquista il regno"
       ]
     },
     "tier": "Livello di abbonamento {n}",
@@ -417,9 +427,7 @@
     "packStandard": "Pacchetto Standard",
     "tapToOpen": "Tocca per aprirlo",
     "playAi": "Gioca contro il Computer",
-    "playPvp": "Gioca contro altri giocatori",
     "soon": "Presto disponibile",
-    "pvpSoon": "Il PvP online arriverà presto",
     "firstTitle": "Il tuo mazzo è pronto",
     "firstBody": "Hai le prime carte in mano. Mettile alla prova nella tua prima battaglia.",
     "firstCta": "Combatti la prima battaglia"
@@ -1083,7 +1091,8 @@
       "steal": "{card}: rubata {tc}",
       "drain": "{card}: {k} perde {n} PA",
       "smoke": "{card}: il prossimo Rifornimento di {k} riempirà 1 solo slot"
-    }
+    },
+    "tip": "CONSIGLIO"
   },
   "audio": {
     "title": "IMPOSTAZIONI AUDIO",
@@ -1515,6 +1524,65 @@
     "rotateSub": "Il tavolo per telefono si gioca in verticale.",
     "confirm": "Conferma",
     "confirmEnd": "Hai ancora carte da usare: tocca di nuovo Fine turno per passare.",
-    "confirmEndAttack": "Non hai ancora attaccato: tocca di nuovo Fine turno per passare."
+    "confirmEndAttack": "Non hai ancora attaccato: tocca di nuovo Fine turno per passare.",
+    "toPhone": "Versione telefono",
+    "exitLobby": "Torna alla Lobby"
+  },
+  "presence": {
+    "online": "{n} online",
+    "playing": "{n} in partita",
+    "aria": "Persone sul sito adesso: {online}. In partita: {playing}."
+  },
+  "online": {
+    "title": "Gioca con un amico",
+    "lead": "Crea una stanza e manda il codice, oppure entra con il codice che hai ricevuto.",
+    "invited": "Ti hanno invitato nella stanza {code}: premi Entra.",
+    "resume": "Rientra nella stanza {code}",
+    "create": "Crea stanza",
+    "enter": "Entra",
+    "codePlaceholder": "Codice",
+    "friendly": "Partita amichevole: niente ELO né premi.",
+    "friend": "Amico",
+    "createTitle": "Crea una stanza",
+    "joinTitle": "Entra nella stanza {code}",
+    "pickDeck": "Con quale mazzo giochi?",
+    "timerOption": "Timer di {n} secondi per turno",
+    "randomDeck": "Mazzo casuale",
+    "yourRoom": "La tua stanza",
+    "codeLabel": "Codice da dare al tuo amico",
+    "linkLabel": "Link di invito",
+    "share": "Condividi invito",
+    "copyLink": "Copia link",
+    "copyCode": "Copia codice",
+    "copied": "Copiato!",
+    "copyFail": "Copia non riuscita: seleziona il testo e copialo a mano.",
+    "shareText": "Sfidami ad Armors & Weapons! Codice stanza: {code}",
+    "waitingFriend": "In attesa del tuo amico",
+    "connecting": "Collegamento",
+    "keepOpen": "Tieni aperta questa pagina: la partita parte da sola appena entra.",
+    "closeRoom": "Chiudi la stanza",
+    "unavailable": "Il gioco online non è disponibile in questo momento.",
+    "elsewhereTitle": "Stanza già aperta",
+    "elsewhere": "Questa stanza è aperta in un'altra scheda. Chiudila per continuare qui. Per provare da solo usa un altro browser.",
+    "fullTitle": "Stanza piena",
+    "full": "In questa stanza ci sono già due giocatori.",
+    "joiningTitle": "Entro nella stanza",
+    "joining": "Cerco il tuo avversario",
+    "slow": "Nessuno risponde. Controlla il codice e chiedi al tuo amico di tenere aperta la pagina della stanza: entrerai da solo appena torna.",
+    "badCodeTitle": "Codice non valido",
+    "badCode": "Il codice ha 6 caratteri, per esempio AB3K9Z.",
+    "reconnecting": "Riconnessione",
+    "foeGone": "{name} si è scollegato: vinci tra",
+    "lookingFor": "In attesa di {name}",
+    "yourTime": "Il tuo turno",
+    "foeTime": "Turno di {name}",
+    "rematchWait": "In attesa dell'avversario…",
+    "foeRematch": "{name} vuole la rivincita!",
+    "foeLeft": "{name} non è più nella stanza.",
+    "abandonQ": "Abbandonare la partita? Vince il tuo avversario.",
+    "abandonWin": "{name} ha abbandonato la partita.",
+    "abandonLoss": "Hai abbandonato la partita.",
+    "timeoutWin": "{name} non è tornato in tempo: vittoria a tavolino.",
+    "timeoutLoss": "Sei stato via troppo a lungo: vittoria a tavolino per {name}."
   }
 }

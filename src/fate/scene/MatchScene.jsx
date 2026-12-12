@@ -54,20 +54,22 @@ export const LAYOUT = {
 /* Tavolo per telefono (docs/MOBILE-FATE.md): camera quasi dall'alto, i due Cavalieri uno sopra l'altro,
    mazzi e scarti ai lati, la Rastrelliera (3 carte) in basso sotto il pollice. */
 const PHONE_LAYOUT = {
-  /* misure pensate per 390×844 (circa 148 px per unità): avversario in alto, tu sotto, la Rastrelliera in basso */
-  knight: { 1: [0, 0, -0.33], 2: [0, 0, -1.84] },
-  knightScale: 1.15,
-  terrain: { 1: [-0.95, 0, -1.09], 2: [-0.95, 0, -1.09] },
+  /* misure pensate per 390×844 (circa 146 px per unità): tutto centrato. Cavalieri e Rastrelliera sull'asse,
+     a sinistra Rastrelliera e scarti di ciascuno, a destra i Cavalieri di riserva e in mezzo il terreno.
+     In basso restano liberi i comandi e la tua striscia (PhoneHUD). */
+  knight: { 1: [0, 0, -0.42], 2: [0, 0, -1.95] },
+  knightScale: 1.24,
+  terrain: { 1: [0.98, 0, -1.185], 2: [0.98, 0, -1.185] },
   terrainScale: 0.62,
-  knightDeck: { 1: [-0.95, 0, -0.62], 2: [0.95, 0, -2.12] },
-  equipDeck: { 1: [-0.95, 0, -0.02], 2: [-0.95, 0, -1.95] },
-  grave: { 1: [0.95, 0, -0.33], 2: [0.95, 0, -1.5] },
+  knightDeck: { 1: [0.98, 0, -0.42], 2: [0.98, 0, -1.95] },
+  equipDeck: { 1: [-0.98, 0, -0.12], 2: [-0.98, 0, -2.25] },
+  grave: { 1: [-0.98, 0, -0.73], 2: [-0.98, 0, -1.64] },
   pileScale: 0.6,
   graveScale: 0.6,
   showcase: { position: [0, 4, 0.25], tilt: 0.14, scale: 1.25 },
   /* la carta giocata si fa da parte durante la sequenza: resta nello schermo, piccola, sul lato */
   aside: { x: 0.95, y: 3, z: -0.4, scale: 0.6 },
-  hand: { x0: -0.29, y: 0.06, z: 1.42, gap: 0.68, tilt: 0.1, fan: 0.015, scale: 1 },
+  hand: { x0: 0, y: 0.06, z: 0.95, gap: 0.8, tilt: 0.1, fan: 0.015, scale: 1.14 },
   oppFan: [0, 1.2, -2.6],
 };
 const DESKTOP_LAYOUT = JSON.parse(JSON.stringify(LAYOUT));
@@ -464,7 +466,7 @@ function Stain({ p, id }) {
     fx.obj.visible = a.current > 0.01;
   });
   const k = LAYOUT.knight[p];
-  return <primitive object={fx.obj} position={[k[0], 0.03, k[2]]} />;
+  return <primitive object={fx.obj} position={[k[0], 0.03, k[2]]} scale={LAYOUT.knightScale / DESKTOP_LAYOUT.knightScale} />;
 }
 
 /* ═══════ Terreno attivo ═══════ */
@@ -721,7 +723,8 @@ export default function MatchScene({ warmKey, onWarmProgress, onWarmReady, warmQ
       camera={{ position: CAM.pos, fov: CAM.fov, near: 0.1, far: 60 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ position: 'absolute', inset: 0 }}
+      /* touchAction: il dito trascina la carta, non la pagina (altrimenti il telefono annulla il trascinamento) */
+      style={{ position: 'absolute', inset: 0, touchAction: 'none' }}
     >
       <World />
       <PostFX />

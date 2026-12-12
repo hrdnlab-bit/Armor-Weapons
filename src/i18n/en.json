@@ -122,7 +122,13 @@
     "bannerChest": "Banner chest",
     "bannerChestBody": "Today's chest has arrived: 3 Banners for the campaign inside.",
     "bannerChestFull": "Today's chest is waiting: you already hold 10 Banners, spend some to open it.",
-    "bannerChestCta": "Open on the map"
+    "bannerChestCta": "Open on the map",
+    "backLobby": "Back to the Lobby",
+    "menuTitle": "Menu",
+    "newCards": {
+      "one": "{count} new card",
+      "other": "{count} new cards"
+    }
   },
   "footer": {
     "tagline": "The dark fantasy card game where every battle is decided on the edge of a blade. Forge your deck, challenge the champions, carve your name into the leaderboard.",
@@ -278,151 +284,151 @@
   "cards": {
     "K000": {
       "name": "Gothmog the Scourge",
-      "desc": "Scourge: every hit also takes 2 AP from the enemy"
+      "desc": "Every hit also takes 2 AP from the enemy"
     },
     "K001": {
       "name": "Kull the Martyr",
-      "desc": "Martyrdom: when it falls, the enemy loses 2 DEF"
+      "desc": "When it falls, the enemy loses 2 DEF"
     },
     "K002": {
       "name": "Dark Vanguard",
-      "desc": "Discipline: +1 AP at the start of each of your turns"
+      "desc": "+1 AP at the start of each of your turns"
     },
     "K003": {
       "name": "Draken the Red",
-      "desc": "Fury: +2 ATK each time it survives a hit (max +4)"
+      "desc": "+2 ATK each time it survives a hit (max +4)"
     },
     "K004": {
       "name": "Tark the Defender",
-      "desc": "Wall: the first Shield each turn costs 1 AP less"
+      "desc": "The first Shield each turn costs 1 AP less"
     },
     "K005": {
       "name": "Gorluk Bonebreaker",
-      "desc": "Bonebreaker: whoever it hits cannot use Shields next turn"
+      "desc": "Whoever it hits cannot use Shields next turn"
     },
     "K006": {
       "name": "Azrael the Silent",
-      "desc": "Silent: immune to blinding and ATK loss from enemy Items"
+      "desc": "Immune to blinding and ATK loss from enemy Items"
     },
     "K007": {
       "name": "Morbus Plaguebringer",
-      "desc": "Plague: the enemy loses 1 DEF at the start of each of its turns"
+      "desc": "The enemy loses 1 DEF at the start of each of its turns"
     },
     "K008": {
       "name": "Vornik the Brutal",
-      "desc": "Coup de grâce: +2 damage if the enemy has less DEF than its ATK"
+      "desc": "+2 damage if the enemy has less DEF than its ATK"
     },
     "K009": {
       "name": "Zarak Blackgloom",
-      "desc": "Shadow: the first time it would fall, it stays at 1 DEF but skips its next attack"
+      "desc": "The first time it would fall, it stays at 1 DEF but skips its next attack"
     },
     "K010": {
       "name": "Ragnar the Grim",
-      "desc": "Terror: on entering, the enemy has −2 ATK for 2 turns"
+      "desc": "On entering, the enemy has −2 ATK for 2 turns"
     },
     "K011": {
       "name": "Kaelen the Damned",
-      "desc": "Pact: if 1 AP is missing, it pays it with 2 DEF"
+      "desc": "If 1 AP is missing, it pays it with 2 DEF"
     },
     "K012": {
       "name": "Sardeth the Black King",
-      "desc": "Crown: every Weapon gives it +1 extra ATK"
+      "desc": "Every Weapon gives it +1 extra ATK"
     },
     "K013": {
       "name": "Velkan the Destroyer",
-      "desc": "Devastation: its first attack destroys an enemy card"
+      "desc": "Its first attack destroys an enemy card"
     },
     "K014": {
       "name": "Mortharion the Spectral",
-      "desc": "Incorporeal: the first hit it takes on the field deals 2 less"
+      "desc": "The first hit it takes on the field deals 2 less"
     },
     "W015": {
       "name": "Rusted Dagger",
-      "desc": "Tetanus: the enemy loses 1 DEF over its next 2 turns"
+      "desc": "The enemy loses 1 DEF over its next 2 turns"
     },
     "W016": {
       "name": "Blackiron Sword",
-      "desc": "First blade: costs 0 AP if it is the first Weapon"
+      "desc": "Costs 0 AP if it is the first Weapon"
     },
     "W017": {
       "name": "Spiked Mace",
-      "desc": "Spikes: the enemy's next Shield gives 2 less DEF"
+      "desc": "The enemy's next Shield gives 2 less DEF"
     },
     "W018": {
       "name": "Headsman's Axe",
-      "desc": "Execution: +3 damage this turn against 4 DEF or less"
+      "desc": "+3 damage this turn against 4 DEF or less"
     },
     "W019": {
       "name": "Bloodthirsty Blade",
-      "desc": "Thirst: your next hit heals you 2 DEF"
+      "desc": "Your next hit heals you 2 DEF"
     },
     "W020": {
       "name": "Greatsword of Torment",
-      "desc": "Weight: your Knight loses 1 DEF"
+      "desc": "Your Knight loses 1 DEF"
     },
     "W021": {
       "name": "Chain Flail",
-      "desc": "Bind: the enemy cannot Refill next turn"
+      "desc": "The enemy cannot Refill next turn"
     },
     "W022": {
       "name": "Soulreaper Scythe",
-      "desc": "Reaping: if you kill this turn, +2 AP"
+      "desc": "If you kill this turn, +2 AP"
     },
     "W023": {
       "name": "Twilight Hammer",
-      "desc": "Shatter: removes up to 3 DEF given by enemy Shields"
+      "desc": "Removes up to 3 DEF given by enemy Shields"
     },
     "W024": {
       "name": "Voidshadow Blade",
-      "desc": "Void: cancels the active terrain"
+      "desc": "Cancels the active terrain"
     },
     "W025": {
       "name": "Royal Ruinmace",
-      "desc": "Stun: the enemy loses 2 AP"
+      "desc": "The enemy loses 2 AP"
     },
     "W026": {
       "name": "Greatsword of Elder Blood",
-      "desc": "Ancient blood: +1 ATK for each of your fallen Knights (max +3)"
+      "desc": "+1 ATK for each of your fallen Knights (max +3)"
     },
     "S027": {
       "name": "Rotwood Shield",
-      "desc": "Makeshift: costs 0 AP"
+      "desc": "Costs 0 AP"
     },
     "S028": {
       "name": "Iron Shield",
-      "desc": "Steady: the next hit you take deals 1 less"
+      "desc": "The next hit you take deals 1 less"
     },
     "S029": {
       "name": "Stone Bulwark",
-      "desc": "Trench: +1 DEF if you have not attacked this turn"
+      "desc": "+1 DEF if you have not attacked this turn"
     },
     "S030": {
       "name": "Dragon Shield",
-      "desc": "Scales: cancels the next enemy Item played against you"
+      "desc": "Cancels the next enemy Item played against you"
     },
     "S031": {
       "name": "Dark Aegis",
-      "desc": "Dampen: for 2 turns no hit takes more than 6 DEF"
+      "desc": "For 2 turns no hit takes more than 6 DEF"
     },
     "S032": {
       "name": "Thorned Shield",
-      "desc": "Thorns: for 2 turns attackers take 2 damage"
+      "desc": "For 2 turns attackers take 2 damage"
     },
     "S033": {
       "name": "Abyssal Barrier",
-      "desc": "Absorb: the next hit you take is halved"
+      "desc": "The next hit you take is halved"
     },
     "S034": {
       "name": "Shield of the Damned",
-      "desc": "Cursed: your Knight loses 1 ATK"
+      "desc": "Your Knight loses 1 ATK"
     },
     "S035": {
       "name": "Aegis of the Dead King",
-      "desc": "Legacy: if it falls, the next Knight enters with +3 DEF"
+      "desc": "If it falls, the next Knight enters with +3 DEF"
     },
     "S036": {
       "name": "Everlasting Shield",
-      "desc": "Purity: removes every curse from your Knight"
+      "desc": "Removes every curse from your Knight"
     },
     "I037": {
       "name": "Healing Flask",
@@ -546,7 +552,7 @@
     },
     "I067": {
       "name": "Die of Fate",
-      "desc": "Die: 1 −2 DEF · 2–3 draw 1 · 4–5 +2 ATK · 6 +2 AP"
+      "desc": "Roll a die. 1 −2 DEF · 2–3 draw 1 · 4–5 +2 ATK · 6 +2 AP"
     },
     "I068": {
       "name": "Martyr's Rite",
@@ -726,6 +732,10 @@
       "profile": [
         "Profile",
         "Settings"
+      ],
+      "map": [
+        "Map",
+        "Conquer the realm"
       ]
     },
     "tier": "Plan tier {n}",
@@ -739,9 +749,7 @@
     "packStandard": "Standard Pack",
     "tapToOpen": "Tap to open",
     "playAi": "Play against the Computer",
-    "playPvp": "Play against other players",
     "soon": "Coming soon",
-    "pvpSoon": "Online PvP is coming soon",
     "firstTitle": "Your deck is ready",
     "firstBody": "Your first cards are in hand. Put them to the test in your first battle.",
     "firstCta": "Fight your first battle"
@@ -1405,7 +1413,8 @@
       "steal": "{card}: {tc} stolen",
       "drain": "{card}: {k} loses {n} AP",
       "smoke": "{card}: {k}'s next Refill will fill only 1 slot"
-    }
+    },
+    "tip": "TIP"
   },
   "audio": {
     "title": "AUDIO SETTINGS",
@@ -1837,6 +1846,65 @@
     "rotateSub": "The phone table is played in portrait.",
     "confirm": "Confirm",
     "confirmEnd": "You still have cards to use: tap End turn again to pass.",
-    "confirmEndAttack": "You have not attacked yet: tap End turn again to pass."
+    "confirmEndAttack": "You have not attacked yet: tap End turn again to pass.",
+    "toPhone": "Phone version",
+    "exitLobby": "Back to the Lobby"
+  },
+  "presence": {
+    "online": "{n} online",
+    "playing": "{n} playing",
+    "aria": "People on the site now: {online}. In a match: {playing}."
+  },
+  "online": {
+    "title": "Play with a friend",
+    "lead": "Create a room and send the code, or enter with the code you received.",
+    "invited": "You have been invited to room {code}: press Enter.",
+    "resume": "Return to room {code}",
+    "create": "Create room",
+    "enter": "Enter",
+    "codePlaceholder": "Code",
+    "friendly": "Friendly match: no ELO and no rewards.",
+    "friend": "Friend",
+    "createTitle": "Create a room",
+    "joinTitle": "Enter room {code}",
+    "pickDeck": "Which deck will you play?",
+    "timerOption": "{n}-second turn timer",
+    "randomDeck": "Random deck",
+    "yourRoom": "Your room",
+    "codeLabel": "Code for your friend",
+    "linkLabel": "Invite link",
+    "share": "Share invite",
+    "copyLink": "Copy link",
+    "copyCode": "Copy code",
+    "copied": "Copied!",
+    "copyFail": "Copy failed: select the text and copy it by hand.",
+    "shareText": "Challenge me in Armors & Weapons! Room code: {code}",
+    "waitingFriend": "Waiting for your friend",
+    "connecting": "Connecting",
+    "keepOpen": "Keep this page open: the match starts by itself as soon as they enter.",
+    "closeRoom": "Close the room",
+    "unavailable": "Online play is not available right now.",
+    "elsewhereTitle": "Room already open",
+    "elsewhere": "This room is open in another tab. Close it to continue here. To test on your own, use another browser.",
+    "fullTitle": "Room full",
+    "full": "There are already two players in this room.",
+    "joiningTitle": "Entering the room",
+    "joining": "Looking for your opponent",
+    "slow": "No answer. Check the code and ask your friend to keep the room page open: you will get in as soon as they are back.",
+    "badCodeTitle": "Invalid code",
+    "badCode": "The code has 6 characters, for example AB3K9Z.",
+    "reconnecting": "Reconnecting",
+    "foeGone": "{name} disconnected: you win in",
+    "lookingFor": "Waiting for {name}",
+    "yourTime": "Your turn",
+    "foeTime": "{name}'s turn",
+    "rematchWait": "Waiting for your opponent…",
+    "foeRematch": "{name} wants a rematch!",
+    "foeLeft": "{name} is no longer in the room.",
+    "abandonQ": "Abandon the match? Your opponent wins.",
+    "abandonWin": "{name} abandoned the match.",
+    "abandonLoss": "You abandoned the match.",
+    "timeoutWin": "{name} did not come back in time: you win by forfeit.",
+    "timeoutLoss": "You were away too long: {name} wins by forfeit."
   }
 }

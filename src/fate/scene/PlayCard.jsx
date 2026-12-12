@@ -206,24 +206,29 @@ export default function PlayCard({
     if (e.button !== 0) return;
     e.stopPropagation();
     drag.current = { x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, active: false };
+    const id = e.pointerId;
     const move = (ev) => {
       const dd = drag.current;
-      if (!dd) return;
+      if (!dd || ev.pointerId !== id) return;
       dd.dx = ev.clientX - dd.x0;
       dd.dy = ev.clientY - dd.y0;
       if (!dd.active && Math.hypot(dd.dx, dd.dy) > 10) { dd.active = true; anyDragging = true; }
     };
-    const up = () => {
+    const up = (ev) => {
+      if (ev.pointerId !== id) return;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       const dd = drag.current;
       drag.current = null;
       anyDragging = false;
-      if (!dd) return;
+      /* tocco annullato dal telefono (gesto di sistema, chiamata): la carta torna al suo posto */
+      if (!dd || ev.type === 'pointercancel') return;
       if (dd.active) { if (-dd.dy > DRAG_PLAY_PX) onDragPlay(); } else onClick?.();
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   } : undefined;
 
   const interactive = !!onClick || !!onContextMenu || !!onHover || !!onDragPlay;

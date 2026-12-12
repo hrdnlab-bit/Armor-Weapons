@@ -6,12 +6,16 @@
  *
  *  - auto: telefono se lo schermo è al tocco e stretto (lato corto < 600 px), oppure tablet in verticale
  *    (lato corto < 900 px e più alto che largo). Il telefono in orizzontale mostra l'invito a girarlo.
- *  - phone / desktop: scelta a mano nelle impostazioni (si salva nel browser con le altre opzioni grafiche).
+ *  - phone / desktop: scelta a mano, solo sui dispositivi al tocco (si salva nel browser con le altre opzioni
+ *    grafiche). Su un computer con il mouse la versione per telefono non esiste e la scelta viene ignorata.
  */
 import { useEffect, useState } from 'react';
 import { getFxSettings, onFxSettings } from '../scene/cine/settings';
 
 const mq = (q) => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches;
+
+/** Telefono o tablet (puntatore principale: il dito). Solo qui si può scegliere l'interfaccia */
+export const isTouchDevice = () => mq('(pointer: coarse)') || mq('(hover: none)');
 
 function measure() {
   if (typeof window === 'undefined') return { mode: 'desktop', rotate: false };
@@ -19,16 +23,14 @@ function measure() {
   const h = window.innerHeight;
   const short = Math.min(w, h);
   const portrait = h >= w;
-  const touch = mq('(pointer: coarse)') || mq('(hover: none)');
+  if (!isTouchDevice()) return { mode: 'desktop', rotate: false };
   const pick = getFxSettings().ui ?? 'auto';
   if (pick === 'phone') return { mode: 'phone', rotate: !portrait && short < 600 };
   if (pick === 'desktop') return { mode: 'desktop', rotate: false };
-  const phoneSized = touch && short < 600;
-  const tabletPortrait = touch && short < 900 && portrait;
-  /* anche senza tocco: una finestra molto stretta e alta (anteprima "telefono" del browser) */
-  const narrow = portrait && w < 520;
+  const phoneSized = short < 600;
+  const tabletPortrait = short < 900 && portrait;
   if (phoneSized && !portrait) return { mode: 'phone', rotate: true };
-  return { mode: phoneSized || tabletPortrait || narrow ? 'phone' : 'desktop', rotate: false };
+  return { mode: phoneSized || tabletPortrait ? 'phone' : 'desktop', rotate: false };
 }
 
 let current = measure();

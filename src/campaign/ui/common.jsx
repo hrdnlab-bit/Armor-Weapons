@@ -112,7 +112,7 @@ export function GoldButton({ children, onClick, disabled, kind = 'primary', clas
   return (
     <button
       type="button" onClick={onClick} disabled={disabled}
-      className={`rounded-md border px-3 py-2 text-sm font-semibold font-display tracking-wide transition disabled:opacity-40 disabled:cursor-not-allowed ${look} ${className}`}
+      className={`rounded-md border px-3 py-2 max-lg:min-h-11 text-sm font-semibold font-display tracking-wide transition disabled:opacity-40 disabled:cursor-not-allowed ${look} ${className}`}
       {...rest}
     >
       {children}

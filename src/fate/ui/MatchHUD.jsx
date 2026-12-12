@@ -14,9 +14,7 @@ import { AudioSettingsButton } from '../../components/AudioSettings';
 import { setCursor, cursorStyle } from './cursor';
 import useMatchStore, { reasonText } from '../match/matchStore';
 import { getEffectiveStats, attackBlockReason } from '../../engine';
-import { getUserDecks } from '../../services/decks';
-import { getSelectedDeck, setSelectedDeck, resolveSelectedDeck } from '../../services/deckTools';
-import { isValidDeck } from '../logic/players';
+import { setSelectedDeck } from '../../services/deckTools';
 import { DIFFICULTIES, DIFFICULTY_IDS, DEFAULT_DIFFICULTY, difficultyOf, rewardFor } from '../logic/difficulty';
 import { EQUIP_DECK_SIZE, KNIGHTS_PER_PLAYER, DECK_TOTAL, PA_CAP } from '../../engine/rules';
 import { recordAiMatchResult } from '../../services/elo';
@@ -25,8 +23,12 @@ import useCampaign, { creditNormalWin } from '../../campaign/store';
 import { territory } from '../../campaign/engine';
 import { useCoinEgg, dismissCoinEgg, setCoinEggUser } from '../scene/coinEgg';
 import { getLang } from '../../i18n';
+import { OnlinePanel, OnlineStatus, OnlineOver } from '../online/OnlineUI';
+import { closeRoom } from '../online/room';
+import { useMyDecks } from './useMyDecks';
 import PhoneHUD, { PHONE_CSS, RotateHint } from './PhoneHUD';
-import { useDevice } from './device';
+import { useDevice, isTouchDevice } from './device';
+import { setFxSettings } from '../scene/cine/settings';
 
 const GOLD = '#c9a84c';
 import { t } from '../../i18n';
@@ -378,6 +380,22 @@ export function settleCampaign(match, outcome, userId) {
 
 const placeName = (id) => { const ter = territory(id); return ter ? ter.name[getLang()] ?? ter.name.it : id; };
 
+/** Le stesse notizie della battaglia della mappa, in poche righe (tavolo per telefono) */
+export function CampaignLines() {
+  const match = useMatchStore((s) => s.match);
+  const c = match.campaign;
+  const next = match.battle.p2.weaponDeck?.at(-1);
+  return (
+    <>
+      <b>{t('campaign.inBattle', { place: placeName(c.territoryId) })}</b>
+      {c.boss && <span style={{ color: '#ff9a8a' }}> · {t('campaign.bossShort')}</span>}
+      {c.rule && <div style={{ color: '#ffd9a8' }}>{t(`campaign.rule.${c.rule}.short`)}</div>}
+      {c.forts?.length > 0 && <div>{c.forts.map((f) => t(`campaign.fort.${f}.name`)).join(' · ')}</div>}
+      {c.forts?.includes('torre') && next && <div style={{ color: '#b8e0a0' }}>{t('campaign.peek', { card: next.name })}</div>}
+    </>
+  );
+}
+
 /** Riquadro in battaglia: territorio, regola del luogo, fortificazioni attive (Torre: prossima carta nemica) */
 function CampaignBox() {
   const match = useMatchStore((s) => s.match);
@@ -423,7 +441,7 @@ function GameOver() {
             {!user && <div style={{ fontSize: 11, opacity: 0.6 }}>{t('game.loginToSave')}</div>}
           </div>
         )}
-        {m.campaign ? (
+        {s.online ? <OnlineOver /> : m.campaign ? (
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
             <Btn primary onClick={() => { s.leave(); navigate('/mappa'); }}>{t('campaign.backToMap')}</Btn>
           </div>
@@ -446,7 +464,7 @@ const loadDifficulty = () => { try { return DIFFICULTIES[localStorage.getItem(DI
 
 function DifficultyPicker({ value, onChange }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, margin: '4px 0 10px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, margin: '4px 0 10px' }}>
       {DIFFICULTY_IDS.map((id) => {
         const d = DIFFICULTIES[id];
         const on = id === value;
@@ -466,8 +484,8 @@ function DifficultyPicker({ value, onChange }) {
             }}
           >
             <div style={{ fontFamily: TITLE_FONT, fontWeight: 700, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase' }}>{d.label}</div>
-            <div style={{ fontSize: 13, marginTop: 3, whiteSpace: 'nowrap' }}><RewardLine reward={win} /></div>
-            <div style={{ fontSize: 11, opacity: 0.75, whiteSpace: 'nowrap' }}>{t('game.ifLose', { n: signed(loss.elo) })}</div>
+            <div style={{ fontSize: 'clamp(11px, 3.1vw, 13px)', marginTop: 3 }}><RewardLine reward={win} /></div>
+            <div style={{ fontSize: 11, opacity: 0.75 }}>{t('game.ifLose', { n: signed(loss.elo) })}</div>
           </button>
         );
       })}
@@ -476,22 +494,12 @@ function DifficultyPicker({ value, onChange }) {
 }
 
 function StartPanel() {
+  const navigate = useNavigate();
+  const { mode } = useDevice();
   const userId = useMatchStore((s) => s.userId);
   const start = useMatchStore((s) => s.start);
-  const [decks, setDecks] = useState(null);
+  const decks = useMyDecks(userId);
   const [difficulty, setDifficulty] = useState(loadDifficulty);
-  useEffect(() => {
-    getUserDecks(userId).then((d) => {
-      const all = d ?? [];
-      /* il mazzo scelto nel Deck Builder (versione salvata più recente) va in cima */
-      const sel = resolveSelectedDeck(getSelectedDeck(userId), all);
-      const valid = all.filter((x) => isValidDeck({ knights: x.knights, cards: x.cards }));
-      if (sel && isValidDeck(sel)) {
-        const rest = valid.filter((x) => x.id !== sel.id || !sel.id);
-        setDecks([{ ...sel, id: sel.id ?? 'selected', selected: true }, ...rest]);
-      } else setDecks(valid);
-    }).catch(() => setDecks([]));
-  }, [userId]);
   const pickDifficulty = (id) => {
     setDifficulty(id);
     try { localStorage.setItem(DIFF_KEY, id); } catch { /* niente */ }
@@ -501,8 +509,9 @@ function StartPanel() {
     start({ deck: { knights: d.knights, cards: d.cards }, deckName: d.name, difficulty });
   };
   return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ ...panel, width: 'min(470px, 96vw)', maxHeight: '92vh', overflow: 'auto', padding: '12px 16px' }}>
+    /* il contenitore non prende i tocchi: copriva "Esci" e gli altri pulsanti in alto */
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div style={{ ...panel, width: 'min(470px, 96vw)', maxHeight: '88%', overflow: 'auto', padding: '12px 16px', pointerEvents: 'auto' }}>
         <div style={{ fontFamily: TITLE_FONT, color: GOLD, fontSize: 21, letterSpacing: 1, marginBottom: 4, fontWeight: 700 }}>{t('game.sitDown')}</div>
         <Divider />
         <p style={{ fontSize: 15, lineHeight: 1.45, margin: '6px 0 8px', opacity: 0.92 }}>
@@ -519,6 +528,8 @@ function StartPanel() {
             </Btn>
           ))}
           <Btn primary={!decks?.some((d) => d.selected)} onClick={() => start({ difficulty })}>{t('game.playRandom')}</Btn>
+          <Btn onClick={() => navigate('/lobby')}>{t('phone.exitLobby')}</Btn>
+          {isTouchDevice() && mode !== 'phone' && <Btn onClick={() => setFxSettings({ ui: 'phone' })}>{t('phone.toPhone')}</Btn>}
         </div>
         {decks?.length === 0 && <p style={{ fontSize: 11, opacity: 0.6, marginTop: 10 }}>{t('game.noDecks', { k: KNIGHTS_PER_PLAYER, c: EQUIP_DECK_SIZE, total: DECK_TOTAL })}</p>}
       </div>
@@ -528,10 +539,11 @@ function StartPanel() {
 
 /* ═══════ Audio: generale e per categoria (salvato nel browser) ═══════ */
 /* ═══════ HUD completo ═══════ */
-export default function MatchHUD() {
+export default function MatchHUD({ room = null }) {
   const match = useMatchStore((s) => s.match);
   const notice = useMatchStore((s) => s.notice);
   const leave = useMatchStore((s) => s.leave);
+  const online = useMatchStore((s) => !!s.online);
   const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const inCampaign = !!match?.campaign;
@@ -552,7 +564,7 @@ export default function MatchHUD() {
         <Coin />
         <PhoneHUD />
         <div style={{ pointerEvents: 'auto' }}>
-          {!match && <StartPanel />}
+          {room ? <OnlinePanel param={room} /> : !match && <StartPanel />}
           <CoinEggPopup />
           {match && <GameOver />}
         </div>
@@ -571,16 +583,20 @@ export default function MatchHUD() {
         {match && <Actions />}
         {match && <Log />}
         {match?.campaign && <CampaignBox />}
-        <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+        <OnlineStatus className="on-top" />
+        <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 8, alignItems: 'flex-start', zIndex: 3 }}>
           <AudioSettingsButton buttonStyle={{ width: 32, height: 32 }} />
           {match?.status === 'playing' && (
             <Btn small danger onClick={() => {
+              if (online) { if (window.confirm(t('online.abandonQ'))) { closeRoom(); navigate('/lobby'); } return; }
               if (!window.confirm(match.players[2]?.kind === 'ai' ? t('game.abandonAi', { n: signed(rewardFor(match.players[2].difficulty, 'abandon').elo) }) : t('game.abandonQ'))) return;
               claimAiReward(match, 'abandon', { userId: user?.id, refreshProfile });
               leave();
               if (inCampaign) navigate('/mappa');
             }}>{t('game.abandon')}</Btn>
           )}
+          {/* su telefono e tablet si può sempre tornare al tavolo per telefono (su un computer non c'è) */}
+          {isTouchDevice() && <Btn small primary onClick={() => setFxSettings({ ui: 'phone' })}>{t('phone.toPhone')}</Btn>}
           <Link to={inCampaign ? '/mappa' : '/lobby'}><Btn small>{inCampaign ? t('campaign.mapShort') : t('game.exit')}</Btn></Link>
         </div>
         {notice && match && (
@@ -588,7 +604,7 @@ export default function MatchHUD() {
             {notice}
           </div>
         )}
-        {!match && <StartPanel />}
+        {room ? <OnlinePanel param={room} /> : !match && <StartPanel />}
         <CoinEggPopup />
         {match && <GameOver />}
       </div>

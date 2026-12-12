@@ -14,7 +14,6 @@ import { CARD_EFFECTS } from '../../../game/data/cardEffects';
 
 /** descrizione della carta nella lingua attuale; per i Cavalieri separa "Tratto: effetto" */
 const desc = (id) => cardText(id, 'desc', CARD_EFFECTS[id]?.desc ?? '');
-const trait = (id) => { const d = desc(id); const i = d.indexOf(':'); return i > 0 ? [d.slice(0, i), d.slice(i + 1).trim()] : [d, '']; };
 const nameOf = (api) => cardText(api.args.card.catalogId, 'name', api.args.card.name);
 const D = (api) => desc(api.args.card.catalogId);
 
@@ -128,8 +127,7 @@ function rollDie(api, at, pos, value) {
 
 /* ═══════ Cavalieri (ingresso) ═══════ */
 const knight = (rarity, o) => (api) => {
-  const [title, sub] = trait(api.args.card.catalogId);
-  entrance(api, { rarity, title, sub, ...o });
+  entrance(api, { rarity, title: nameOf(api), sub: D(api), ...o });
 };
 const K000 = knight('comune', {
   color: '#ff7a3a', color2: '#ffb060', icon: 'chain',

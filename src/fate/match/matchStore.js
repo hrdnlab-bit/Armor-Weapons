@@ -2,8 +2,8 @@
  * fate/match/matchStore.js — Stato della partita singola di /fate.
  *
  * Ogni mossa è un comando applicato da logic/match.js (`dispatch`). Il giocatore umano
- * manda comandi dall'interfaccia, l'IA li sceglie con `aiCommand`: in futuro un giocatore
- * remoto li riceverà dalla rete passando dallo stesso `dispatchAs`.
+ * manda comandi dall'interfaccia, l'IA li sceglie con `aiCommand`, l'amico in una stanza online
+ * li manda dalla rete (online/room.js, collegata qui con `setNet`).
  *
  * La logica non aspetta mai le animazioni: lo stato cambia subito, la scena interpola.
  * Le pause (IA che pensa, Cavaliere che cade, carta mostrata al centro) sono timer
@@ -99,6 +99,14 @@ function dealSounds(before, after) {
 /** Pausa tra il mescolare e la prima carta della distribuzione iniziale (secondi) */
 export const INTRO_DEAL_DELAY = 0.55;
 
+/* Stanza online (fate/online/room.js) oppure null. Host: il motore gira qui e ogni mossa viene raccontata
+   all'ospite. Ospite: niente motore, le mosse si chiedono e arrivano già applicate (applyRemote). */
+let net = null;
+export const setNet = (n) => { net = n; };
+
+/** Cavaliere caduto da rimpiazzare: all'ospite lo dice l'host (`falling`) */
+const fallOf = (match) => (match.falling !== undefined ? match.falling : pendingFall(match));
+
 let token = 0;            // sessione della partita: invalida timer vecchi (nuova partita, uscita)
 let aiToken = 0;          // invalida i turni IA vecchi
 let showcaseTimer = null;  // sicurezza: se la scena non chiude l'animazione, la coda avanza da sola
@@ -110,6 +118,7 @@ const SHOW_TOTAL_MS = (PLAY_ANIM.in + PLAY_ANIM.hold + PLAY_ANIM.out) * 1000;
 
 const useMatchStore = create((set, get) => {
   function persist() {
+    if (net) { net.save(); return; }      // la partita salvata contro l'IA non si tocca
     const { userId, match, graves, log } = get();
     try {
       if (match) localStorage.setItem(storageKey(userId), JSON.stringify({ match, graves, log: log.slice(-20) }));
@@ -180,6 +189,7 @@ const useMatchStore = create((set, get) => {
   /** Cavaliere a 0 DEF: si mostra la caduta, poi il sistema lo rimpiazza */
   async function handleFall(target) {
     set({ fallen: target });
+    if (net?.isGuest()) return;           // il rimpiazzo lo manda l'host
     const t = token;
     await wait(MATCH_TIMING.fall);
     if (t !== token || get().fallen !== target || !get().match) return;
@@ -196,6 +206,12 @@ const useMatchStore = create((set, get) => {
     const before = get().match;
     const res = dispatch(before, actor, cmd);
     if (!res.ok) return res;
+    net?.applied({ actor, cmd, res });
+    return commit(before, actor, cmd, res);
+  }
+
+  /** Mette in scena una mossa già applicata dal motore (qui o dall'host della stanza) */
+  function commit(before, actor, cmd, res) {
     const lines = describe(res.events, names(), [res.match.battle, before.battle]);
     const patch = { match: res.match, notice: null };
     /* effetti con una piccola sequenza propria (tick dei veleni, Devastazione) */
@@ -244,7 +260,7 @@ const useMatchStore = create((set, get) => {
       if (now && now.id !== was?.id && cineFor(now.catalogId)?.kind === 'entrance') entrance(now, k === 'p1' ? 1 : 2);
     }
     persist();
-    if (res.knightDied && cmd.type !== 'resolveFall' && !get().fallen) handleFall(pendingFall(res.match));
+    if (res.knightDied && cmd.type !== 'resolveFall' && !get().fallen) handleFall(fallOf(res.match));
     if (res.match.status === 'over' && before.status !== 'over') sound(res.match.outcome === 'win' ? 'coins' : 'defeat', { delay: 0.6 });
     return res;
   }
@@ -258,6 +274,7 @@ const useMatchStore = create((set, get) => {
 
   return {
     userId: null,
+    online: null,               // stanza online: { role, code, canPlay } (la scrive online/room.js)
     match: null,
     graves: { 1: [], 2: [] },   // carte usate o distrutte (pila degli scarti, a faccia in su)
     log: [],
@@ -362,6 +379,7 @@ const useMatchStore = create((set, get) => {
         set({ coin: { first: match.firstTurn, id: Date.now() } });
         sound('coins', { volume: 0.6 });
         setTimeout(() => set((s) => (s.coin?.first === match.firstTurn ? { coin: null } : {})), 2200);
+        if (net) setTimeout(() => { if (my === token) net?.revealed(); }, 1600);
         if (controllerOf(match, match.battle.turn) === 'ai') setTimeout(() => { if (my === token) kick(); }, 1600);
       }, coinAt);
     },
@@ -372,6 +390,56 @@ const useMatchStore = create((set, get) => {
       get().start({ deck: m?.players[1].deck, playerName: m?.players[1].name, difficulty: m?.players[2]?.difficulty });
     },
 
+    /* ═══════ Stanza online ═══════ */
+    /** Nuova partita (`fresh`: si distribuisce) o stato completo dopo un rientro */
+    onlineStart: ({ match, fresh = false, events = [], graves, log }) => {
+      token++;
+      clearShows();
+      const same = get().match?.id === match.id;
+      const start = describe(events, { 1: match.players[1].name, 2: match.players[2].name }, [match.battle]);
+      set({
+        match, graves: graves ?? { 1: [], 2: [] }, log: fresh ? start : log ?? (same ? get().log : []),
+        fallen: null, aiBusy: false, lastHit: null, showcase: null, inFlight: [], terrainPending: 0, landedTerrain: null,
+        notice: null, preview: null, coin: null, cineFx: null, deckName: null,
+        entering: fresh ? ['p1', 'p2'].map((k) => match.battle[k].activeCard).filter((c) => c && cineFor(c.catalogId)?.kind === 'entrance').map((c) => c.id) : [],
+        intro: fresh ? { id: match.id, done: false } : null,
+      });
+      persist();
+      const f = fallOf(match);
+      if (f) handleFall(f);
+    },
+    /** Ospite: una mossa già applicata dall'host */
+    applyRemote: ({ actor, cmd, res }) => {
+      const before = get().match;
+      if (!before) return;
+      commit(before, actor, cmd, res);
+      if (cmd.type === 'resolveFall') set({ fallen: fallOf(res.match) });
+    },
+    /** Host: mossa chiesta dall'ospite, controllata dal motore */
+    remoteCommand: (cmd) => {
+      const { match, online } = get();
+      if (!match || !online?.canPlay) return { ok: false, reason: 'not-your-turn' };
+      return apply(2, cmd);
+    },
+    /** Host: tempo scaduto, il turno passa */
+    forceEndTurn: () => { const { match, fallen } = get(); if (match && !fallen) apply(match.battle.turn, { type: 'endTurn' }); },
+    /** Partita decisa fuori dal motore: 'abandon' o 'timeout' (avversario scollegato) */
+    onlineEnd: (outcome, endReason) => {
+      const { match } = get();
+      if (!match || match.status === 'over') return;
+      token++;                  // niente più rimpiazzi o monete in arrivo
+      set({ match: { ...match, status: 'over', outcome, endReason }, fallen: null });
+      sound(outcome === 'win' ? 'coins' : 'defeat', { delay: 0.2 });
+      persist();
+    },
+    /** La stanza si chiude: il tavolo resta vuoto (la partita contro l'IA salvata non si tocca) */
+    onlineClear: () => {
+      token++;
+      clearShows();
+      set({ online: null, match: null, graves: { 1: [], 2: [] }, log: [], fallen: null, aiBusy: false, showcase: null, inFlight: [], terrainPending: 0, landedTerrain: null, preview: null, notice: null, coin: null, intro: null, entering: [], cineFx: null });
+    },
+    deny: (reason) => { set({ notice: reasonText(reason) }); sound('deny'); },
+
     leave: () => {
       token++;
       clearShows();
@@ -381,7 +449,8 @@ const useMatchStore = create((set, get) => {
 
     /** Il giocatore umano può agire adesso? */
     canAct: () => {
-      const { match, fallen, aiBusy } = get();
+      const { match, fallen, aiBusy, online } = get();
+      if (online && !online.canPlay) return false;
       return !!match && match.status === 'playing' && controllerOf(match, match.battle.turn) === 'human'
         && !fallen && !aiBusy;
     },
@@ -399,6 +468,13 @@ const useMatchStore = create((set, get) => {
     command: (cmd) => {
       const { match } = get();
       if (!get().canAct()) return null;
+      if (net?.isGuest()) {
+        /* controllo subito qui (risposta immediata), poi decide l'host */
+        const reason = get().blockReason(cmd);
+        if (reason) { get().deny(reason); return { ok: false, reason }; }
+        net.ask(cmd);
+        return { ok: true };
+      }
       const res = apply(match.battle.turn, cmd);
       if (!res.ok) { set({ notice: reasonText(res.reason) }); sound('deny'); return res; }
       if (cmd.type === 'endTurn') kick();

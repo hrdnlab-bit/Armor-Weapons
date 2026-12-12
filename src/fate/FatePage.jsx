@@ -6,7 +6,7 @@
  * (src/fate/config.js): il suo codice resta in store.js, scene/FateScene.jsx, ui/FateHUD.jsx.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FATE_FEATURES } from './config';
 import useFateStore from './store';
@@ -23,6 +23,9 @@ import LoadingScreen from './ui/LoadingScreen';
 import { markReveal } from './scene/Warmup';
 import { t } from '../i18n';
 import { useSeo } from '../i18n/Seo';
+import { setInGame } from '../services/presence';
+import { resumeRoom, pauseRoom } from './online/room';
+import { parseCode, dropInvite } from './online/code';
 import { readCampaign } from '../campaign/store';
 import { campaignOpponent, battleMods, matchCampaignInfo } from '../campaign/battle';
 
@@ -64,6 +67,8 @@ function MatchMode() {
   const load = useMatchStore((s) => s.load);
   const unload = useMatchStore((s) => s.unload);
   const matchId = useMatchStore((s) => s.match?.id ?? null);
+  const playing = useMatchStore((s) => s.match?.status === 'playing');
+  useEffect(() => { setInGame(playing); return () => setInGame(false); }, [playing]);
   const [ready, setReady] = useState(false);
   const [assetPct, setAssetPct] = useState(0);
   const [warmPct, setWarmPct] = useState(0);
@@ -74,6 +79,9 @@ function MatchMode() {
   const startDeck = location.state?.startDeck;
   const nonce = location.state?.nonce;
   const warmKey = matchId ?? 'idle';
+  /* partita con un amico: /fate?room=new oppure /fate?room=CODICE (fate/online) */
+  const [params] = useSearchParams();
+  const room = params.get('room');
 
   useEffect(() => {
     let alive = true;
@@ -91,15 +99,24 @@ function MatchMode() {
   }, []);
 
   useEffect(() => {
-    if (!ready) return undefined;
+    if (!ready || room) return undefined;
     load(user?.id);
     return () => unload();
-  }, [ready, user?.id, load, unload]);
+  }, [ready, room, user?.id, load, unload]);
+
+  /* stanza online: chi ha ricaricato rientra da solo, gli altri scelgono il mazzo (OnlinePanel) */
+  useEffect(() => {
+    if (!ready || !room) return undefined;
+    unload();
+    const code = parseCode(room);
+    if (code) { dropInvite(); resumeRoom(code, user?.id); }
+  }, [ready, room, user?.id, unload]);
+  useEffect(() => (room ? () => pauseRoom() : undefined), [!!room]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* arrivo da "Inizia partita" del Deck Builder: il mazzo è già selezionato, si sceglie la
      difficoltà nel pannello d'inizio. Una partita in corso non si butta via: si finisce o si abbandona. */
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || room) return;
     if (startDeck && nonce && !startedFromBuilder.has(nonce)) {
       startedFromBuilder.add(nonce);
       const st = useMatchStore.getState();
@@ -110,7 +127,7 @@ function MatchMode() {
       }
       navigate(location.pathname, { replace: true, state: null });
     }
-  }, [ready, startDeck, nonce, navigate, location.pathname]);
+  }, [ready, room, startDeck, nonce, navigate, location.pathname]);
 
   /* arrivo dalla Mappa ("In battaglia"): la battaglia è già pagata nella campagna, qui si siede al tavolo
      con l'avversario a tema e la regola del luogo. Dopo un ricaricamento la partita salvata riprende da sola. */
@@ -146,7 +163,7 @@ function MatchMode() {
       {ready && (
         <>
           <MatchScene warmKey={warmKey} onWarmProgress={setWarmPct} onWarmReady={onWarmReady} warmQuietMs={first ? 500 : 150} />
-          <MatchHUD />
+          <MatchHUD room={room} />
         </>
       )}
       <LoadingScreen

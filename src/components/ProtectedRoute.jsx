@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { keepInvite } from '../fate/online/code';
 
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -15,6 +16,8 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (!user) {
+    /* link di un amico aperto senza accesso: dopo il login la Lobby ripropone il codice */
+    keepInvite(new URLSearchParams(window.location.search).get('room'));
     return <Navigate to="/login" replace />;
   }
 

@@ -10,6 +10,7 @@ import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useSeo } from '../i18n/Seo';
+import { scrollToId } from '../services/smoothScroll';
 import Hero from './home/Hero';
 import HowToPlay from './home/HowToPlay';
 import CardTypes from './home/CardTypes';
@@ -42,7 +43,7 @@ export default function Homepage() {
   /* arrivando con #sezione nell'indirizzo, si scorre lì */
   useEffect(() => {
     if (!window.location.hash) return;
-    const id = setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView({ behavior: 'smooth' }), 300);
+    const id = setTimeout(() => scrollToId(window.location.hash.slice(1)), 300);
     return () => clearTimeout(id);
   }, []);
 
