@@ -1158,6 +1158,7 @@
     "realSoon": "Real payments not active"
   },
   "chest": {
+    "failed": "The cards could not be saved. The chest is still yours: reload the Lobby and try again.",
     "open": "Open the chest",
     "tap": "Tap the chest to open it",
     "sub": "Starter chest — {n} cards: a deck ready to play",

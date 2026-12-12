@@ -7,6 +7,7 @@ import ChestOpening from '../components/ChestOpening';
 import { useAuth } from '../context/AuthContext';
 import { getPendingPacks } from '../services/packs';
 import { hasClaimedStarter } from '../services/starterChest';
+import { generateStarterDeck } from '../game/data/cardLibrary';
 import { playMedievalSound } from '../game/data/medievalAudio';
 import { t } from '../i18n';
 import { useSeo } from '../i18n/Seo';
@@ -128,8 +129,12 @@ export default function Lobby() {
     });
   }, [user]);
 
+  /* solo in sviluppo: /lobby?forziere=prova rivede l'apertura con un mazzo di prova, senza salvare niente */
+  const [chestPreview, setChestPreview] = useState(() => (import.meta.env.DEV && new URLSearchParams(window.location.search).get('forziere') === 'prova' ? generateStarterDeck() : null));
+
   const handleStarterChestClosed = useCallback(() => {
     setShowStarterChest(false);
+    setChestPreview(null);
     setFirstBattle(true);
     if (refreshProfile) refreshProfile();
   }, [refreshProfile]);
@@ -296,8 +301,9 @@ export default function Lobby() {
 
       {/* ── Overlay Forziere Iniziale ──────────────── */}
       <AnimatePresence>
-        {showStarterChest && (
+        {(showStarterChest || chestPreview) && (
           <ChestOpening
+            preview={chestPreview}
             onClose={handleStarterChestClosed}
             onCardsAdded={() => {}}
           />

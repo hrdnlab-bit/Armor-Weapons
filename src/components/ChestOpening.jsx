@@ -1,31 +1,32 @@
 /*
- * ChestOpening.jsx — Apertura del Forziere Iniziale.
+ * ChestOpening.jsx — Forziere Iniziale: le prime 30 carte di chi si è appena registrato.
  *
- * Un forziere 3D vero (chest/Chest3D.jsx, modello Poly Haven CC0): si tocca, trema e la
- * serratura si sgancia, il coperchio si spalanca sulla cerniera con luce dorata, scintille
- * e polvere; poi le carte escono dalla bocca del forziere e si dispongono una alla volta,
- * ognuna col colore della sua rarità.
- * Due soli suoni (mixer di fate/audio, categoria Interfaccia): apertura del forziere e
- * apparizione del contenuto.
+ * Stesso forziere premium del Negozio (pack/PackChest3D.jsx) e stessa sequenza: cade dall'alto, si tocca,
+ * il lucchetto salta, il coperchio si spalanca, le carte coperte escono una alla volta e si mettono in cerchio
+ * attorno al forziere, poi si girano una dopo l'altra. Toccando una carta girata si legge il suo nome.
  *
  * Contenuto: esattamente un mazzo valido, 5 Cavalieri + 25 carte = 30 (services/starterChest.js).
+ * `preview` (solo sviluppo, /lobby?forziere=prova): mostra un mazzo di prova e non salva niente.
  */
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CARD_CATALOG } from '../game/data/cardCatalog';
+import backUrl from '../assets/dorso_carta.png';
 import { play } from '../fate/audio/fateAudio';
-
-const SITE = { site: true };   // suoni del sito: volume fisso, non seguono le impostazioni del gioco
+import { getFxSettings, reducedMotion } from '../fate/scene/cine/settings';
 import { claimStarterChest } from '../services/starterChest';
 import { useAuth } from '../context/AuthContext';
 import CardArt, { NoArtIcon } from './CardArt';
+import { CHEST_SOUND, dropWhoosh } from './pack/chestSounds';
 import { DECK_TOTAL, KNIGHTS_PER_PLAYER, EQUIP_DECK_SIZE } from '../engine/rules';
-
 import TypeEmblem from './TypeEmblem';
 import { t } from '../i18n';
-/* la scena 3D (three + R3F) si carica solo quando serve */
-const Chest3D = lazy(() => import('./chest/Chest3D'));
 
+/* la scena 3D (three + R3F) si carica solo quando serve */
+const PackChest3D = lazy(() => import('./pack/PackChest3D'));
+
+const SITE = { site: true };   // suoni del sito: volume fisso, non seguono le impostazioni del gioco
+const sfx = (name, opts) => { try { play(name, { ...SITE, ...opts }); } catch { /* audio non disponibile */ } };
 const RARITY = {
   leggendaria: { border: '#e0b84c', glow: '#ffd700', order: 0 },
   epica: { border: '#9b6fd0', glow: '#a855f7', order: 1 },
@@ -34,167 +35,222 @@ const RARITY = {
 };
 const TYPE_ORDER = { knight: 0, weapon: 1, shield: 2, item: 3, terrain: 4 };
 const BY_ID = new Map(CARD_CATALOG.map((c) => [c.catalogId, c]));
-const CARD_GAP = 0.14;          // secondi fra una carta e la successiva
-/* posizione del forziere sulla tela a tutto schermo (chest/ChestRig.jsx): centro, poi in basso sotto le carte */
-const fit = (W, H) => Math.min(520, H * 0.7, W * 0.98);
-const big = (W, H) => ({ x: W / 2, y: H * 0.14 + fit(W, H) / 2, h: fit(W, H) });
-const low = (W, H) => ({ x: W / 2, y: H * 0.44 + fit(W, H) / 2, h: fit(W, H) * 0.62 });
+const OUT_GAP = 0.15;          // secondi fra una carta e la successiva all'uscita
+const FLY = 0.85;              // durata del volo di una carta
+const FLIP_GAP = 0.09;         // secondi fra una carta girata e la successiva
+const TOP = 62;                // spazio per il titolo
+const BOTTOM = 138;            // spazio per testo e pulsante
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const quick = () => getFxSettings().fast || reducedMotion();
 
-/* ── Una carta che esce dal forziere e si posa nella griglia ── */
-function RevealCard({ card, qty, index }) {
+const big = (W, H) => ({ x: W / 2, y: H * 0.53, h: Math.min(H * 0.8, W * 1.28) });
+const ringCenter = (H) => (TOP + H - BOTTOM) / 2;
+const small = (W, H) => ({ x: W / 2, y: ringCenter(H) + H * 0.02, h: Math.min(H * 0.4, W * 0.56) });
+
+/* n posti su un ovale squadrato, distanziati secondo la misura delle carte (così non si toccano) */
+function oval(n, rx, ry, w, h) {
+  const N = 720; const pts = []; const len = [0];
+  for (let k = 0; k <= N; k++) {
+    const a = -Math.PI / 2 + (k / N) * Math.PI * 2; const c = Math.cos(a); const s = Math.sin(a);
+    pts.push({ x: rx * Math.sign(c) * Math.abs(c) ** 0.72, y: ry * Math.sign(s) * Math.abs(s) ** 0.72 });
+    if (k) len.push(len[k - 1] + Math.max(Math.abs(pts[k].x - pts[k - 1].x) / w, Math.abs(pts[k].y - pts[k - 1].y) / h));
+  }
+  let k = 0;
+  return Array.from({ length: n }, (_, i) => { const at = (i / n) * len[N]; while (len[k + 1] < at) k += 1; return pts[k]; });
+}
+const clear = (slots, w, h) => slots.every((a, i) => slots.every((b, j) => j <= i || Math.abs(a.x - b.x) >= w || Math.abs(a.y - b.y) >= h));
+/** le carte più grandi che stanno in uno o due cerchi attorno al forziere senza coprirsi */
+function ringLayout(W, H, n) {
+  const cy = ringCenter(H); const hole = small(W, H).h;
+  for (let w = Math.min(112, W * 0.2); w > 26; w -= 1) {
+    const h = (w * 4) / 3; const g = Math.max(4, w * 0.08);
+    const rx = Math.min(W / 2 - w / 2 - 8, 660); const ry = (H - TOP - BOTTOM) / 2 - h / 2;
+    for (const rings of [1, 2]) {
+      const ix = rx - (rings - 1) * (w + g); const iy = ry - (rings - 1) * (h + g);
+      if (ix - w / 2 < hole * 0.3 || iy - h / 2 < hole * 0.26) continue;
+      const inner = rings === 1 ? 0 : Math.round((n * (ix / w + iy / h)) / ((ix + rx) / w + (iy + ry) / h));
+      const slots = [...oval(n - inner, rx, ry, w + g, h + g), ...(inner ? oval(inner, ix, iy, w + g, h + g) : [])];
+      if (clear(slots, w + 1, h + 1)) return { w, cx: W / 2, cy, slots };
+    }
+  }
+  return { w: 26, cx: W / 2, cy, slots: oval(n, W / 2 - 22, (H - TOP - BOTTOM) / 2 - 18, 26, 35) };
+}
+/** volo a spirale dalla bocca del forziere al posto nel cerchio */
+function spiral(end) {
+  const N = 12; const R = Math.hypot(end.x, end.y); const a1 = Math.atan2(end.y, end.x); const xs = []; const ys = [];
+  for (let k = 0; k <= N; k++) {
+    const u = k / N; const e = 1 - (1 - u) ** 2.6; const a = a1 - (1 - e) * 1.9;
+    xs.push(Math.cos(a) * R * e - end.x); ys.push(Math.sin(a) * R * e - Math.sin(Math.min(1, u * 2) * Math.PI) * 34 - end.y);
+  }
+  return { xs, ys };
+}
+function useSize() {
+  const [s, set] = useState(() => ({ W: window.innerWidth, H: window.innerHeight }));
+  useEffect(() => { const f = () => set({ W: window.innerWidth, H: window.innerHeight }); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return s;
+}
+
+/* ── Una carta: esce coperta dal forziere, raggiunge il cerchio, poi si gira ── */
+function RingCard({ card, qty, index, slot, layout, up, picked, onPick }) {
   const r = RARITY[card.rarity?.id] ?? RARITY.comune;
-  const special = r.order <= 1;
+  const special = r.order <= 2;
+  const path = useMemo(() => spiral(slot), [slot]);
+  const fly = { delay: index * OUT_GAP, duration: FLY };
+  const label = `${card.name} · ${card.rarity?.label ?? ''}${qty > 1 ? ` · ×${qty}` : ''}`;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 260, scale: 0.25, rotateY: 180 }}
-      animate={{ opacity: 1, y: 0, scale: 1, rotateY: 0 }}
-      transition={{ delay: index * CARD_GAP, type: 'spring', stiffness: 120, damping: 15, mass: 0.8 }}
-      style={{
-        position: 'relative', width: 84, height: 124, borderRadius: 8, overflow: 'hidden',
-        background: '#12101a', border: `2px solid ${r.border}`,
-        boxShadow: `0 0 ${special ? 22 : 12}px ${r.glow}${special ? '99' : '55'}, 0 8px 18px rgba(0,0,0,0.6)`,
-        transformStyle: 'preserve-3d',
-      }}
-      title={`${card.name} · ${card.rarity?.label ?? ''}${qty > 1 ? ` · ×${qty}` : ''}`}
+    <motion.button
+      type="button" onClick={() => up && onPick(index)} aria-label={up ? label : undefined} tabIndex={up ? 0 : -1}
+      className="absolute aspect-[3/4] pointer-events-auto"
+      style={{ perspective: 700, width: layout.w, left: layout.cx + slot.x - layout.w / 2, top: layout.cy + slot.y - (layout.w * 2) / 3, zIndex: picked ? 5 : 1 }}
+      initial={{ opacity: 0, x: path.xs[0], y: path.ys[0], scale: 0.2, rotate: -160 }}
+      animate={{ opacity: 1, x: path.xs, y: path.ys, scale: [0.2, 1.15, 1], rotate: [-160, 6, 0] }}
+      transition={{ opacity: { delay: fly.delay, duration: 0.1 }, x: { ...fly, ease: 'linear' }, y: { ...fly, ease: 'linear' }, scale: { ...fly, times: [0, 0.75, 1] }, rotate: { ...fly, times: [0, 0.8, 1], ease: 'easeOut' } }}
     >
-      <CardArt catalogId={card.catalogId} />
-      <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center', padding: 5 }}>
-        <NoArtIcon catalogId={card.catalogId} className="flex"><TypeEmblem type={card.type} size={32} /></NoArtIcon>
-        <div style={{ textAlign: 'center', textShadow: '0 1px 3px #000' }}>
-          <p className="font-display" style={{ color: '#fff', fontSize: 8.5, lineHeight: 1.1, fontWeight: 600 }}>{card.name}</p>
-          <p style={{ color: r.border, fontSize: 7.5, marginTop: 1 }}>{card.rarity?.label}</p>
-        </div>
-      </div>
-      {qty > 1 && (
-        <span style={{ position: 'absolute', top: 4, right: 4, fontSize: 10, fontWeight: 700, color: '#f4e6c8', background: 'rgba(0,0,0,0.7)', borderRadius: 4, padding: '0 4px' }}>×{qty}</span>
-      )}
-      {/* riflesso che attraversa la carta appena arriva */}
-      <motion.div
-        initial={{ x: '-120%' }} animate={{ x: '140%' }}
-        transition={{ delay: index * CARD_GAP + 0.35, duration: 0.7, ease: 'easeOut' }}
-        style={{ position: 'absolute', inset: 0, background: `linear-gradient(105deg, transparent 30%, ${r.glow}66 50%, transparent 70%)`, pointerEvents: 'none' }}
-      />
-    </motion.div>
+      <motion.span
+        className="absolute inset-0 block" style={{ transformStyle: 'preserve-3d' }}
+        animate={{ rotateY: up ? 180 : 0, scale: picked ? 1.22 : 1 }} transition={{ rotateY: { duration: 0.5, ease: [0.4, 0, 0.2, 1] }, scale: { duration: 0.2 } }}
+      >
+        <span className="absolute inset-0 overflow-hidden rounded-md border border-fantasy-gold/50 shadow-[0_6px_16px_rgba(0,0,0,0.7)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
+          <img src={backUrl} alt="" draggable={false} className="h-full w-full object-cover" />
+        </span>
+        <span
+          className="absolute inset-0 overflow-hidden rounded-md border-2"
+          style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', borderColor: r.border, background: '#12101a', boxShadow: `0 0 ${special ? 20 : 8}px ${r.glow}${special ? 'aa' : '44'}` }}
+        >
+          <CardArt catalogId={card.catalogId} />
+          <span className="relative flex h-full flex-col items-center justify-between p-1 text-center">
+            <NoArtIcon catalogId={card.catalogId} className="flex flex-1 items-center"><TypeEmblem type={card.type} size={layout.w * 0.4} /></NoArtIcon>
+            {layout.w >= 74 && <span className="block font-display font-semibold text-white" style={{ fontSize: Math.max(9, layout.w * 0.1), lineHeight: 1.1, textShadow: '0 1px 3px #000' }}>{card.name}</span>}
+          </span>
+          {qty > 1 && <span className="absolute right-0.5 top-0.5 rounded bg-black/75 px-1 text-[10px] font-bold text-[#f4e6c8]">×{qty}</span>}
+        </span>
+      </motion.span>
+    </motion.button>
   );
 }
 
 /* ══════════════════════════════════════════════════════
- * ChestOpening — Props: onClose, onCardsAdded
+ * ChestOpening — Props: onClose, onCardsAdded, preview
  * ══════════════════════════════════════════════════════ */
-export default function ChestOpening({ onClose, onCardsAdded }) {
+export default function ChestOpening({ onClose, onCardsAdded, preview = null }) {
   const { user } = useAuth();
-  const [phase, setPhase] = useState('sealed');      // sealed → unlock → open → reveal → done
+  const [phase, setPhase] = useState('wait');        // wait → fall → sealed → break → open → emerge → flip → done
   const [cards, setCards] = useState([]);            // [{ catalogId, quantity }]
-  const [busy, setBusy] = useState(false);
+  const [upTo, setUpTo] = useState(0);               // quante carte sono girate
+  const [picked, setPicked] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const alive = useRef(true);
+  const { W, H } = useSize();
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
-  const handleOpen = useCallback(async () => {
-    if (busy || !user) return;
-    setBusy(true);
-    const claim = claimStarterChest(user.id);        // in parallelo con l'animazione
-    /* 1 — la serratura cede (fa parte del suono di apertura) */
-    setPhase('unlock');
-    play('chestUnlock', SITE);
-    play('chestUnlock', { ...SITE, delay: 0.45, volume: 0.8 });
-    await wait(1100);
-    /* 2 — il coperchio si spalanca: suono di apertura */
-    setPhase('open');
-    play('chestOpen', SITE);
-    const got = await claim;
-    setCards(got ?? []);
-    await wait(1500);
-    /* 3 — il contenuto appare: secondo suono */
-    setPhase('reveal');
-    play('chestReveal', SITE);
-    const unique = new Set((got ?? []).map((c) => c.catalogId)).size;
-    await wait(unique * CARD_GAP * 1000 + 900);
-    setPhase('done');
-    setBusy(false);
-  }, [busy, user]);
-
-  const handleClose = useCallback(() => {
-    play('click', SITE);
-    onCardsAdded?.(cards);
-    onClose?.();
-  }, [onClose, onCardsAdded, cards]);
+  const drop = useCallback(() => setPhase((p) => (p === 'wait' ? 'fall' : p)), []);
+  useEffect(() => { const id = setTimeout(drop, 8000); return () => clearTimeout(id); }, [drop]);
+  useEffect(() => {
+    if (phase !== 'fall') return undefined;
+    dropWhoosh();
+    const id = setTimeout(() => setPhase('sealed'), 1500);
+    return () => clearTimeout(id);
+  }, [phase]);
+  /* con tante carte il suono di ognuna è più leggero di quello dei pacchetti */
+  const onEvent = useCallback((name, v) => {
+    if (name !== 'card') CHEST_SOUND[name]?.(v);
+    else { sfx('deal', { volume: 0.6 }); if (v % 5 === 0) sfx('packCard', { volume: 0.8 }); }
+  }, []);
 
   const shown = useMemo(() => cards
     .map((c) => ({ card: BY_ID.get(c.catalogId), qty: c.quantity }))
     .filter((x) => x.card)
     .sort((a, b) => (TYPE_ORDER[a.card.type] - TYPE_ORDER[b.card.type])
       || ((RARITY[a.card.rarity?.id]?.order ?? 3) - (RARITY[b.card.rarity?.id]?.order ?? 3))), [cards]);
+  const n = shown.length;
+  const layout = useMemo(() => ringLayout(W, H, n || 1), [W, H, n]);
+
+  const handleOpen = useCallback(async () => {
+    if (phase !== 'sealed' || !user) return;
+    /* in parallelo con l'animazione */
+    const claim = (preview ? Promise.resolve(preview) : claimStarterChest(user.id)).catch((e) => { console.error('Forziere iniziale:', e); setFailed(true); return []; });
+    setPhase('break');
+    await wait(1500);
+    if (!alive.current) return;
+    setPhase('open');
+    const [got] = await Promise.all([claim, wait(1600)]);
+    if (!alive.current) return;
+    setCards(got ?? []);
+    setPhase(got?.length ? 'emerge' : 'done');
+  }, [phase, user, preview]);
+
+  /* dopo l'ultima carta nel cerchio si girano una alla volta, nell'ordine del cerchio */
+  useEffect(() => {
+    if (phase !== 'emerge' || !n) return undefined;
+    const id = setTimeout(() => setPhase('flip'), ((n - 1) * OUT_GAP + FLY + 0.35) * 1000);
+    return () => clearTimeout(id);
+  }, [phase, n]);
+  useEffect(() => {
+    if (phase !== 'flip') return undefined;
+    if (quick()) { sfx('cardReveal'); setUpTo(n); }
+    if (upTo >= n || quick()) { const id = setTimeout(() => { sfx('packSparkle', { volume: 0.7 }); setPhase('done'); }, 600); return () => clearTimeout(id); }
+    const id = setTimeout(() => { if (upTo % 2 === 0) sfx('cardReveal', { volume: 0.7 }); setUpTo(upTo + 1); }, FLIP_GAP * 1000);
+    return () => clearTimeout(id);
+  }, [phase, upTo, n]);
+
+  const handleClose = useCallback(() => {
+    sfx('click');
+    onCardsAdded?.(cards);
+    onClose?.();
+  }, [onClose, onCardsAdded, cards]);
+
   const total = cards.reduce((s, c) => s + c.quantity, 0);
-  const revealing = phase === 'reveal' || phase === 'done';
+  const ring = n > 0 && ['emerge', 'flip', 'done'].includes(phase);
+  const sel = picked != null ? shown[picked] : null;
 
   return (
     <motion.div
-      className="fixed inset-0 z-[200] flex items-center justify-center"
+      className="fixed inset-0 z-[200] overflow-hidden" role="dialog" aria-modal="true" aria-label={t('chest.contents')}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
     >
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 60%, #1e140c 0%, #0a0706 55%, #030202 100%)' }} />
-      {/* bagliore che si accende con l'apertura */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(circle at 50% 62%, rgba(255,196,90,0.35) 0%, transparent 45%)' }}
-        animate={{ opacity: phase === 'sealed' ? 0.25 : phase === 'unlock' ? 0.45 : 1 }}
-        transition={{ duration: 0.8 }}
-      />
-
-      {/* forziere 3D: in basso nella rivelazione, per lasciare spazio alle carte */}
-      <motion.div
-        className="absolute inset-0"
-        onClick={phase === 'sealed' ? handleOpen : undefined}
-        role={phase === 'sealed' ? 'button' : undefined}
-        aria-label={phase === 'sealed' ? t('chest.open') : undefined}
-      >
-        <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-fantasy-gold font-display">Il forziere arriva…</div>}>
-          <Chest3D frame={revealing ? low : big} phase={phase === 'done' ? 'reveal' : phase} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+      <div className="absolute inset-0">
+        <Suspense fallback={null}>
+          <PackChest3D
+            kind="premium" phase={['flip', 'done'].includes(phase) ? 'emerge' : phase} frame={ring ? small : big} count={n} gap={OUT_GAP}
+            onReady={drop} onEvent={onEvent} onClick={handleOpen} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }}
+          />
         </Suspense>
-      </motion.div>
+      </div>
 
-      <div className="relative z-30 flex flex-col items-center w-full px-4 pointer-events-none" style={{ minHeight: '100%' }}>
+      <div className="absolute inset-0 pointer-events-none">
+        {/* ombra dietro ai testi in basso: il pavimento illuminato è chiaro */}
+        <div className="absolute inset-x-0 bottom-0 h-52" style={{ background: 'linear-gradient(to top, rgba(3,2,2,0.92) 35%, transparent)' }} />
+        {ring && (
+          <motion.h2 className="absolute inset-x-0 top-4 text-center font-display font-bold text-xl sm:text-2xl text-fantasy-gold tracking-wider" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+            {t('chest.contents')}
+          </motion.h2>
+        )}
+        {ring && shown.map(({ card, qty }, i) => (
+          <RingCard key={card.catalogId} card={card} qty={qty} index={i} slot={layout.slots[i]} layout={layout} up={phase === 'done' || i < upTo} picked={picked === i} onPick={(k) => setPicked((p) => (p === k ? null : k))} />
+        ))}
+
         <AnimatePresence>
           {phase === 'sealed' && (
-            <motion.div key="hint" className="absolute flex flex-col items-center" style={{ bottom: '12%' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <motion.p
-                className="text-fantasy-gold font-display font-bold text-xl tracking-wider"
-                animate={{ opacity: [0.55, 1, 0.55] }} transition={{ duration: 2.2, repeat: Infinity }}
+            <motion.div key="hint" className="absolute inset-x-0 bottom-[7%] flex flex-col items-center px-4 text-center" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <button
+                type="button" onClick={handleOpen} className="pointer-events-auto px-7 py-3 rounded-xl font-display font-bold tracking-wider text-sm"
+                style={{ background: 'linear-gradient(135deg, #c9a84c, #e4c96a)', color: '#140c04', boxShadow: '0 0 30px rgba(201,168,76,0.35)' }}
               >
                 {t('chest.tap')}
-              </motion.p>
-              <p className="text-fantasy-silver text-sm mt-2">{t('chest.sub', { n: DECK_TOTAL })}</p>
+              </button>
+              <p className="text-[#d9cfbd] text-sm mt-3">{t('chest.sub', { n: DECK_TOTAL })}</p>
             </motion.div>
           )}
-        </AnimatePresence>
-
-        {revealing && (
-          <div className="absolute flex flex-col items-center w-full" style={{ top: '5%' }}>
-            <motion.h2
-              className="font-display font-bold text-2xl text-fantasy-gold mb-4 tracking-wider"
-              initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-            >
-              {t('chest.contents')}
-            </motion.h2>
-            <div className="flex flex-wrap justify-center gap-2" style={{ maxWidth: 960, perspective: 900 }}>
-              {shown.map(({ card, qty }, i) => <RevealCard key={card.catalogId} card={card} qty={qty} index={i} />)}
-            </div>
-          </div>
-        )}
-
-        <AnimatePresence>
           {phase === 'done' && (
-            <motion.div
-              key="done" className="absolute flex flex-col items-center pointer-events-auto" style={{ bottom: '6%' }}
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 18 }}
-            >
-              <p className="text-fantasy-silver text-sm mb-3 text-center">
-                {total > 0
-                  ? t('chest.added', { total, k: KNIGHTS_PER_PLAYER, c: EQUIP_DECK_SIZE })
-                  : t('chest.already')}
+            <motion.div key="done" className="absolute inset-x-0 bottom-4 flex flex-col items-center px-4 text-center" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+              <p className="mb-3 flex min-h-10 max-w-xl items-center justify-center text-sm text-[#d9cfbd]" aria-live="polite">
+                {sel ? <span><strong className="font-display text-base text-white">{sel.card.name}</strong> · {sel.card.rarity?.label}{sel.qty > 1 && ` · ×${sel.qty}`}</span>
+                  : total > 0 ? t('chest.added', { total, k: KNIGHTS_PER_PLAYER, c: EQUIP_DECK_SIZE }) : t(failed ? 'chest.failed' : 'chest.already')}
               </p>
               <button
-                onClick={handleClose}
-                className="px-10 py-3 rounded-xl font-display font-bold text-sm tracking-wider transition hover:brightness-110"
+                type="button" onClick={handleClose}
+                className="pointer-events-auto px-10 py-3 rounded-xl font-display font-bold text-sm tracking-wider transition hover:brightness-110"
                 style={{ background: 'linear-gradient(135deg, #c9a84c, #e4c96a)', color: '#0a0a0f', boxShadow: '0 0 24px rgba(201,168,76,0.35)' }}
               >
                 {t('chest.continue')}

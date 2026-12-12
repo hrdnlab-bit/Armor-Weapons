@@ -52,7 +52,6 @@ const EVENTS = {
   /* forziere: apertura (scatto della serratura + legno, rallentati = cigolio pesante)
      e apparizione del contenuto (campana alta e leggera = rintocco cristallino) */
   chestUnlock: { cat: 'ui', vol: 0.45, pitch: 0.03, rate: 0.9, files: ['combat/metalLatch.ogg', 'combat/metalClick.ogg'] },
-  chestOpen: { cat: 'ui', vol: 0.5, pitch: 0.03, rate: 0.85, files: range('combat/creak', 1, 3) },
   chestReveal: { cat: 'ui', vol: 0.22, pitch: 0.01, rate: 1.9, files: ['combat/impactBell_heavy_000.ogg'] },
   /* apertura dei pacchetti (Kenney Impact Sounds e RPG Audio, CC0: vedi docs/ASSET-FATE.md) */
   packCrack: { cat: 'ui', vol: 0.26, pitch: 0.06, rate: 1.5, files: range('combat/impactGlass_medium_', 0, 4, 3) },

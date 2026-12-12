@@ -842,6 +842,7 @@
     "contents": "Il contenuto del forziere",
     "added": "{total} carte aggiunte alla collezione: {k} Cavalieri + {c} carte, già un mazzo completo.",
     "already": "Il forziere iniziale era già stato aperto.",
+    "failed": "Non sono riuscito a salvare le carte. Il forziere resta tuo: ricarica la Lobby e riprova.",
     "continue": "Continua →"
   },
   "support": {

@@ -41,7 +41,8 @@ export async function claimStarterChest(userId) {
   const starterCards = generateStarterDeck();
 
   // Aggiungi carte alla collezione
-  await addCardsToCollection(userId, starterCards);
+  const saved = await addCardsToCollection(userId, starterCards);
+  if (!saved.length) throw new Error('carte iniziali non salvate');   // il forziere resta da aprire
 
   // Segna come riscattato
   await supabase
