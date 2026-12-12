@@ -13,6 +13,10 @@ import { onHashClick } from '../../services/smoothScroll';
 import Embers from './Embers';
 import { prefersReducedMotion } from './motion';
 
+/* due ritagli dello stesso logo: solo scritta, oppure scritta con l'emblema dietro */
+const LOGOS = { scritta: { name: 'scritta', w: 1600, h: 596 }, emblema: { name: 'emblema', w: 1500, h: 1170 } };
+const LOGO = (import.meta.env.DEV && LOGOS[new URLSearchParams(window.location.search).get('logo')]) || LOGOS.scritta;
+
 export default function Hero({ user }) {
   const root = useRef(null);
 
@@ -71,10 +75,13 @@ export default function Hero({ user }) {
       <div className="relative z-10 min-h-[100svh] max-w-7xl mx-auto px-5 sm:px-8 flex flex-col justify-start md:justify-center pb-10 pt-[86vw] sm:pt-[70vw] md:py-24">
         <div className="max-w-2xl text-center md:text-left mx-auto md:mx-0">
           <p data-hero-in className="aw-eyebrow aw-left justify-center md:justify-start opacity-[0.15]">{t('home.hero.eyebrow').split(' · ').map((part, i) => (<span key={i} className="aw-eyebrow-part">{i > 0 && <span className="aw-eyebrow-dot" aria-hidden="true">·</span>}{part}</span>))}</p>
-          <h1 id="hero-title" data-hero-in className="aw-title mt-5 opacity-[0.15]">
-            <span className="aw-gold">{t('home.hero.title1')}</span>
-            <span className="block md:inline text-white/90 text-[0.55em] align-middle md:mx-3">&amp;</span>
-            <span className="aw-gold md:block">{t('home.hero.title2')}</span>
+          {/* il titolo resta testo per chi legge con la voce e per i motori di ricerca; a schermo c'è il logo */}
+          <h1 id="hero-title" data-hero-in className={`aw-logo aw-logo-${LOGO.name} mt-5 opacity-[0.15]`}>
+            <span className="sr-only">{t('home.hero.title1')} &amp; {t('home.hero.title2')}</span>
+            <img
+              src={`/home/v2/logo-${LOGO.name}.webp`} srcSet={`/home/v2/logo-${LOGO.name}-800.webp 800w, /home/v2/logo-${LOGO.name}.webp ${LOGO.w}w`}
+              sizes="(max-width: 767px) 90vw, 640px" width={LOGO.w} height={LOGO.h} alt="" draggable={false} decoding="async"
+            />
           </h1>
           <p data-hero-in className="mt-6 text-[#d9d1c1] text-lg sm:text-xl leading-relaxed max-w-xl mx-auto md:mx-0 opacity-[0.15]" style={{ textWrap: 'balance' }}>
             {t('home.hero.tagline')}

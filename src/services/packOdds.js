@@ -2,6 +2,7 @@
  * services/packOdds.js — Pacchetti: tabelle di rarità, estrazione delle carte e probabilità mostrate nel Negozio.
  *
  * Standard: 90% Comune · 7% Rara · 2% Epica · 1% Leggendaria
+ * Bustina singola (1 carta): 80% Epica · 20% Leggendaria
  * Premium:  80% Rara · 15% Epica · 5% Leggendaria (niente comuni)
  * Se un pacchetto a tema non ha carte di una rarità estratta, si pesca una carta qualsiasi del tema:
  * `effectiveOdds` tiene conto di questo, così le percentuali mostrate sono quelle vere.
@@ -14,6 +15,7 @@ export const RARITY_ORDER = ['comune', 'rara', 'epica', 'leggendaria'];
 export const PACK_RATES = {
   standard: { comune: 90, rara: 7, epica: 2, leggendaria: 1 },
   premium: { rara: 80, epica: 15, leggendaria: 5 },
+  single: { epica: 80, leggendaria: 20 },          // bustina singola: una carta sola
 };
 
 const poolFor = (typeFilter) => (typeFilter ? CARD_CATALOG.filter((c) => c.type === typeFilter) : CARD_CATALOG);
@@ -29,11 +31,11 @@ function rollRarity(tier, rng) {
   return RARITY_ORDER.filter((id) => rates[id]).pop();
 }
 
-/** 5 carte casuali per un pacchetto (`typeFilter` = knight | weapon | shield | item | terrain | null per il misto) */
-export function generatePack(tier, typeFilter, rng = Math.random) {
+/** `size` carte casuali: 5 per un pacchetto, 1 per la bustina singola (`typeFilter` = knight | weapon | shield | item | terrain | null per il misto) */
+export function generatePack(tier, typeFilter, rng = Math.random, size = PACK_SIZE) {
   const pool = poolFor(typeFilter);
   const cards = [];
-  for (let i = 0; i < PACK_SIZE; i++) {
+  for (let i = 0; i < size; i++) {
     const rarity = rollRarity(tier, rng);
     const eligible = pool.filter((c) => c.rarity.id === rarity);
     const list = eligible.length ? eligible : pool;

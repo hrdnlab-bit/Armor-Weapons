@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { rustDagger, cardStain, dragonEye, venomDrop, shockwave, groundCracks, sigil, shards, cardProxy } from './fxMeshes';
 import { spectralWeapon, pillar, dome, runeCircle, orb, chainLoop, die3d, lightning, mirrorSkin, slashArc } from './kitMeshes';
+import { blackHole, voidCard } from './voidMeshes';
 import { GpuParticles } from './gpuParticles';
 import { cardFace, cardBack } from '../cardFaces';
 import { cardGeometry, shadeGeo, shadeTexture } from '../PlayCard';
@@ -28,7 +29,8 @@ export function prewarmKit() {
   g.name = 'prewarm';
   const back = cardBack();
   const make = [
-    rustDagger, dragonEye, venomDrop, groundCracks, sigil, die3d, pillar, dome, orb, chainLoop, lightning, slashArc, mirrorSkin,
+    rustDagger, dragonEye, venomDrop, groundCracks, sigil, die3d, pillar, dome, orb, chainLoop, lightning, slashArc, mirrorSkin, blackHole,
+    () => voidCard({ front: back, back }),
     () => cardStain({ mode: 'rust' }), () => cardStain({ mode: 'toxic' }),
     () => shockwave(), () => shockwave({ dark: true }),
     () => shards({ texture: back, n: 6 }), () => cardProxy({ front: back, back }),

@@ -166,7 +166,7 @@ const useMatchStore = create((set, get) => {
     const item = playQueue[0];
     if (!item) {
       set({ showcase: null, ...queueState() });
-      set({ shown: null, arriving: [] });
+      set({ shown: null, arriving: [], doomed: null });
       const w = idleWaiters; idleWaiters = [];
       w.forEach((r) => r());
       return;
@@ -185,7 +185,7 @@ const useMatchStore = create((set, get) => {
     if (item.applied) return;
     item.applied = true;
     const patch = {};
-    if (item.after) patch.shown = item.after;
+    if (item.after) { patch.shown = item.after; patch.doomed = null; }
     if (item.release?.length) patch.arriving = get().arriving.filter((id) => !item.release.includes(id));
     set(patch);
     if (item.deal) dealCards(...item.deal);
@@ -224,7 +224,7 @@ const useMatchStore = create((set, get) => {
   function clearShows() {
     clearTimeout(showcaseTimer);
     playQueue = [];
-    set({ shown: null, arriving: [] });
+    set({ shown: null, arriving: [], doomed: null });
     const w = idleWaiters; idleWaiters = [];
     w.forEach((r) => r());
   }
@@ -331,6 +331,8 @@ const useMatchStore = create((set, get) => {
       }
       patch.shown = last.applied ? res.match.battle : was;
     } else patch.shown = null;
+    /* Sottrai contro di te: le carte distrutte restano in mano finché la sequenza non le porta via */
+    if (items.length && res.events.some((e) => e.type === 'fx' && e.key === 'wipe' && e.target === 1)) patch.doomed = before.battle.p1.weaponSlots;
     if (!fresh.length) dealSounds(before, res.match);
     set(patch);
     if (items.length) {
@@ -363,6 +365,7 @@ const useMatchStore = create((set, get) => {
     showcase: null,             // carta in animazione adesso (testa della coda)
     entering: [],               // Cavalieri (id) nascosti in attesa della loro sequenza d'ingresso
     shown: null,                // battaglia mostrata mentre un'animazione è in corso (vedi shownBattle)
+    doomed: null,               // la tua mano com'era prima di Sottrai, finché l'animazione non la porta via
     arriving: [],               // carte pescate (id) che entrano in mano a fine animazione
     fallShown: null,            // Cavaliere che sta cadendo sullo schermo (fallen: già deciso dal motore)
     turnNote: null,             // il turno è appena passato: { by, id }

@@ -59,7 +59,7 @@ export const CINE_CARDS = {
   I043: { kind: 'play', dur: 2.4 },       // Sangue al Nemico — epica
   I044: { kind: 'play', dur: 1.8 },       // Fortuna Liquida — comune
   I045: { kind: 'play', dur: 2.6 },       // Sacrificio — epica
-  I046: { kind: 'play', dur: 3 },         // Sottrai — leggendaria
+  I046: { kind: 'play', dur: 4.2 },       // Sottrai — leggendaria
   I047: { kind: 'play', dur: 1.6 },       // Fiala di Nebbia — comune
   I048: { kind: 'play', dur: 2 },         // Polvere Oscura — rara
   I049: { kind: 'play', dur: 2.4 },       // Essenza della Tomba — epica

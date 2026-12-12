@@ -83,6 +83,14 @@
   filter: drop-shadow(0 4px 18px rgba(0,0,0,0.6));
 }
 
+/* logo inciso al posto del titolo: le lettere sono di ferro scuro, un alone caldo le stacca dal fondo */
+.aw-logo img {
+  display: block; width: min(100%, 42rem); height: auto; margin-inline: auto;
+  filter: brightness(1.28) contrast(1.02) drop-shadow(0 0 26px rgba(201,120,50,0.28)) drop-shadow(0 6px 14px rgba(0,0,0,0.75));
+}
+.aw-logo-emblema img { width: min(100%, 31rem); }
+@media (min-width: 768px) { .aw-logo img { margin-inline: -0.7rem 0; } }
+
 /* ═══════ Carte con cornice ═══════ */
 .aw-card { container-type: inline-size; perspective: 1000px; }
 .aw-card-inner {

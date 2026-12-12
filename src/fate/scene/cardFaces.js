@@ -75,6 +75,16 @@ export function loadCardAssets(onProgress) {
   return out;
 }
 
+/** Solo quello che serve a disegnare una carta (bustina singola): cornice, dorso, stemmi e la sua illustrazione */
+export async function loadOneCard(id) {
+  const [front, back, m] = await Promise.all([
+    images.front ?? loadImage(frontUrl), images.back ?? loadImage(backUrl), loadArtManifest(),
+    ...EMBLEM_TYPES.filter((k) => !images.emblemSm.has(k)).map(async (k) => { const sm = await loadImage(`/emblems/${k}-sm.webp`); if (sm) images.emblemSm.set(k, sm); }),
+  ]);
+  images.front = front; images.back = back; images.focus = m.focus;
+  if (!images.art.has(id) && [...m.ids].includes(id)) { const art = await loadImage(artPath(id, 'sm')); if (art) images.art.set(id, art); }
+}
+
 /* ═══════ Stile ═══════ */
 const TYPE_INFO = {
   knight: { label: t('types.knight.one'), color: '#5a1414', glyph: 'helm' },

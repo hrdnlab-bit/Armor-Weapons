@@ -64,7 +64,7 @@ export default function CineDirector({ layout }) {
     if (!def) { onEnd?.(); return; }
     const S = cineSpeed();
     const calm = reducedMotion();
-    const run = { id: ++runSeq, name, t: -wait / S, S, cues: [], anims: [], objs: [], lightsUsed: [], suppress: [], onEnd, done: false };
+    const run = { id: ++runSeq, name, t: -wait / S, S, cues: [], anims: [], objs: [], lightsUsed: [], suppress: [], after: [], onEnd, done: false };
     const toClock = (t) => CINE.clock + (t - run.t) * S;
     const api = {
       args,
@@ -120,6 +120,9 @@ export default function CineDirector({ layout }) {
         setBanner(run.banner);
         setTimeout(() => setBanner((x) => (x?.id === id ? null : x)), 1800 * S);
       },
+      onFinish: (fn) => run.after.push(fn),
+      /* carte in mano che questa mossa distrugge (Sottrai giocata contro di te) */
+      doomed: useMatchStore.getState().doomed,
       suppress: (p, buff) => { const k = `${p}:${buff}`; suppressedStains.add(k); run.suppress.push(k); },
       knight: (p) => new THREE.Vector3(...layout.knight[p]),
       deckPos: (p) => new THREE.Vector3(...layout.knightDeck[p]),
@@ -145,6 +148,7 @@ export default function CineDirector({ layout }) {
     for (const k of run.suppress) suppressedStains.delete(k);
     for (const L of lights.current) if (L.userData?.run === run.id) { L.intensity = 0; L.userData = null; }
     run.onEnd?.(skipped);
+    for (const fn of run.after) fn();
   }
 
   /* ── carta giocata o Cavaliere che entra ── */

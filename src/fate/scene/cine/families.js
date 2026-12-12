@@ -103,7 +103,6 @@ function repelled(api, c, at, pos) {
     const d = api.add(dome({ color: '#e8d8a0', radius: 0.95 }));
     d.obj.position.copy(pos).setY(0.01);
     api.sound('metalMid', { volume: 0.5 });
-    api.synth('ring', { f: 1480, vol: 0.04, dur: 0.9 });
     burst(api, pos.clone().setY(0.35), { color: '#ffe8a8', n: 40, ring: true, light: 5 });
     api.anim((t) => { d.u.uReveal.value = 1.05; d.u.uHit.value = 0; d.u.uA.value = 0.9 * (1 - clamp01(t / 0.6)); return t < 0.6; });
     api.label({ pos, title: say(c.blocked === 'warded' ? ['Respinto!', 'Repelled!'] : ['Immune!', 'Immune!']), sub: say(c.blocked === 'warded' ? ['Le Scaglie annullano la carta', 'The Scales cancel the card'] : ['Azrael ignora questa carta', 'Azrael ignores this card']), color: '#ffe8a8', icon: 'shield' });
@@ -243,8 +242,7 @@ export function heal(api, P) {
     punch(api, { shake: 0.12, aberr: 0, bloom: 0.35 * pw });
     api.sound('bell', { volume: 0.25 });
     api.sound('glassLight', { volume: 0.4 });
-    api.synth('ring', { f: 1318, vol: 0.03, dur: 1.4 });
-    api.synth('ring', { f: 1976, vol: 0.02, dur: 1.2, at: 0.08 });
+    api.synth('glow', { f: 330, vol: 0.055, dur: 1.4 });
     const rc = api.add(runeCircle({ color, radius: 0.85 * Math.sqrt(pw) }));
     rc.obj.position.copy(T).setY(0.013);
     const col = api.add(pillar({ color, height: 1.7 * pw, radius: 0.42 }));
@@ -289,8 +287,7 @@ export function energy(api, P) {
   });
   api.at(1.15, () => {
     punch(api, { shake: 0.1, aberr: 0.1, bloom: 0.35 });
-    api.synth('ring', { f: 880, vol: 0.03, dur: 1.0 });
-    api.synth('ring', { f: 1320, vol: 0.025, dur: 1.0, at: 0.06 });
+    api.synth('glow', { f: 294, vol: 0.05, dur: 1.0 });
     riseAround(api, T, { color, n: 40, shape: 'k:spark_05', size: [0.06, 0.12], delay: [0, 0.2] });
     const w = api.add(shockwave({ color, radius: 1.3, dur: 0.6, width: 0.05 }));
     w.obj.position.copy(T).setY(0.016);
@@ -416,6 +413,7 @@ export function steal(api, P) {
     const tether = api.add(lightning({ color: '#d0c0b0', width: 0.04, segs: 18 }));
     api.synth('whoosh', { from: 900, to: 2600, dur: 0.35, vol: 0.25, at: 0.15 });
     api.sound('latch', { volume: 0.6, delay: 0.45 });
+    let struck = false;      // il colpo suona una volta, non a ogni fotogramma
     api.anim((t) => {
       const out = ease.out(seg(t, 0.15, 0.45));
       const back = ease.in(seg(t, 0.75, 1.15));
@@ -423,7 +421,7 @@ export function steal(api, P) {
       const tip = a.clone().lerp(c.en.clone().setY(0.2), out * (1 - back));
       tether.strike(a, tip, 0.04);
       tether.u.uA.value = t < 0.15 ? 0 : 0.9 * (1 - seg(t, 1.15, 1.25));
-      if (t > 0.45 && t < 0.5) { punch(api, { shake: 0.25, aberr: 0.2, bloom: 0.1 }); api.sound('chop', { volume: 0.4 }); api.emit({ n: 30, at: c.en.clone().setY(0.2), shape: 'spark', color: ['#ffe0b0', '#ff9a3a'], speed: [1, 2.2], gravity: 4, life: [0.3, 0.5], size: [0.02, 0.04] }); }
+      if (t > 0.45 && !struck) { struck = true; punch(api, { shake: 0.25, aberr: 0.2, bloom: 0.1 }); api.sound('chop', { volume: 0.4 }); api.emit({ n: 30, at: c.en.clone().setY(0.2), shape: 'spark', color: ['#ffe0b0', '#ff9a3a'], speed: [1, 2.2], gravity: 4, life: [0.3, 0.5], size: [0.02, 0.04] }); }
       return t < 1.3;
     });
     orbitOut(api, { at: 0.75, pos: c.en, count: P.count ?? 2, color: P.orb ?? '#ff4a3a', core: '#ffd0c0', to: c.me, dur: 0.75, arc: 0.4 });
@@ -480,53 +478,10 @@ export function steal(api, P) {
         return true;
       });
     });
-  } else if (mode === 'wipe') {
-    /* leggendaria: il vuoto si apre sopra gli slot nemici e li inghiotte */
-    api.env('letterbox', 1, { at: 0, attack: 0.4, hold: 2.1, release: 0.5 });
-    api.env('dim', 0.6, { at: 0, attack: 0.4, hold: 2.0, release: 0.5 });
-    const at = api.handPos(c.foe);
-    const V0 = c.en.clone().lerp(at, 0.5).setY(1.2);
-    api.synth('drone', { f: 36, dur: 2.6, vol: 0.18 });
-    api.synth('riser', { dur: 1.0, vol: 0.2, at: 0.2 });
-    api.at(0.15, () => {
-      const vor = api.add(runeCircle({ color: '#0a0414', radius: 1.4, mode: 'vortex', dark: true }));
-      vor.obj.position.copy(V0);
-      vor.obj.rotation.x = c.foe === 2 ? 1.1 : -1.1;
-      const ring = api.add(runeCircle({ color, radius: 1.5 }));
-      ring.obj.position.copy(V0).add(V(0, 0, 0.01));
-      ring.obj.rotation.copy(vor.obj.rotation);
-      api.anim((t) => {
-        const open = ease.out(seg(t, 0, 0.6)) * (1 - ease.in(seg(t, 1.6, 2.0)));
-        vor.obj.scale.setScalar(Math.max(0.01, open));
-        vor.u.uDraw.value = 1; vor.u.uSpin.value = 1.4;
-        ring.u.uDraw.value = ease.out(seg(t, 0, 0.5)); ring.u.uA.value = open;
-        ring.obj.scale.setScalar(Math.max(0.01, open));
-        if (t < 1.6) api.emit({ n: 5, at: V0, spawn: 'ring', radius: 1.6, layer: 'norm', shape: 'k:smoke_03', color: ['#1a0a28', '#0a0410'], alpha: 0.6, vel: (i, x, z) => [-x * 1.4, -0.2, -z * 1.4], drag: 0, life: [0.6, 0.9], size: [0.2, 0.35], sizeEnd: 0.3 });
-        return t < 2.0;
-      });
-    });
-    api.at(0.9, () => {
-      const n = Math.max(1, c.fx.find((e) => e.key === 'wipe')?.n ?? 3);
-      for (let i = 0; i < Math.min(4, n); i++) {
-        api.at(0.9 + i * 0.12, () => {
-          const sh = api.add(shards({ texture: cardBack(), scale: 0.75, n: 60, power: 1.4, dir: V(0, 1.2, c.foe === 2 ? 0.6 : -0.6) }));
-          sh.obj.position.copy(at).add(V((i - (n - 1) / 2) * 0.55, -0.1, 0));
-          sh.obj.rotation.set(c.foe === 1 ? 1.12 : -0.4, 0, 0);
-          api.sound('glass', { volume: 0.5 });
-          punch(api, { shake: 0.3, aberr: 0.35, bloom: 0.25 });
-        });
-      }
-    });
-    api.at(1.85, () => {
-      api.banner({ title: c.name, sub: say(['Leggendaria', 'Legendary']), color });
-      api.synth('boom', { vol: 0.6, depth: 0.7, tail: 1.2 });
-      api.env('radial', 0.6, { attack: 0.02, release: 0.5, punch: true });
-      sigilDive(api, { at: 1.95, pos: c.me, icon: 'noSword', tone: '#c0a0ff', glow: color, size: 0.55, hold: 0.35, dive: 0.2, height: 0.9 });
-    });
   }
   if (P.extra) P.extra(api, c);
   const fxSteal = c.fx.find((e) => e.key === 'steal');
-  tag(api, mode === 'wipe' ? 2.3 : 1.2, mode === 'hand' ? c.me : c.en, P.title, fxSteal?.target_card ?? P.sub ?? c.name, color, P.icon ?? 'pouch');
+  tag(api, 1.2, mode === 'hand' ? c.me : c.en, P.title, fxSteal?.target_card ?? P.sub ?? c.name, color, P.icon ?? 'pouch');
 }
 
 /* ═══════════════════════ WEAPON ═══════════════════════ */
@@ -749,4 +704,4 @@ export function entrance(api, P) {
   tag(api, LAND + (r >= 1 ? 0.75 : 0.25), K, P.title, P.sub ?? '', color, P.icon ?? 'helm', r === 0);
 }
 
-export { bell, arcPoint, mood, punch };
+export { bell, arcPoint, mood, punch, repelled };

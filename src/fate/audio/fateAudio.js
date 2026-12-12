@@ -57,6 +57,22 @@ const EVENTS = {
   /* apertura dei pacchetti (Kenney Impact Sounds e RPG Audio, CC0: vedi docs/ASSET-FATE.md) */
   packCrack: { cat: 'ui', vol: 0.26, pitch: 0.06, rate: 1.5, files: range('combat/impactGlass_medium_', 0, 4, 3) },
   packShatter: { cat: 'ui', vol: 0.36, pitch: 0.06, rate: 1.25, files: range('combat/impactGlass_heavy_', 0, 4, 3) },
+  /* forziere dei pacchetti: caduta, lucchetto, coperchio (stessi campioni Kenney) */
+  chestHitWood: { cat: 'ui', vol: 0.95, pitch: 0.03, rate: 0.55, files: range('combat/impactWood_heavy_', 0, 4, 3) },
+  chestHitStone: { cat: 'ui', vol: 0.8, pitch: 0.05, rate: 0.6, files: range('combat/impactMining_', 0, 2, 3) },
+  chestRattle: { cat: 'ui', vol: 0.5, pitch: 0.05, rate: 0.8, files: ['combat/handleCoins.ogg', 'combat/handleCoins2.ogg'] },
+  chestKnock: { cat: 'ui', vol: 0.55, pitch: 0.07, rate: 0.85, files: range('combat/impactMetal_medium_', 0, 4, 3) },
+  chestSnap: { cat: 'ui', vol: 0.85, pitch: 0.03, rate: 0.75, files: range('combat/impactMetal_heavy_', 0, 4, 3) },
+  chestLatch: { cat: 'ui', vol: 0.7, pitch: 0.04, rate: 0.75, files: ['combat/metalLatch.ogg'] },
+  chestLockDrop: { cat: 'ui', vol: 0.45, pitch: 0.08, rate: 0.9, files: range('combat/impactMetal_light_', 0, 4, 3) },
+  chestCreak: { cat: 'ui', vol: 0.6, pitch: 0.05, rate: 1.7, files: range('combat/creak', 1, 3) },
+  chestOpen: { cat: 'ui', vol: 0.7, pitch: 0.03, rate: 0.9, files: ['combat/openChest.wav'] },
+  packFoil: { cat: 'ui', vol: 0.5, pitch: 0.05, files: ['pack/foilGrab1.wav', 'pack/foilGrab2.wav'] },
+  packCrinkle: { cat: 'ui', vol: 0.5, pitch: 0.06, files: ['pack/foilCrinkle.wav'] },
+  packRip: { cat: 'ui', vol: 0.85, pitch: 0.03, files: ['pack/foilRip.wav'] },
+  packCard: { cat: 'ui', vol: 0.3, pitch: 0.05, files: ['pack/magicWhoosh.wav'] },
+  packSparkle: { cat: 'ui', vol: 0.4, pitch: 0.03, files: ['pack/sparkleBurst.wav'] },
+  packSlice: { cat: 'ui', vol: 0.3, pitch: 0.04, rate: 1.1, files: ['combat/knifeSlice.ogg', 'combat/knifeSlice2.ogg'] },
   packWhoosh: { cat: 'ui', vol: 0.34, pitch: 0.05, rate: 0.55, files: range('combat/cloth', 1, 4) },
   packRare: { cat: 'ui', vol: 0.22, pitch: 0.04, rate: 1.6, files: range('combat/impactTin_medium_', 0, 4, 3) },
   packEpic: { cat: 'ui', vol: 0.26, pitch: 0.02, rate: 1.5, files: range('combat/impactBell_heavy_', 2, 4, 3) },
@@ -271,6 +287,15 @@ export function sfxLevel() {
  * Uscita per i suoni sintetizzati delle sequenze cinematiche (fate/audio/cineSynth.js):
  * contesto audio e bus della categoria, così rispettano volumi e silenzio del mixer.
  */
+/** Uscita per i suoni sintetizzati del sito (pacchetti): volume fisso, come play(…, { site: true }) */
+let site = null;
+export function siteBus() {
+  const c = ensureContext();
+  if (!c) return null;
+  if (!site) { site = c.createGain(); site.gain.value = siteLevel('ui'); site.connect(c.destination); }
+  return { ctx: c, out: site };
+}
+
 export function audioBus(cat = 'combat') {
   const c = ensureContext();
   if (!c || settings.muted) return null;

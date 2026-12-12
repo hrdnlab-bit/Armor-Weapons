@@ -22,8 +22,8 @@ const FOOTER_LINKS = () => [
     title: t('footer.support'),
     links: [
       { label: t('footer.faq'), to: '#' },
-      { label: t('footer.contact'), to: '#' },
-      { label: t('footer.bug'), to: '#' },
+      { label: t('footer.contact'), to: '/supporto' },
+      { label: t('footer.bug'), to: '/supporto?v=new' },
     ],
   },
 ];
@@ -102,6 +102,9 @@ export default function Footer() {
             </Link>
             <Link to="#" className="hover:text-fantasy-gold transition">
               {t('footer.cookie')}
+            </Link>
+            <Link to="/crediti" className="hover:text-fantasy-gold transition">
+              {t('footer.credits')}
             </Link>
           </div>
         </div>

@@ -15,6 +15,7 @@ import BackToLobby from '../components/layout/BackToLobby';
 import PageBackdrop from '../components/layout/PageBackdrop';
 import { useAuth } from '../context/AuthContext';
 import PackOpening from '../components/PackOpening';
+import BoosterOpening from '../components/pack/BoosterOpening';
 import TypeEmblem, { typeColor } from '../components/TypeEmblem';
 import GameIcon from '../components/GameIcon';
 import { effectiveOdds, fmtPct, dealOfTheDay, msToMidnight, DEAL_DISCOUNT, PACK_SIZE } from '../services/packOdds';
@@ -25,11 +26,12 @@ import { useSeo } from '../i18n/Seo';
 const TYPES = ['knight', 'weapon', 'shield', 'item', 'terrain'];
 
 /* prezzi in monete di gioco */
-const PRICE = { standard: 100, premium: 400, mix: 500 };
+const PRICE = { standard: 100, premium: 400, mix: 500, single: 300 };
 
 const STANDARD_PACKS = TYPES.map((ty) => ({ id: `std-${ty}`, tier: 'standard', typeFilter: ty, price: PRICE.standard, name: t(`shop.std.${ty}`)[0], desc: t(`shop.std.${ty}`)[1] }));
 const PREMIUM_PACKS = TYPES.map((ty) => ({ id: `prm-${ty}`, tier: 'premium', typeFilter: ty, price: PRICE.premium, name: t(`shop.prm.${ty}`)[0], desc: t(`shop.prm.${ty}`)[1] }));
 const MIX_PACK = { id: 'prm-mix', tier: 'premium', typeFilter: null, price: PRICE.mix, name: t('shop.prm.mix')[0], desc: t('shop.prm.mix')[1] };
+const SINGLE_PACK = { id: 'single', tier: 'single', typeFilter: null, price: PRICE.single, name: t('booster.name'), desc: t('booster.desc') };
 const ALL_PACKS = [...STANDARD_PACKS, ...PREMIUM_PACKS, MIX_PACK];
 
 const COIN_BUNDLES = [
@@ -52,9 +54,21 @@ function Coins({ n, size = 15, className = '' }) {
   );
 }
 
+/* ── La bustina singola: la stessa grafica del modello 3D ── */
+function BoosterArt({ className = '' }) {
+  return (
+    <img
+      src="/fate/models/busta/fronte-480.webp" alt="" width="480" height="862" loading="lazy" decoding="async" draggable={false}
+      className={`mx-auto h-auto rounded-[3px] ${className}`}
+      style={{ filter: 'drop-shadow(0 16px 26px rgba(0,0,0,0.65)) drop-shadow(0 0 26px rgba(150,80,255,0.28))' }}
+    />
+  );
+}
+
 /* ── Il pacchetto disegnato: involucro scuro del colore del tipo, stemma, sigillo, lamina per i premium ── */
 function PackArt({ pack, size = 'md' }) {
   const big = size === 'lg';
+  if (pack.tier === 'single') return <BoosterArt className={big ? 'w-44 sm:w-52' : 'w-28 sm:w-32'} />;
   const accent = pack.typeFilter ? typeColor(pack.typeFilter) : '#c9a84c';
   const premium = pack.tier === 'premium';
   return (
@@ -111,6 +125,7 @@ function OddsBar({ pack, compact = false }) {
 }
 
 function contentsLine(pack) {
+  if (pack.tier === 'single') return t('booster.contents');
   return pack.typeFilter
     ? t('shop.contents', { n: PACK_SIZE, type: t(`types.${pack.typeFilter}.other`) })
     : t('shop.contentsMix', { n: PACK_SIZE });
@@ -195,6 +210,29 @@ function FeaturedMix({ onPick }) {
         className="w-full py-2 rounded-lg border border-fantasy-gold/60 text-fantasy-gold font-display font-bold text-xs transition hover:bg-fantasy-gold hover:text-fantasy-darker">
         <Coins n={MIX_PACK.price} size={14} />
       </button>
+    </section>
+  );
+}
+
+/* ── Bustina singola ── */
+function SingleSection({ onPick }) {
+  return (
+    <section
+      className="relative overflow-hidden rounded-2xl border border-fantasy-purple-light/40 px-6 py-8 sm:px-10 flex flex-col sm:flex-row items-center gap-8 sm:gap-12"
+      style={{ background: 'radial-gradient(ellipse at 22% 50%, rgba(139,60,230,0.24), transparent 58%), #0e0a16' }}
+    >
+      <div className="shrink-0 transition-transform duration-500 hover:-translate-y-1 hover:rotate-[-2deg]"><BoosterArt className="w-44 sm:w-52" /></div>
+      <div className="flex-1 w-full max-w-lg text-center sm:text-left">
+        <h3 className="font-display font-bold text-white text-2xl">{SINGLE_PACK.name}</h3>
+        <p className="text-fantasy-silver text-sm mt-2 leading-relaxed">{SINGLE_PACK.desc}</p>
+        <div className="mt-5"><OddsBar pack={SINGLE_PACK} /></div>
+        <button
+          type="button" onClick={() => onPick(SINGLE_PACK, SINGLE_PACK.price)}
+          className="mt-6 w-full sm:w-auto sm:min-w-[14rem] px-8 py-3 rounded-xl bg-gradient-to-r from-fantasy-gold to-fantasy-gold-light text-fantasy-darker font-display font-bold text-sm transition hover:brightness-110"
+        >
+          <Coins n={SINGLE_PACK.price} size={16} />
+        </button>
+      </div>
     </section>
   );
 }
@@ -308,6 +346,9 @@ export default function Shop() {
             <FeaturedMix onPick={choose} />
           </div>
 
+          <SectionTitle sub={t('booster.sub')}>{t('booster.row')}</SectionTitle>
+          <SingleSection onPick={choose} />
+
           <SectionTitle sub={t('shop.stdSub')}>{t('shop.rowStd')}</SectionTitle>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {STANDARD_PACKS.map((p) => <PackCard key={p.id} pack={p} onPick={choose} />)}
@@ -337,7 +378,8 @@ export default function Shop() {
 
       {pick && <ConfirmBuy pick={pick} gold={gold ?? 0} busy={busy} onCancel={() => setPick(null)} onConfirm={confirm} />}
 
-      {opening && (
+      {opening?.tier === 'single' && <BoosterOpening onClose={() => { setOpening(null); refreshProfile(); }} />}
+      {opening && opening.tier !== 'single' && (
         <PackOpening
           packTier={opening.tier}
           typeFilter={opening.typeFilter}

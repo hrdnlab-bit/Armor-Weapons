@@ -7,7 +7,7 @@
  * quindi rispettano volume e silenzio. Tutto è provvisorio finché non arrivano i suoni approvati
  * (vedi docs/ANIMAZIONI-CARTE.md): basta sostituire la ricetta con un campione.
  */
-import { audioBus } from './fateAudio';
+import { audioBus, siteBus } from './fateAudio';
 
 let noise = null;
 let brown = null;
@@ -123,6 +123,19 @@ const R = {
     const g = ctx.createGain(); env(g.gain, t, 0.05, vol, dur);
     o.connect(g).connect(out); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
   },
+  /** calore: accordo basso e morbido che si gonfia e svanisce, con un soffio d'aria (cure, energia, benedizioni).
+      Sostituisce le note pure sopra i 1000 Hz, che si sentivano come un "din" staccato dal resto */
+  glow(ctx, out, t, { f = 330, vol = 0.05, dur = 1.4 } = {}) {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
+    lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(850, t + 0.25); lp.frequency.exponentialRampToValueAtTime(260, t + dur);
+    const g = ctx.createGain(); env(g.gain, t, 0.16, vol, dur);
+    for (const [m, v] of [[0.5, 0.8], [1, 1], [1.004, 0.7], [1.5, 0.5]]) {
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * m;
+      const a = ctx.createGain(); a.gain.value = v; o.connect(a).connect(lp); o.start(t); o.stop(t + dur + 0.3);
+    }
+    lp.connect(g).connect(out);
+    R.whoosh(ctx, out, t, { dur: dur * 0.5, from: 500, to: 1600, vol: vol * 0.7 });
+  },
   /** bolle: brevi "blop" con il tono che sale, a tempi casuali */
   bubbles(ctx, out, t, { n = 10, dur = 0.9, vol = 0.12, low = 1 } = {}) {
     for (let i = 0; i < n; i++) {
@@ -229,7 +242,7 @@ const R = {
  * Non fa nulla se l'audio non è disponibile o è silenziato.
  */
 export function synth(name, at = 0, opts = {}) {
-  const bus = audioBus('combat');
+  const bus = opts.site ? siteBus() : audioBus('combat');      // site: volume fisso, fuori dalla partita
   const fn = R[name];
   if (!bus || !fn) return;
   const { ctx, out } = bus;

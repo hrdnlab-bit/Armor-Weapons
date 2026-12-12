@@ -19,6 +19,9 @@ const Collection = lazy(() => import('./pages/Collection'));
 const Shop = lazy(() => import('./pages/Shop'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Profile = lazy(() => import('./pages/Profile'));
+const Support = lazy(() => import('./pages/Support'));
+const SupportAdmin = lazy(() => import('./pages/SupportAdmin'));
+const Credits = lazy(() => import('./pages/Credits'));
 /* vecchia mappa a percorso: codice tenuto, fuori dal menu (LEGACY_PATH_MAP in campaign/config.js) */
 const Map = lazy(() => import('./pages/Map'));
 /* campagna della mappa (/mappa). L'anteprima della guerra fra fazioni (pages/Kingdom.jsx) resta nel
@@ -136,6 +139,10 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      {/* Supporto: pagina utente e gestione (i dati admin li concede solo il server) */}
+      <Route path="/supporto" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+      <Route path="/admin/supporto" element={<ProtectedRoute><SupportAdmin /></ProtectedRoute>} />
+      <Route path="/crediti" element={<Credits />} />
       {/* Campagna della mappa */}
       <Route
         path="/mappa"

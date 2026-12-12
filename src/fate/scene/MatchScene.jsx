@@ -31,7 +31,7 @@ import PostFX from './cine/PostFX';
 import { CINE, onCineSkip } from './cine/runtime';
 import { cineFor, cineDuration } from './cine/timing';
 import { cardStain } from './cine/fxMeshes';
-import { knightMotion } from './cine/motion';
+import { knightMotion, handCards, handHidden } from './cine/motion';
 import { setTip } from '../ui/tip';
 import { useDevice, isPhone, haptic } from '../ui/device';
 import { openCardSheet } from '../ui/phoneUi';
@@ -374,7 +374,9 @@ function KnightOverlay({ p }) {
 
 /* ═══════ Mano del giocatore a ventaglio ═══════ */
 function Hand() {
-  const slots = useMatchStore((s) => s.match.battle.p1.weaponSlots);
+  const held = useMatchStore((s) => s.match.battle.p1.weaponSlots);
+  const doomed = useMatchStore((s) => s.doomed);
+  const slots = doomed ? held.map((c, i) => c ?? doomed[i]) : held;
   const intro = useMatchStore((s) => s.intro);
   const arriving = useMatchStore((s) => s.arriving);     // pescate da una carta ancora in animazione
   /* carte appena arrivate: partono dal mazzo una alla volta, allo stesso ritmo dei suoni (DEAL_GAP) */
@@ -399,7 +401,7 @@ function Hand() {
   const n = slots.length;
   const phone = isPhone();
   if (waiting) return null;      // la schermata di caricamento è ancora su: niente carte, niente suoni
-  return slots.map((card, i) => {
+  const draw = (card, i) => {
     if (!card || arriving.includes(card.id)) return null;
     const o = i - (n - 1) / 2;
     const playable = canAct && blockReason({ type: 'play', slot: i }) === null;
@@ -447,7 +449,21 @@ function Hand() {
         delay={delays.current.get(card.id) ?? 0}
       />
     );
+  };
+  return slots.map((card, i) => <HandSlot key={i} slot={i}>{draw(card, i)}</HandSlot>);
+}
+
+/** Un posto della mano: dice alla regia dov'è la carta e la nasconde mentre la porta via la sequenza */
+function HandSlot({ slot, children }) {
+  const ref = useRef();
+  useEffect(() => () => { delete handCards[1][slot]; }, [slot]);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    handCards[1][slot] = g.children[0] ?? null;
+    g.visible = !handHidden[1].has(slot);
   });
+  return <group ref={ref}>{children}</group>;
 }
 
 /* ═══════ Segni dei veleni sulla carta: ruggine del Tetano, vene della Tossina ═══════
@@ -692,6 +708,7 @@ function World() {
           mood={mood}
           position={OPP_POS}
           cards={b ? b.p2.weaponSlots.filter(Boolean).length : 3}
+          emptied={!!b?.p1.buffs.some((x) => x.id === 'sottraiLock')}
           onFan={(p) => { LAYOUT.oppFan[0] = p.x; LAYOUT.oppFan[1] = p.y; LAYOUT.oppFan[2] = p.z; }}
         />
       </Suspense>}

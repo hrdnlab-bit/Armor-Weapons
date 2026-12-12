@@ -13,6 +13,7 @@ import { t, getLang, setLang, LANGS, fmt } from '../../i18n';
 import { chestStatus } from '../../campaign/chestStatus';
 import { getNewCards, COLLECTION_EVENT } from '../../services/collection';
 import { scrollToId, scrollToY } from '../../services/smoothScroll';
+import { useSupportState } from '../../services/support';
 import MobileMenu from './MobileMenu';
 import { BellIcon } from './NavIcons';
 
@@ -45,6 +46,12 @@ function NewDot({ count }) {
       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600 border border-[#ffb4a8]/60" />
     </span>
   );
+}
+
+/** Pallino rosso: risposte del supporto da leggere */
+function SupportDot({ count }) {
+  if (!count) return null;
+  return <span role="img" aria-label={t('nav.supportNew')} className="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-red-600 border border-[#ffb4a8]/60" />;
 }
 
 async function signOutHome() {
@@ -156,7 +163,7 @@ function NotificationBell({ pending, chest }) {
   );
 }
 
-function ProfileMenu({ user, profile, gold, newCards }) {
+function ProfileMenu({ user, profile, gold, newCards, support }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const close = useCallback(() => setOpen(false), []);
@@ -165,6 +172,7 @@ function ProfileMenu({ user, profile, gold, newCards }) {
   const items = [
     { to: '/profile', label: t('nav.profile') },
     { to: '/profile#settings', label: t('nav.settings') },
+    { to: support.admin ? '/admin/supporto' : '/supporto', label: t(support.admin ? 'nav.supportAdmin' : 'nav.support'), support: true },
     { divider: true },
     { to: '/lobby', label: t('nav.lobby') },
     { to: '/mappa', label: t('nav.map') },
@@ -188,6 +196,7 @@ function ProfileMenu({ user, profile, gold, newCards }) {
         <Avatar user={user} profile={profile} />
         {/* tra 1024 e 1280 px "Collezione" sta solo qui dentro */}
         <span className="hidden lg:block xl:hidden absolute -top-0.5 -right-0.5"><NewDot count={newCards} /></span>
+        <span className="absolute -bottom-0.5 -right-0.5 flex"><SupportDot count={support.unread} /></span>
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-fantasy-gold/25 bg-[#100d0a]/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden aw-pop">
@@ -204,7 +213,7 @@ function ProfileMenu({ user, profile, gold, newCards }) {
               : (
                 <li key={it.to}>
                   <Link role="menuitem" to={it.to} onClick={close} className="flex items-center justify-between px-4 py-2 text-sm text-fantasy-silver hover:text-white hover:bg-white/5 transition">
-                    {it.label}{it.dot && <NewDot count={newCards} />}
+                    {it.label}{it.dot && <NewDot count={newCards} />}{it.support && <SupportDot count={support.unread} />}
                   </Link>
                 </li>
               )))}
@@ -230,6 +239,7 @@ export default function Navbar() {
   const [newCards, setNewCards] = useState(0);
   const closeMenu = useCallback(() => setMobileOpen(false), []);
   const { user, profile, gold } = useAuth();
+  const support = useSupportState(user);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -284,10 +294,10 @@ export default function Navbar() {
     ? 'text-fantasy-gold'
     : 'text-fantasy-silver hover:text-white'}`;
 
-  const menuItems = [...(user ? [{ key: 'home', to: '/' }, { key: 'lobby', to: '/lobby' }, ...AUTH_LINKS, ...NAV_LINKS.slice(1)] : links)].map((l) => ({
+  const menuItems = [...(user ? [{ key: 'home', to: '/' }, { key: 'lobby', to: '/lobby' }, ...AUTH_LINKS, ...NAV_LINKS.slice(1), { key: support.admin ? 'supportAdmin' : 'support', to: support.admin ? '/admin/supporto' : '/supporto' }] : links)].map((l) => ({
     to: l.to, label: t(`nav.${l.key}`),
     onClick: (e) => handleLinkClick(e, l.to),
-    badge: l.key === 'collection' ? <NewDot count={newCards} /> : null,
+    badge: l.key === 'collection' ? <NewDot count={newCards} /> : l.key.startsWith('support') ? <SupportDot count={support.unread} /> : null,
   }));
   const menuFooter = (
     <>
@@ -341,7 +351,7 @@ export default function Navbar() {
             <>
               <NotificationBell pending={pendingPacks} chest={chest} />
               <div className="hidden lg:block"><LanguageSwitch userId={user.id} /></div>
-              <ProfileMenu user={user} profile={profile} gold={gold} newCards={newCards} />
+              <ProfileMenu user={user} profile={profile} gold={gold} newCards={newCards} support={support} />
             </>
           ) : (
             <>

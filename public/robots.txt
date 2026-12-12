@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /dev-game
 Disallow: /fate
+Disallow: /admin

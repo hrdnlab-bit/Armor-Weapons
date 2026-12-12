@@ -1,10 +1,10 @@
 /*
- * PackOpening.jsx — Apertura del pacchetto: un forziere sigillato con la ceralacca.
+ * PackOpening.jsx — Apertura del pacchetto: un forziere standard o premium.
  *
- *  1. sealed  — il forziere aspetta, il sigillo luccica (tocca il forziere o il pulsante)
- *  2. break   — il sigillo si crepa e va in pezzi (schegge di cera, polvere)
- *  3. open    — il coperchio si spalanca: fumo illuminato da dentro, braci, polvere dal pavimento
- *  4. emerge  — le 5 carte escono dal forziere una alla volta, coperte, e si mettono in fila
+ *  1. fall    — il forziere cade dall'alto e rompe il pavimento; sealed — aspetta (tocca il forziere o il pulsante)
+ *  2. break   — colpi dall'interno, il lucchetto si spezza e cade
+ *  3. open    — il coperchio si spalanca sulle cerniere: luce, scintille, polvere
+ *  4. emerge  — le 5 carte escono dal forziere una alla volta, coperte, e si mettono in cerchio attorno
  *  5. reveal  — si girano dalla meno rara alla più rara; le Epiche e le Leggendarie prima
  *               tremano e si accendono (attesa), poi esplodono: scintille, braci, fumo, anelli,
  *               per le Leggendarie anche una colonna di luce e lo schermo che vibra
@@ -15,7 +15,7 @@
  */
 import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
-import { generatePack } from '../services/packOdds';
+import { generatePack, PACK_SIZE } from '../services/packOdds';
 import backUrl from '../assets/dorso_carta.png';
 import { play } from '../fate/audio/fateAudio';
 import { addCardsToCollection } from '../services/collection';
@@ -25,11 +25,36 @@ import CardArt, { NoArtIcon } from './CardArt';
 import TypeEmblem from './TypeEmblem';
 import FxCanvas from './pack/FxCanvas';
 import { t } from '../i18n';
+import { CHEST_SOUND, dropWhoosh } from './pack/chestSounds';
 import { getFxSettings, reducedMotion } from '../fate/scene/cine/settings';
 
 const PackChest3D = lazy(() => import('./pack/PackChest3D'));
-/** riquadro del forziere: tra il 26% e l'87% dell'altezza, al centro */
-const packFrame = (W, H) => ({ x: W / 2, y: H * 0.565, h: H * 0.61 });
+/** dove sta il forziere: grande al centro, poi più piccolo in mezzo al cerchio di carte */
+const packFrame = (W, H) => ({ x: W / 2, y: H * 0.53, h: Math.min(H * 0.8, W * 1.28) });
+const CENTER = 0.465;
+const ringFrame = (W, H) => ({ x: W / 2, y: H * (CENTER + 0.03), h: Math.min(H * 0.48, W * 0.74) });
+/** il cerchio: misura delle carte, raggi e posto di ognuna (la prima in alto, poi in senso orario) */
+function ringLayout(W, H, n) {
+  const w = Math.min(H * 0.152, W * 0.235, 150);
+  const rx = Math.min(W * 0.5 - w * 0.5 - 12, H * 0.47); const ry = Math.min(H * 0.295, H * CENTER - w * 0.667 - 58);
+  const slot = (a) => ({ x: Math.cos(a) * rx, y: Math.sin(a) * ry });
+  return { w, cx: W / 2, cy: H * CENTER, slots: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { a, ...slot(a) }; }), slot };
+}
+/** volo a spirale dalla bocca del forziere al posto nel cerchio (spostamenti rispetto al posto finale) */
+function spiral(layout, i) {
+  const end = layout.slots[i]; const N = 16; const xs = []; const ys = []; const times = [];
+  for (let k = 0; k <= N; k++) {
+    const u = k / N; const e = 1 - (1 - u) ** 2.6; const p = layout.slot(end.a - (1 - e) * 2.3);
+    const r = e * (1 + 0.16 * Math.sin(Math.PI * u)); const lift = Math.sin(Math.min(1, u * 2.2) * Math.PI) * -0.09 * layout.cy;
+    xs.push(p.x * r - end.x); ys.push(p.y * r + lift - end.y); times.push(u);
+  }
+  return { xs, ys, times };
+}
+function useSize() {
+  const [s, set] = useState(() => ({ W: window.innerWidth, H: window.innerHeight }));
+  useEffect(() => { const f = () => set({ W: window.innerWidth, H: window.innerHeight }); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return s;
+}
 const SITE = { site: true };
 const sfx = (name, opts) => { try { play(name, { ...SITE, ...opts }); } catch { /* audio non disponibile */ } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,10 +70,14 @@ const RARITY = {
   leggendaria: { rank: 3, border: '#e0b84c', glow: 'rgba(255,200,80,0.7)', fx: 'regal', tension: 1.25, hold: 1.9 },
 };
 const rar = (c) => RARITY[c.rarity?.id] ?? RARITY.comune;
-const OUT_GAP = 0.32;            // secondi tra una carta e l'altra all'uscita dal forziere
+const OUT_GAP = 0.46;            // secondi tra una carta e l'altra all'uscita dal forziere
+const FLY = 0.95;                // durata del volo di una carta
+
 
 /* ── Una carta: esce dal forziere, aspetta, trema (se rara), si gira ── */
-function PackCard({ card, index, state, onClick, cardRef }) {
+function PackCard({ card, index, state, onClick, cardRef, layout }) {
+  const path = useMemo(() => spiral(layout, index), [layout, index]);
+  const at = layout.slots[index];
   const r = rar(card);
   const special = r.rank >= 2;
   const legendary = r.rank === 3;
@@ -60,12 +89,12 @@ function PackCard({ card, index, state, onClick, cardRef }) {
       type="button"
       onClick={() => onClick(index)}
       aria-label={up ? `${card.name} · ${card.rarity?.label}` : t('pack.flip')}
-      className="relative shrink-0 w-[27vw] sm:w-[17vw] max-w-[132px] min-w-[58px] aspect-[3/4] cursor-pointer"
-      style={{ perspective: 900 }}
-      /* parte dalla bocca del forziere (più in basso, piccola, inclinata) e sale in fila con un arco */
-      initial={{ opacity: 0, y: '34vh', x: `${(2 - index) * 6}vw`, scale: 0.2, rotate: (index - 2) * 24 }}
-      animate={{ opacity: 1, y: 0, x: 0, scale: 1, rotate: 0 }}
-      transition={{ delay: index * OUT_GAP, duration: 0.75, ease: [0.16, 0.9, 0.24, 1] }}
+      className="absolute aspect-[3/4] cursor-pointer"
+      style={{ perspective: 900, width: layout.w, left: layout.cx + at.x - layout.w / 2, top: layout.cy + at.y - (layout.w * 2) / 3, zIndex: state === 'tense' ? 5 : 1 }}
+      /* esce dalla bocca del forziere e raggiunge il suo posto con una spirale */
+      initial={{ opacity: 0, x: path.xs[0], y: path.ys[0], scale: 0.12, rotate: -200 }}
+      animate={{ opacity: [0, 1, 1], x: path.xs, y: path.ys, scale: [0.12, 1.16, 1], rotate: [-200, 8, 0] }}
+      transition={{ delay: index * OUT_GAP, duration: FLY, x: { delay: index * OUT_GAP, duration: FLY, times: path.times, ease: 'linear' }, y: { delay: index * OUT_GAP, duration: FLY, times: path.times, ease: 'linear' }, opacity: { delay: index * OUT_GAP, duration: FLY, times: [0, 0.12, 1] }, scale: { delay: index * OUT_GAP, duration: FLY, times: [0, 0.72, 1], ease: 'easeOut' }, rotate: { delay: index * OUT_GAP, duration: FLY, times: [0, 0.8, 1], ease: 'easeOut' } }}
     >
       {/* alone della rarità: si accende durante l'attesa e resta acceso dopo */}
       <motion.span
@@ -131,7 +160,10 @@ function PackCard({ card, index, state, onClick, cardRef }) {
 /** `allowCancel`: false quando il pacchetto è già pagato (Negozio): niente «Annulla», solo apertura */
 export default function PackOpening({ packTier = 'standard', typeFilter = null, packId = null, onClose, onCardsAdded, allowCancel = true, title }) {
   const { user } = useAuth();
-  const [phase, setPhase] = useState('sealed');   // sealed | break | open | emerge | done
+  const [phase, setPhase] = useState('wait');     // wait | fall | sealed | break | open | emerge | done
+  const size = useSize();
+  const layout = useMemo(() => ringLayout(size.W, size.H, PACK_SIZE), [size]);
+  const [speed] = useState(pace);
   const [cards, setCards] = useState([]);
   const [states, setStates] = useState([]);       // 'down' | 'tense' | 'up' per carta
   const [column, setColumn] = useState(null);     // colonna di luce della Leggendaria { x, id }
@@ -144,6 +176,21 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
   const skipped = useRef(false);
   const shake = useAnimationControls();
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  /* il forziere cade appena la scena è pronta (o comunque dopo 6 secondi) */
+  const drop = useCallback(() => setPhase((p) => (p === 'wait' ? 'fall' : p)), []);
+  useEffect(() => { const id = setTimeout(drop, 6000); return () => clearTimeout(id); }, [drop]);
+  useEffect(() => {
+    if (phase !== 'fall') return undefined;
+    dropWhoosh();
+    const id = setTimeout(() => setPhase('sealed'), 1500 * speed);
+    return () => clearTimeout(id);
+  }, [phase, speed]);
+  const onEvent = useCallback((name, v) => {
+    CHEST_SOUND[name]?.(v);
+    if (name === 'impact') shake.start({ x: [0, -10, 9, -6, 4, 0], y: [0, 14, -9, 6, -3, 0], transition: { duration: 0.5 } });
+    if (name === 'slam') shake.start({ y: [0, -8, 5, -2, 0], transition: { duration: 0.35 } });
+  }, [shake]);
 
   const setCard = (i, s) => {
     live.current[i] = s;
@@ -199,23 +246,16 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
     setCards(rolled);
     live.current = rolled.map(() => 'down');
     setStates([...live.current]);
-    /* 1 — il sigillo si crepa, poi si spezza (0,55 s) */
+    /* 1 — il lucchetto sbatte tre volte, poi salta (i suoni arrivano da onEvent) */
     setPhase('break');
-    sfx('packCrack');
-    await paced(550);
-    sfx('packShatter');
-    sfx('packShatter', { delay: 0.06, volume: 0.7 });
-    await paced(650);
+    await wait(1500 * speed);
     if (!alive.current) return;
-    /* 2 — il coperchio si spalanca, fumo e braci */
+    /* 2 — il coperchio si spalanca e batte sulle cerniere; esce la luce */
     setPhase('open');
-    sfx('chestOpen');
-    sfx('packWhoosh', { delay: 0.15 });
-    await paced(1700);
+    await wait(1650 * speed);
     if (!alive.current) return;
-    /* 3 — le carte escono una alla volta */
+    /* 3 — le carte escono una alla volta e fanno cerchio intorno al forziere */
     setPhase('emerge');
-    rolled.forEach((_, i) => sfx('deal', { delay: i * OUT_GAP + 0.05 }));
     await wait((rolled.length * OUT_GAP + 0.9) * 1000);
     if (!alive.current || skipped.current) return;
     /* 4 — rivelazione: dalla meno rara alla più rara */
@@ -230,7 +270,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
     await wait(400);
     sfx('armor');
     setPhase('done');
-  }, [phase, packTier, typeFilter, tenseThenReveal]);
+  }, [phase, packTier, typeFilter, tenseThenReveal, speed]);
 
   const skip = useCallback(() => {
     skipped.current = true;
@@ -277,7 +317,7 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
           {/* la tela copre tutto lo schermo: coperchio, fumo e braci non hanno più bordi contro cui tagliarsi */}
           <div className="absolute inset-0">
             <Suspense fallback={null}>
-              <PackChest3D frame={packFrame} phase={phase === 'done' ? 'emerge' : phase} onClick={phase === 'sealed' ? run : undefined} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
+              <PackChest3D kind={packTier === 'premium' ? 'premium' : 'standard'} frame={showCards ? ringFrame : packFrame} count={PACK_SIZE} gap={phase === 'emerge' || phase === 'done' ? OUT_GAP / speed : OUT_GAP} pace={speed} onReady={drop} onEvent={onEvent} phase={phase === 'done' ? 'emerge' : phase} onClick={phase === 'sealed' ? run : undefined} style={{ cursor: phase === 'sealed' ? 'pointer' : 'default' }} />
             </Suspense>
           </div>
 
@@ -313,10 +353,9 @@ export default function PackOpening({ packTier = 'standard', typeFilter = null, 
 
           {/* le carte */}
           {showCards && (
-            /* sul telefono 3 + 2, così le carte restano leggibili; dal tablet in su tutte in fila */
-            <div className="absolute inset-x-0 top-[9%] sm:top-[12%] mx-auto max-w-[92vw] sm:max-w-none flex flex-wrap sm:flex-nowrap justify-center items-end gap-[2.5vw] sm:gap-4 px-2 z-20">
+            <div className="absolute inset-0 z-20 pointer-events-none [&>button]:pointer-events-auto">
               {cards.map((c, i) => (
-                <PackCard key={i} card={c} index={i} state={states[i]} onClick={onCardClick} cardRef={(el) => { cardEls.current[i] = el; }} />
+                <PackCard key={i} card={c} index={i} state={states[i]} onClick={onCardClick} layout={layout} cardRef={(el) => { cardEls.current[i] = el; }} />
               ))}
             </div>
           )}

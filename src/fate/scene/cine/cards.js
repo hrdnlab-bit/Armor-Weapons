@@ -5,6 +5,7 @@
  * i numeri mostrati sono sempre quelli veri della carta. I tempi stanno in timing.js.
  */
 import * as THREE from 'three';
+import { sottrai } from './sottrai';
 import { heal, energy, hex, rage, steal, weapon, shield, terrain, entrance, burst, riseAround, sigilDive, orbitIn, orbitOut, bolt, tag, punch, V, seg, clamp01, lerp, say } from './families';
 import { ease, groundCracks, shards } from './fxMeshes';
 import { pillar, dome, runeCircle, orb, chainLoop, die3d, lightning, mirrorSkin, spectralWeapon } from './kitMeshes';
@@ -351,7 +352,7 @@ const I042 = (api) => heal(api, {
   extra: (api2, c) => {
     /* piume che cadono dall'alto */
     api2.emit({ n: 30, at: c.me.clone().setY(2.6), spawn: 'disc', radius: 0.9, shape: 'k:trace_03', color: ['#ffffff', '#fff0d0'], alpha: 0.8, dir: V(0, -1, 0), spread: 0.2, speed: [0.25, 0.45], turb: 0.25, life: [1.8, 2.2], size: [0.14, 0.22], delay: [0, 0.6] });
-    api2.at(0.45, () => { api2.sound('bell', { volume: 0.35 }); api2.synth('ring', { f: 1046, vol: 0.035, dur: 2 }); });
+    api2.at(0.45, () => { api2.sound('bell', { volume: 0.35 }); api2.synth('glow', { f: 262, vol: 0.05, dur: 2 }); });
   },
 });
 const I043 = (api) => hex(api, {
@@ -390,7 +391,7 @@ const I045 = (api) => {
   });
   void c;
 };
-const I046 = (api) => steal(api, { mode: 'wipe', color: '#b07cff', title: nameOf(api), sub: D(api), icon: 'skull' });
+const I046 = (api) => sottrai(api, { title: nameOf(api), sub: D(api) });
 const I047 = (api) => hex(api, { style: 'fog', color: '#a8b8c0', color2: '#e0eef4', dark: '#3a4448', icon: 'eyeOff', title: nameOf(api), sub: D(api) });
 const I048 = (api) => hex(api, { style: 'dust', color: '#5a3a7a', color2: '#b07cff', dark: '#140a1e', icon: 'arrowDown', title: nameOf(api), sub: D(api) });
 const I049 = (api) => hex(api, {
@@ -503,7 +504,7 @@ const T051 = T({
   color: '#ffe08a', icon: 'chapel',
   weather: (api, c, C) => {
     sky(api, C, { n: 160, shape: 'k:trace_01', color: ['#fff0b0', '#ffd27a'], alpha: 0.7, dir: V(0.05, -1, 0), spread: 0.02, speed: [3.5, 4.5], life: [0.7, 0.9], size: [0.08, 0.12], delay: [0.2, 1.2] });
-    api.synth('ring', { f: 1046, vol: 0.03, dur: 1.6, at: 0.3 });
+    api.synth('glow', { f: 262, vol: 0.05, dur: 1.8, at: 0.3 });
     api.sound('bell', { volume: 0.3, delay: 0.3 });
     [1, 2].forEach((p) => orbitIn(api, { at: 0.8, pos: api.knight(p), count: 2, color: '#4ab0ff', core: '#e0f4ff', dur: 0.7 }));
   },

@@ -5,7 +5,8 @@ import BackToLobby from '../components/layout/BackToLobby';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabase';
 import { upsertProfile } from '../services/profiles';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useSupportState } from '../services/support';
 import { t } from '../i18n';
 import { useSeo } from '../i18n/Seo';
 import { LanguageSwitch } from '../components/layout/Navbar';
@@ -13,6 +14,7 @@ import TypeEmblem from '../components/TypeEmblem';
 
 export default function Profile() {
   const { user, profile, gold, refreshProfile } = useAuth();
+  const support = useSupportState(user);
   const location = useLocation();
   useSeo('profile');
   useEffect(() => {
@@ -159,6 +161,19 @@ export default function Profile() {
                 </div>
                 <LanguageSwitch userId={user?.id} />
               </div>
+              <div className="mt-4 flex items-center justify-between gap-4 border-t border-fantasy-border/50 pt-4">
+                <div>
+                  <p className="text-white text-sm">{t('support.title')}</p>
+                  <p className="text-fantasy-silver text-xs">{support.unread > 0 ? t('nav.supportNew') : t('support.settingsHint')}</p>
+                </div>
+                <Link to="/supporto" className="relative shrink-0 rounded-lg border border-fantasy-gold/40 px-4 py-2.5 font-display text-sm font-bold text-fantasy-gold-light transition hover:bg-fantasy-gold/10">
+                  {t('support.openPage')}
+                  {support.unread > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-600" aria-hidden="true" />}
+                </Link>
+              </div>
+              {support.admin && (
+                <Link to="/admin/supporto" className="mt-4 block border-t border-fantasy-border/50 pt-4 text-sm font-semibold text-fantasy-gold hover:text-fantasy-gold-light">{t('support.adminLink')} →</Link>
+              )}
             </section>
 
             {/* Disconnessione */}

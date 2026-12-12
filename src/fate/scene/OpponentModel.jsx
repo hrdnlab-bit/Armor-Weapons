@@ -26,6 +26,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { cosmetic } from '../logic/players';
 import { cardBack } from './cardFaces';
 import { cardGeometry, PC_H } from './PlayCard';
+import { handCards, handHidden } from './cine/motion';
 
 const DIR = '/fate/models/opponent';
 /** Unità di scena per metro: un adulto seduto in proporzione al tavolo e agli oggetti */
@@ -198,7 +199,7 @@ function useOpponentRig(avatar) {
  * @param {'idle'|'think'|'hit'|'win'|'lose'} p.mood
  * @param {number[]} p.lookAt punto del tavolo che segue con lo sguardo
  */
-export default function OpponentModel({ avatar, mood = 'idle', lookAt = [0, 0, 2.5], position = [0, -2.45, -4.25], tableY = 0, cards = 3, onFan }) {
+export default function OpponentModel({ avatar, mood = 'idle', lookAt = [0, 0, 2.5], position = [0, -2.45, -4.25], tableY = 0, cards = 3, emptied = false, onFan }) {
   const group = useRef();
   const { root, bones } = useOpponentRig(avatar);
   const { animations } = useGLTF(`${DIR}/anims.glb`);
@@ -213,8 +214,9 @@ export default function OpponentModel({ avatar, mood = 'idle', lookAt = [0, 0, 2
   }, []);
   const heldGeo = useMemo(() => cardGeometry(0.004), []);
   /* tiene sempre il suo ventaglio: le carte vere della sua mano; nel tuo turno, quando la
-     mano è già stata giocata, le 3 carte coperte della prossima mano */
-  const held = cards > 0 ? Math.min(cards, 6) : 3;
+     mano è già stata giocata, le 3 carte coperte della prossima mano. `emptied`: gliele ha appena
+     distrutte Sottrai, e la mano deve restare vuota */
+  const held = cards > 0 ? Math.min(cards, 6) : emptied ? 0 : 3;
   /* sedia (Quaternius Fantasy Props MegaKit): segue la figura, in scala con lei */
   const chairGltf = useGLTF('/fate/models/props/Chair_1.gltf');
   const chair = useMemo(() => {
@@ -256,6 +258,7 @@ export default function OpponentModel({ avatar, mood = 'idle', lookAt = [0, 0, 2
       if (t.written && t.bone.quaternion.equals(t.written)) t.bone.quaternion.copy(t.base);
       else t.base.copy(t.bone.quaternion);
     }
+    for (const [i, o] of Object.entries(handCards[2])) o.visible = !handHidden[2].has(Number(i));
     const dt = Math.min(dtRaw, 0.05);
     const s = state.current;
     s.hit = Math.max(0, s.hit - dt * 2.2);
@@ -382,7 +385,7 @@ export default function OpponentModel({ avatar, mood = 'idle', lookAt = [0, 0, 2
           return (
             <group key={i} rotation={[0, 0, -o * 0.2]} position={[0, 0, i * 0.006]}>
               <group position={[0, (PC_H / 2) * POSE.cardScale * 0.92, 0]} rotation={[0, 0, Math.PI]} scale={POSE.cardScale}>
-                <mesh geometry={heldGeo} material={backMats} rotation={[-Math.PI / 2, 0, 0]} castShadow />
+                <mesh ref={(o) => { if (o) handCards[2][i] = o; else delete handCards[2][i]; }} geometry={heldGeo} material={backMats} rotation={[-Math.PI / 2, 0, 0]} castShadow />
               </group>
             </group>
           );

@@ -170,3 +170,23 @@ Nota: models/brass_candleholders e models/brass_goblets non sono più usati in s
 Classifica, Collezione, Deck Builder e Negozio: 4 immagini 16:9 fornite da Manuel (1376×768), ingrandite 4× con
 Real-ESRGAN (`realesrgan-x4plus`) e schiarite nelle ombre. Versioni: 2560 e 1920 per PC, ritaglio centrale 1170×2532
 per telefono. Le mostra `src/components/layout/PageBackdrop.jsx` (opacità in `.aw-backdrop img.on`, `src/index.css`).
+
+## Forzieri e bustina singola (12/12/2026)
+
+- **Forzieri standard e premium**: modelli originali costruiti nel codice (`src/components/pack/chestModel.js`), nessun
+  file di terzi. Particelle: atlante Kenney già presente. Suoni: campioni Kenney già presenti più sintesi.
+- **Forma della bustina** (`public/fate/models/busta/busta.bin`): "Trading Card Pack" di Mhew2 Creations (goonmize1),
+  https://sketchfab.com/3d-models/trading-card-pack-26d1a87e47814d0ea3a710d169e3a671, licenza **CC BY 4.0: attribuzione
+  obbligatoria**, presente nella pagina `/crediti`. Scaricata da Manuel. Modifiche: usata solo la geometria, convertita in
+  un file binario leggero. Le texture originali NON sono nel progetto e non vanno aggiunte: contengono un marchio di terzi.
+- **Grafica della bustina** (`fronte.webp`, `fronte-480.webp`, `retro.webp`): immagini di Manuel, ingrandite e ritagliate.
+- **Logo** (`public/home/v2/logo-*`): immagini di Manuel, scontornate.
+- **Suono di apertura del forziere** (`public/fate/audio/combat/openChest.wav`): "open chest SFX" di Oiboo,
+  https://opengameart.org/content/open-chest-sfx, licenza **CC0 1.0**. Scaricato il 12/12/2026 con l'ok di Manuel.
+  Modifiche: mono, accorciato a 1,6 s, alti attenuati, volume alzato.
+- **Suoni di bustina e carte** (`public/fate/audio/pack/`, WAV mono), tutti **CC0 1.0**, 12/12/2026. Tutti tagliati,
+  con alti attenuati e volume regolato.
+  - `foilRip`, `foilGrab1`, `foilGrab2`: "Chips Bag Sounds" di JumboSizedFish, https://opengameart.org/content/chips-bag-sounds
+  - `foilCrinkle`: MrFossy, https://freesound.org/people/MrFossy/sounds/590221/ (scaricato da Manuel)
+  - `magicWhoosh`: Qvantor, https://freesound.org/people/Qvantor/sounds/877981/ (scaricato da Manuel)
+  - `sparkleBurst`: Qvantor, https://freesound.org/people/Qvantor/sounds/880771/ (scaricato da Manuel)

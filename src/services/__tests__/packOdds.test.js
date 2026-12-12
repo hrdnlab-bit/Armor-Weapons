@@ -51,4 +51,18 @@ describe('packOdds', () => {
     expect(d1.price).toBeLessThan(d1.pack.price);
     expect(msToMidnight(new Date(2026, 11, 8, 23, 0, 0))).toBe(3600000);
   });
+
+  it('bustina singola: una carta sola, 80% Epica e 20% Leggendaria', () => {
+    const odds = effectiveOdds('single', null);
+    expect(odds.map((o) => [o.id, Math.round(o.pct)]).sort()).toEqual([['epica', 80], ['leggendaria', 20]]);
+    const n = { epica: 0, leggendaria: 0 };
+    for (let k = 0; k < 2000; k++) {
+      const pack = generatePack('single', null, Math.random, 1);
+      expect(pack).toHaveLength(1);
+      n[pack[0].rarity.id] += 1;
+    }
+    expect(n.epica + n.leggendaria).toBe(2000);
+    expect(n.leggendaria / 2000).toBeGreaterThan(0.15);
+    expect(n.leggendaria / 2000).toBeLessThan(0.25);
+  });
 });
